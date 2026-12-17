@@ -3154,7 +3154,7 @@
 
       document.getElementById('kpi-cert-pct').textContent = `${pctCert.toFixed(1)}%`;
       document.getElementById('kpi-cert-val').textContent = formatMoney(cert);
-      document.getElementById('kpi-uncert-val').textContent = formatMoney(Math.max(0, pim - cert));
+      document.getElementById('kpi-uncert-val').textContent = formatMoney(pim - cert);
 
       document.getElementById('kpi-comp-pct').textContent = `${pctComp.toFixed(1)}%`;
       document.getElementById('kpi-comp-val').textContent = formatMoney(compA);
@@ -3162,7 +3162,7 @@
 
       document.getElementById('kpi-dev-pct').textContent = `${pctDev.toFixed(1)}%`;
       document.getElementById('kpi-dev-val').textContent = formatMoney(dev);
-      document.getElementById('kpi-undev-val').textContent = formatMoney(Math.max(0, pim - dev));
+      document.getElementById('kpi-undev-val').textContent = formatMoney(pim - dev);
 
       document.getElementById('kpi-ro-rev-pct').textContent = `${roMetrics.pctRiesgo.toFixed(1)}% PIM RO`;
       document.getElementById('kpi-ro-rev-val').textContent = formatMoney(roMetrics.saldoReversionActual);
