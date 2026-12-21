@@ -41,11 +41,11 @@ assert.equal(w.SIAF_RELEASE.context(data,{...info,pliego:'321'},{}).blocked,true
 assert.equal(w.SIAF_RELEASE.context([{id:'demo_test'}],info,{lastFileType:'DEMO'}).demo,true);
 console.log('OK — Controles de ámbito, periodo y demostración');
 
-const suites=['test_import.cjs','test_motor_regression.cjs','test_regresion_saldos.cjs','test_storage.cjs'];
+const suites=['test_import.cjs','test_motor_regression.cjs','test_regresion_saldos.cjs','test_storage.cjs','test_excel_profesional.cjs'];
 for (const suite of suites) {
   console.log('\n=== '+suite+' ===');
   const r=spawnSync(process.execPath,[path.join(__dirname,suite)],{cwd:root,stdio:'inherit',timeout:60000});
   if (r.error) throw r.error;
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
-console.log('\nVALIDACIÓN LOCAL SUPERADA: 4 suites sintéticas y controles de publicación.');
+console.log('\nVALIDACIÓN LOCAL SUPERADA: 5 suites sintéticas y controles de publicación.');
