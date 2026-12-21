@@ -1,0 +1,51 @@
+'use strict';
+// Pruebas autocontenidas: no se necesita npm, red ni información institucional.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const { spawnSync } = require('node:child_process');
+
+const root = path.resolve(__dirname, '..');
+const file = path.join(root, 'index.html');
+const html = fs.readFileSync(file, 'utf8');
+assert.match(html, /<!DOCTYPE html>/i, 'Falta el documento HTML');
+assert.match(html, /<title>[^<]*SIAF-Analítica Pro/i, 'Falta el título del sistema');
+assert.match(html, /<\/html>\s*$/i, 'El HTML parece incompleto');
+
+const scripts = Array.from(html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi));
+const inline = scripts.filter(m => m[1].trim());
+assert(inline.length, 'No se encontró el JavaScript de la aplicación');
+inline.forEach((m, i) => new vm.Script(m[1], { filename: 'index.html/script-' + i + '.js' }));
+console.log('OK — Sintaxis JavaScript de los scripts internos');
+
+const staticMarkup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<!--[^]*?-->/g, '');
+const ids = Array.from(staticMarkup.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi), m => m[1]);
+assert.equal(ids.length, new Set(ids).size, 'IDs HTML estáticos duplicados');
+for (const id of ['tab-upload','siaf-file-input','ctx-pliego','ctx-ue','ctx-anio','ctx-corte','kpi-pim','kpi-devengado','pivot-table-container','runtime-check-results','release-context-warning','auto-report-form','backup-dialog']) {
+  assert(ids.includes(id), 'Control requerido ausente: ' + id);
+}
+console.log('OK — Controles principales e IDs únicos');
+
+const w = {};
+const ctx = vm.createContext({window:w});
+const from = html.indexOf('window.SIAF_RELEASE = (() => {');
+const to = html.indexOf('window.SIAF_CONFIG = {', from);
+assert(from >= 0 && to > from, 'Módulo de validación de ámbito ausente');
+vm.runInContext(html.slice(from,to), ctx, {timeout:1000});
+const data = [{id:'synthetic',sourceRef:{pliego:'123',ue:'001',anio:'2026'},monthlyDev:[10,0,0,0,0,0,0,0,0,0,0,20]}];
+const info = {pliego:'123 - ENTIDAD DE PRUEBA',ue:'001',anio:'2026',corte:'12'};
+assert.equal(w.SIAF_RELEASE.context(data,info,{}).blocked,false);
+assert.equal(w.SIAF_RELEASE.context(data,{...info,corte:'11'},{}).blocked,true);
+assert.equal(w.SIAF_RELEASE.context(data,{...info,pliego:'321'},{}).blocked,true);
+assert.equal(w.SIAF_RELEASE.context([{id:'demo_test'}],info,{lastFileType:'DEMO'}).demo,true);
+console.log('OK — Controles de ámbito, periodo y demostración');
+
+const suites=['test_import.cjs','test_motor_regression.cjs','test_regresion_saldos.cjs','test_storage.cjs'];
+for (const suite of suites) {
+  console.log('\n=== '+suite+' ===');
+  const r=spawnSync(process.execPath,[path.join(__dirname,suite)],{cwd:root,stdio:'inherit',timeout:60000});
+  if (r.error) throw r.error;
+  if (r.status !== 0) process.exit(r.status ?? 1);
+}
+console.log('\nVALIDACIÓN LOCAL SUPERADA: 4 suites sintéticas y controles de publicación.');
