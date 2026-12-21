@@ -1,0 +1,31 @@
+name: Validación SIAF Analítica
+
+on:
+  push:
+    branches:
+      - mejoras-sistema
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    name: Validar código y cálculos sintéticos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Ejecutar validación
+        run: node tests/validar-publicacion.cjs

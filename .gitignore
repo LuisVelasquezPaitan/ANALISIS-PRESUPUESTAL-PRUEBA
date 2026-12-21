@@ -1,0 +1,28 @@
+# Datos y resultados locales
+*.xls
+*.xlsx
+*.xlsm
+*.csv
+*.pdf
+*.doc
+*.docx
+*.log
+*.zip
+
+# Credenciales
+.env
+.env.*
+*.pem
+*.key
+
+# Respaldos y reportes
+respaldo*.json
+backup*.json
+ReporteGasto*
+
+# Carpetas locales
+/datos/
+/upload/
+/exports/
+/respaldos/
+/node_modules/
