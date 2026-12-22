@@ -1,6 +1,6 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. Esta versión candidata corresponde a la revisión 14 (v4.9.9.3-r14), Fase 15: seguimiento histórico y comparación presupuestal. Se basa en la revisión 13 publicada en GitHub Pages (fusión e908d7d). Mantener esa versión publicada hasta aprobar la nueva candidata.
+Herramienta local de análisis y seguimiento del presupuesto público. Esta versión candidata corresponde a la revisión 15 (v4.9.9.3-r15), Fase 16: gestión de alertas y plan de acción presupuestal. Se basa en la revisión 14 publicada en GitHub Pages (fusión 2c51dd5). Mantener esa versión publicada hasta aprobar la nueva candidata.
 
 ## Uso
 Abrir `index.html` en un navegador moderno con JavaScript. Cargar manualmente un reporte SIAF compatible, revisar la validación de carga y confirmar la entidad, el año y el periodo. El sistema trabaja con el reporte importado por el usuario; no es una conexión en tiempo real con el MEF ni sustituye los sistemas oficiales.
@@ -12,6 +12,28 @@ Desde **Carga & Cortes → Estado técnico y compatibilidad** compruebe las APIs
 No subir reportes SIAF, bases, copias de seguridad, credenciales ni informes generados. Este repositorio debe contener solamente código y documentación técnica. El bloqueo local es preventivo; no autentica usuarios. Los respaldos cifrados no cifran automáticamente la información durante su uso. Verificar antes de trasladar información privada y limitar el acceso según las políticas de la entidad.
 
 Los datos de navegador dependen del origen (dominio y protocolo). La versión publicada, una vista previa y una copia abierta desde el disco pueden tener historiales separados. Preparar copias de respaldo antes de cualquier migración y no borrar los datos del navegador sin verificarlas.
+
+## Plan de acción presupuestal (Fase 16)
+
+Acceso: botón **Plan de acción** o **4. Analítica & Cierre → Plan de acción y seguimiento de alertas**.
+
+- Cargue y valide un reporte real; confirme ámbito, año, mes y alcance completo. El módulo reutiliza el resultado del motor de alertas sobre la base real, sin simulación ni filtros globales. Las alertas se ordenan por gravedad y monto, con evidencia por partida. No cambia los criterios de alertas, los importes, el simulador ni los cortes.
+- Una acción vinculada por Sec. Func. acreditada, rubro, tipo y regla, por pliego, UE y año fiscal. No se asignan las alertas con identidad desconocida o meta genérica/mixta; se informa la cantidad excluida y quedan visibles en el motor de alertas original. El centro utiliza el catálogo local; el responsable y el plazo deben ser declarados por el usuario. Los montos de alertas se pueden superponer y no se suman. El seguimiento no define disponibilidad ni plazos legales.
+- Desde la cola, pulse Registrar acción: complete responsable/área, fecha límite y acción acordada. Estados Pendiente, En proceso y Atendida. Atendida requiere observación/sustento de la atención. Puede reabrir una acción editando su estado. No se eliminan registros ni se cierran automáticamente. Una alerta que deja de detectarse por cambio de reporte, regla o criterio no implica que su acción haya sido atendida; y una acción atendida puede conservar una alerta detectada. La regla puede cambiar (p. ej. de sin devengado a rezago); se trata de otra alerta.
+- Vencida: acción no atendida cuya fecha límite es anterior a la fecha calendario de Lima según el reloj del dispositivo. Vence hoy es distinta de Vencida. Atención declarada = acciones atendidas / registradas, N/D sin acciones; no mide ejecución ni plazo normativo. Matriz, buscador, filtros, historial por acción e indicadores de centro de costo.
+- Persistencia local por códigos numéricos normalizados de pliego, UE y ejercicio fiscal, en localStorage. Se mantienen el alta y todas las actualizaciones, con reporte, mes, evidencia de alerta al registrar y fecha UTC del dispositivo. No constituye auditoría inalterable ni autenticación. Una acción registrada en otro corte continúa en el mismo año. Se permite editar acciones existentes aunque no se detecte la alerta. No se crean acciones automáticamente. Límites: 1.000 acciones por ámbito, 150 revisiones por acción, 2 millones de caracteres por plan y cuota real del navegador. Si falla la escritura no se informa éxito. Editar desde una sola pestaña; se comprueba si cambió el contenido desde el inicio de la edición, sin garantía de exclusión mutua entre ventanas.
+- Nuevo Excel de siete hojas: Resumen, Matriz_Acciones, Centros, Alertas_Sin_Accion, Historial_Acciones, Evidencia_Actual, Criterios. Exporta el ámbito activo completo (no aplica búsqueda ni paginación), con evidencia actual y registro histórico. N/D en blanco para importes; códigos textuales. Requiere confirmación vigente y modo edición.
+- El respaldo completo ahora admite claves de plan validadas y conserva las acciones incluso si no incluye cortes históricos. Usar respaldo cifrado para proteger datos al trasladarlos. Restaurar reemplaza planes de ámbito coincidente incluidos en el respaldo, no fusiona revisiones; otras claves se conservan. Un respaldo de la revisión 15 con planes no es admisible en la revisión 14 ni anteriores. Antes de una restauración o retorno de versión, guardar una copia vigente. Un archivo abierto localmente y GitHub Pages tienen almacenamiento independiente. Sin sincronización multiusuario, notificaciones ni conexión MEF.
+- No subir a GitHub reportes institucionales, archivos exportados, planes de acción ni respaldos. No incorporar datos personales o sensibles innecesarios en las observaciones.
+
+### Prueba manual Fase 16 antes de publicar
+
+1. Haga un respaldo cifrado verificable de la revisión 14. Abra la candidata localmente, cargue un reporte real y confirme el ámbito y mes.
+2. Pulse Plan de acción y confirme el alcance. Registre una alerta con área responsable, fecha límite y acción. Verifique que desaparezca de la cola sin duplicarse y aparezca en la matriz.
+3. Cambie a En proceso; luego pruebe Atendida sin sustento (debe rechazar) y con sustento (debe registrar). Revise historial y el indicador por centro. Verifique Vence hoy y Vencida con fechas de prueba. Reabra la acción si procede.
+4. Cambie o recargue el reporte del mismo ámbito; confirme de nuevo. La acción debe persistir aunque cambie la señal. Pruebe un ámbito distinto, una búsqueda y solo lectura. Los PIM/devengado y módulos previos se conservan.
+5. Exporte el plan y abra Excel de escritorio sin reparaciones. Revise sus siete hojas, montos, códigos, fecha, evidencia, historial y estado. Prepare un respaldo cifrado de prueba con el plan y verifique su restauración en una copia u otro perfil de navegador, sin reemplazar los datos de producción.
+6. Con autorización explícita, cargar únicamente index.html, README.md y CHANGELOG.md a la raíz de mejoras-sistema y test_plan_accion.cjs y validar-publicacion.cjs al directorio tests. Verificar pruebas, Pull Request, fusión y despliegue. No eliminar la rama de mejora.
 
 ## Seguimiento histórico (Fase 15)
 
@@ -81,7 +103,7 @@ Acceso: botón **Tablero ejecutivo** en la barra de contexto, o **4. Analítica 
 5. Exportar el Libro Gerencial y revisar sus siete hojas. Confirmar que los totales de las cinco agrupaciones del mismo conjunto coincidan; inversiones es un subconjunto. Probar una vista filtrada, la matriz mensual y tesorería.
 6. Probar la exportación de alertas, conciliación, proyección, catálogo y anexo; verificar que los campos ausentes queden en blanco y los identificadores mantengan sus ceros a la izquierda. Probar solo lectura y simulación activa.
 7. Verificar impresión desde Excel; las hojas muy anchas pueden ocupar varias páginas horizontalmente.
-8. Mantener los archivos de trabajo fuera de GitHub. Para la candidata actual, seguir los pasos de Fase 15.
+8. Mantener los archivos de trabajo fuera de GitHub. Para la candidata actual, seguir los pasos de Fase 16.
 
 ## Validación automática
 Requiere Node.js 24; no necesita instalar paquetes npm.
@@ -90,7 +112,7 @@ Requiere Node.js 24; no necesita instalar paquetes npm.
 node tests/validar-publicacion.cjs
 ```
 
-Se comprueban la sintaxis, los controles HTML, el ámbito y periodo, la importación, los saldos, el motor y el almacenamiento simulado mediante casos sintéticos. Las pruebas no contienen el ReporteGasto institucional. La quinta suite verifica la estructura XLSX/OOXML, CRC de ZIP, tipos de celda, porcentajes, filtros, totales, formato e impresión. La sexta suite verifica el nuevo tablero con datos sintéticos, rangos, cobertura, identidad, prioridades, escenarios, exportación e invariancia de los datos. La séptima suite verifica ámbito, fechas, evolución, identidades, coberturas, variaciones, filas ausentes, ranking, exportación histórica y casos sin información. No prueban los CDN, la apariencia visual en Excel de escritorio ni un IndexedDB de navegador real.
+Se comprueban la sintaxis, los controles HTML, el ámbito y periodo, la importación, los saldos, el motor y el almacenamiento simulado mediante casos sintéticos. Las pruebas no contienen el ReporteGasto institucional. La quinta suite verifica la estructura XLSX/OOXML, CRC de ZIP, tipos de celda, porcentajes, filtros, totales, formato e impresión. La sexta suite verifica el nuevo tablero con datos sintéticos, rangos, cobertura, identidad, prioridades, escenarios, exportación e invariancia de los datos. La séptima suite verifica ámbito, fechas, evolución, identidades, coberturas, variaciones, filas ausentes, ranking, exportación histórica y casos sin información. La octava suite verifica el plan de acción, ámbito, identidad, estados, plazos, persistencia, conflicto, historial, respaldo y exportación de siete hojas. No prueban los CDN, la apariencia visual en Excel de escritorio ni un IndexedDB de navegador real.
 
 El flujo opcional `.github/workflows/validacion.yml` ejecuta estas comprobaciones al actualizar `mejoras-sistema` o abrir/actualizar una solicitud de cambios. No contiene pasos de despliegue. GitHub Pages puede tener su propia automatización de publicación independiente.
 
@@ -100,6 +122,6 @@ El flujo opcional `.github/workflows/validacion.yml` ejecuta estas comprobacione
 3. En una rama de prueba que no sea la de producción, cargar los archivos revisados. Si `mejoras-sistema` es producción, usar otra rama y ajustar la validación si procede.
 4. Abrir una solicitud de cambios hacia la rama de producción, sin fusionarla todavía. Revisar los archivos, resultados de las pruebas y el comportamiento en una vista previa o copia local.
 5. Tras aprobación explícita, fusionar y verificar el despliegue. Si falla, recuperar la versión anterior mediante un nuevo commit de reversión del cambio o restaurar el despliegue previo con la plataforma; no sobrescribir historia con un push forzado. Verificar después el sistema y sus datos.
-6. Conservar changelog y, tras aprobar la publicación, crear una etiqueta de versión que apunte al commit correcto: propuesta `v4.9.9.3-r13`.
+6. Conservar changelog y, tras aprobar la publicación, crear una etiqueta de versión que apunte al commit correcto: propuesta `v4.9.9.3-r15`.
 
 Los cambios de esta fase preparan el candidato y la validación. No implican que el sistema haya sido desplegado o certificado.

@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## v4.9.9.3-r15 — Candidata para Fase 16
+
+- Plan de acción con prioridad y evidencia por partida, asignación declarativa, plazos, estados y seguimiento por centro de costo.
+- Persistencia por ámbito/año, historial de actualizaciones, reapertura y distinción entre alerta detectada/no detectada y atención declarada.
+- Excel profesional de siete hojas; comprobación de solo lectura, conflicto local y validación del nuevo registro en respaldo completo.
+- Octava suite sintética, integración de DOM simulado con reporte local y lectura estructural XLSX. Pendientes: pruebas en navegador y Excel de escritorio, restauración de prueba y autorización de publicación.
+- No se modifica el motor de cálculo ni se agregan dependencias o servicios externos.
+
 ## v4.9.9.3-r14 — Candidata para Fase 15
 
 - Seguimiento histórico de reportes archivados y activos del mismo ámbito y ejercicio; fechas confirmadas, sin alterar el repositorio ni notas simuladas.
