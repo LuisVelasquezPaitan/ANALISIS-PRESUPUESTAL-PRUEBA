@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 14 (Fase 15)</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 15 (Fase 16)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -120,7 +120,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 14 (Fase 15 candidata)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 15 (Fase 16 candidata)</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
           <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Clasificadores MEF 2026 &amp; Ley N° 32513</p>
@@ -150,6 +150,7 @@
           <button id="btn-quick-report" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 border border-blue-400/30 font-medium">Informes técnicos</button>
           <button id="btn-quick-management" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/30 font-medium">Tablero ejecutivo</button>
           <button id="btn-quick-history" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-400/30 font-medium">Seguimiento histórico</button>
+          <button id="btn-quick-plan" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Plan de acción</button>
           <button id="btn-quick-closure" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Proyección y cierre</button>
           <button id="btn-quick-alerts" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-400/30 font-medium">Alertas <span id="btn-quick-alerts-count" class="font-bold">0</span></button>
           <button id="btn-quick-reconcile" type="button" class="px-2.5 py-1 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border border-violet-400/30 font-medium">Conciliación SIAF vs MEF</button>
@@ -438,6 +439,10 @@
         <div id="history-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-bold text-slate-900">Seguimiento histórico y comparación presupuestal</h3>
           <div id="history-panel" class="text-xs space-y-3"></div>
+        </div>
+        <div id="action-plan-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Plan de acción y seguimiento de alertas</h3>
+          <div id="action-plan-panel" class="text-xs space-y-3"></div>
         </div>
         <div id="projection-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2419,12 +2424,12 @@
           <div class="flex flex-wrap items-end gap-2 mt-3 text-xs"><label>Prioridad<select id="alert-severity" class="block border border-slate-300 p-1.5 rounded-lg">${selectOpts([['ALL','Todas'],...Object.entries(severityLabels)],severity)}</select></label><label>Tipo<select id="alert-type" class="block max-w-[230px] border border-slate-300 p-1.5 rounded-lg">${selectOpts([['ALL','Todos'],...Object.entries(types)],type)}</select></label><label>Meta<select id="alert-meta" class="block border border-slate-300 p-1.5 rounded-lg">${selectOpts([['ALL','Todas'],...metas.map(x=>[x,x])],meta)}</select></label><label>Rubro<select id="alert-rubro" class="block max-w-[220px] border border-slate-300 p-1.5 rounded-lg">${selectOpts([['ALL','Todos'],...rubros],rb)}</select></label><label class="flex-1 min-w-[180px]">Buscar<input id="alert-search" type="search" value="${h(query)}" placeholder="Meta, clasificador o texto (Enter)" class="block border border-slate-300 p-1.5 rounded-lg w-full"></label><div class="flex gap-2"><button id="alert-export-xlsx" data-export-action="true" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Excel completo</button><button id="alert-export-csv" data-export-action="true" type="button" class="px-3 py-1.5 rounded-lg border font-semibold">CSV completo</button></div></div>
           <div class="space-y-2 mt-3">${displayed.length?displayed.map(a=>`<details class="rounded-xl border border-slate-200 bg-white p-3"><summary class="cursor-pointer list-none flex flex-wrap gap-2 items-start justify-between"><div class="min-w-0 flex-1"><span class="inline-block text-[10px] font-bold border rounded-full px-2 py-0.5 ${sevClass[a.severity]}">${severityLabels[a.severity]}</span><span class="ml-2 text-sm font-bold text-slate-900">${h(a.rule)}</span><div class="text-[11px] text-slate-600 mt-1">Meta ${h(a.meta)} · Rubro ${h(a.rubroLabel)} · ${h(a.activity)}</div><div class="text-xs mt-1 text-slate-700">${h(a.metric)}</div></div><div class="text-right"><div class="font-bold text-sm num-col">${money(a.amount)}</div><div class="text-[10px] text-slate-500">${a.evidence.length} filas · cobertura ${a.known}/${a.total}</div><div class="text-[10px] text-blue-700">Ver evidencia ▾</div></div></summary><div class="mt-3 border-t border-slate-100 pt-2 text-xs"><p class="mb-2"><strong>Acción sugerida:</strong> ${h(a.action)}</p><div class="overflow-auto max-h-64 rounded-lg border border-slate-200"><table class="min-w-full text-[11px]"><thead class="bg-slate-100 text-slate-800"><tr><th class="p-2 text-left">Clasificador / registro</th><th class="p-2 text-left">Evidencia</th><th class="p-2 text-right">Importe</th></tr></thead><tbody>${a.evidence.map(e=>`<tr class="border-t border-slate-100"><td class="p-2"><div class="font-mono">${h(e.partida)}</div><div>${h(e.descripcion)}</div><div class="text-slate-500">${e.sourceRow!==null?'Fila '+h(e.sourceRow)+' · '+h(e.sheet):'Registro '+e.rowIndex}</div></td><td class="p-2">${h(e.note)}</td><td class="p-2 text-right num-col">${money(e.amount)}</td></tr>`).join('')}</tbody></table></div></div></details>`).join(''):'<p class="p-4 rounded-lg bg-slate-50 text-slate-600">'+(r.alerts.length?'Ninguna alerta coincide con los filtros.':'No se detectaron alertas bajo estos criterios; ello no acredita ausencia de riesgos.')+'</p>'}</div><div class="flex items-center justify-between mt-3 text-xs"><span>${rows.length?page*perPage+1:0}–${Math.min(rows.length,(page+1)*perPage)} de ${rows.length} alertas · Página ${page+1}/${pages}</span><div class="flex gap-1"><button id="alert-prev" ${page===0?'disabled':''} class="px-2 py-1 rounded border disabled:opacity-40" type="button">Anterior</button><button id="alert-next" ${page>=pages-1?'disabled':''} class="px-2 py-1 rounded border disabled:opacity-40" type="button">Siguiente</button></div></div>`;
         const listen=(id,event,fn)=>document.getElementById(id)?.addEventListener(event,fn),re=()=>{render(containerId);window.SIAF_MANAGEMENT?.render();},info=window.state.entityInfo||{};
-        listen('alert-settings','submit',e=>{e.preventDefault();if(window.state.readonly)return;try{save(Object.fromEntries(new FormData(e.target)),info);re();}catch(err){alert(err.message);}});
-        listen('alert-reset-config','click',()=>{if(window.state.readonly)return;save(defaults,info);re();});
+        listen('alert-settings','submit',e=>{e.preventDefault();if(window.state.readonly||window.state.backupBusy)return;try{save(Object.fromEntries(new FormData(e.target)),info);re();window.SIAF_ACTION_PLAN?.render();}catch(err){alert(err.message);}});
+        listen('alert-reset-config','click',()=>{if(window.state.readonly||window.state.backupBusy)return;save(defaults,info);re();window.SIAF_ACTION_PLAN?.render();});
         listen('alert-severity','change',e=>{severity=e.target.value;page=0;re();});listen('alert-type','change',e=>{type=e.target.value;page=0;re();});listen('alert-meta','change',e=>{meta=e.target.value;page=0;re();});listen('alert-rubro','change',e=>{rb=e.target.value;page=0;re();});listen('alert-search','change',e=>{query=e.target.value;page=0;re();});listen('alert-prev','click',()=>{page=Math.max(0,page-1);re();});listen('alert-next','click',()=>{page++;re();});listen('alert-export-xlsx','click',exportExcel);listen('alert-export-csv','click',exportCsv);
       }
       function reloadSettings(){activeKey=null;cache=null;load(window.state.entityInfo||{});}
-      return {analyze,config,render,exportData,exportExcel,exportCsv,csvText,defaults,reloadSettings};
+      return {analyze,config,render,exportData,exportExcel,exportCsv,csvText,defaults,reloadSettings,currentResult:result};
     })();
 
     window.SIAF_CLOSURE = (() => {
@@ -3565,6 +3570,161 @@
       return {catalog,analyze,workbook,monthly,render,exportExcel};
     })();
 
+    // Fase 16: seguimiento operativo local. No modifica el motor de alertas ni los importes SIAF.
+    window.SIAF_ACTION_PLAN = (() => {
+      const PREFIX='siaf_action_plan_v1__', statuses=['Pendiente','En proceso','Atendida'];
+      const levels=['CRITICA','ALTA','MEDIA','INFORMATIVA'], sevNames=['Crítica','Alta','Media','Informativa'];
+      const str=x=>String(x??'').trim(), h=x=>window.SIAF_UTILS.escapeHtml(x??'');
+      const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+      const fail=m=>{throw Error(m);};
+      const textOK=(v,n,required=false)=>typeof v==='string'&&v.length<=n&&(!required||v.trim().length>0);
+      const code=v=>{const m=str(v).match(/^(?:(?:PLIEGO|UE|AÑO|ANIO)\s+)?(\d+)(?=$|[\s.:/–—-])/i);return m?m[1].replace(/^0+(?=\d)/,''):'';};
+      const validKey=k=>typeof k==='string'&&/^siaf_action_plan_v1__\d{1,12}_\d{1,12}_(?:20\d{2}|2100)$/.test(k);
+      function key(info){const k=PREFIX+[code(info.pliego),code(info.ue),code(info.anio)].join('_');return validKey(k)?k:null;}
+      function dateOK(s){if(typeof s!=='string'||!/^20\d{2}-\d{2}-\d{2}$|^2100-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return Number.isFinite(+d)&&d.toISOString().slice(0,10)===s;}
+      function today(now=new Date()){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Lima',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);return ['year','month','day'].map(k=>p.find(v=>v.type===k).value).join('-');}
+      const isoOK=s=>typeof s==='string'&&s.length===24&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString()===s;
+      const amountOK=v=>v===null||(Number.isSafeInteger(v)&&v>=0);
+      const monthOK=v=>Number.isInteger(v)&&v>=1&&v<=12;
+      const known=(v,keys)=>obj(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(v,k));
+      const alertId=(meta,rubro,type,rule)=>JSON.stringify([JSON.stringify([meta,rubro]),type,rule]);
+      function snapshot(a){return a?{severity:a.severity,amount:a.amount,metric:str(a.metric).slice(0,1000),coverage:a.known+'/'+a.total}:null;}
+      function validate(plan,k){
+        if(!validKey(k)||!known(plan,['schema','scope','records'])||plan.schema!==1||plan.scope!==k||!Array.isArray(plan.records)||plan.records.length>1000)fail('Plan de acción inválido o de otro ámbito.');
+        const seen=new Set();
+        for(const r of plan.records){
+          if(!known(r,['id','meta','rubro','type','rule','center','events'])||typeof r.meta!=='string'||!/^\d{4}$/.test(r.meta)||Number(r.meta)<=0||typeof r.rubro!=='string'||!/^\d{2}$/.test(r.rubro)||!textOK(r.type,40,true)||!textOK(r.rule,200,true)||!textOK(r.center,500)||r.id!==alertId(r.meta,r.rubro,r.type,r.rule)||seen.has(r.id)||!Array.isArray(r.events)||!r.events.length||r.events.length>150)fail('Identidad o historial de acción inválido.');
+          seen.add(r.id);
+          for(const [i,e] of r.events.entries()){
+            if(!known(e,['at','status','responsible','due','task','note','source','month','alert'])||!isoOK(e.at)||!statuses.includes(e.status)||!textOK(e.responsible,150,true)||!dateOK(e.due)||!textOK(e.task,1000,true)||!textOK(e.note,1500,e.status==='Atendida')||!textOK(e.source,500,true)||!monthOK(e.month))fail('Datos o fecha de acción inválidos.');
+            if(e.alert===null){if(i===0)fail('El alta requiere evidencia inicial de alerta.');}
+            else if(!known(e.alert,['severity','amount','metric','coverage'])||!levels.includes(e.alert.severity)||!amountOK(e.alert.amount)||!textOK(e.alert.metric,1000)||!textOK(e.alert.coverage,40)||!/^\d+\/\d+$/.test(e.alert.coverage))fail('Evidencia de alerta inválida.');
+          }
+        }
+        if(JSON.stringify(plan).length>2000000)fail('Plan supera el límite de almacenamiento (2 millones de caracteres). Respalde antes de continuar.');
+        return plan;
+      }
+      function empty(k){return {schema:1,scope:k,records:[]};}
+      function load(ls,k){const raw=ls.getItem(k);return {raw,plan:validate(raw===null?empty(k):JSON.parse(raw),k)};}
+      function write(ls,k,expected,next){
+        validate(next,k);
+        if(ls.getItem(k)!==expected)fail('El plan cambió desde otra pestaña o restauración. Actualice antes de guardar.');
+        ls.setItem(k,JSON.stringify(next));
+      }
+      function context(s,res,getName=()=> ''){
+        const rows=s.rawRows||[],info=s.entityInfo||{},diag=s.diagnostics||{},k=key(info);
+        if(!rows.length)return {ok:false,error:'Cargue y valide un reporte real para iniciar el seguimiento.'};
+        const scope=window.SIAF_RELEASE.context(rows,info,diag);
+        if(!k||scope.demo||scope.blocked||diag.errors?.length||!res?.ok||res.isDemo||res.rows!==rows.length)return {ok:false,error:'Seguimiento bloqueado. '+(scope.errors||[]).join(' ')+' Revise ámbito, corte y validez del reporte real.'};
+        // El motor agrupa por meta numérica y rubro; una meta que mezcle identidades no se atribuye a una Sec. Func.
+        const valid=new Map();
+        for(const r of rows){const m=str(r.metaCode);if(!/^\d{1,4}$/.test(m)||Number(m)<=0)continue;const c=m.padStart(4,'0');valid.set(c,(valid.get(c)??true)&&r.metaKind==='sec_func');}
+        const alerts=(res.alerts||[]).filter(a=>valid.get(a.meta)===true&&/^\d{2}$/.test(a.rubro)&&a.id===alertId(a.meta,a.rubro,a.type,a.rule)).map(a=>({...a,center:str(getName(a.meta)||a.activity||'Sin nombre registrado').slice(0,500)}));
+        return {ok:true,key:k,info,source:str(diag.lastFileName||'Archivo sin nombre consignado').slice(0,500),month:Number(info.corte),rows:rows.length,criteria:res.cfg||{},reference:res.reference??null,warnings:scope.warnings,alerts,excluded:res.alerts.length-alerts.length};
+      }
+      function change(plan,ctx,id,input,at=new Date().toISOString()){
+        if(!ctx.ok||plan.scope!==ctx.key)fail('Ámbito de seguimiento incompatible.');
+        validate(plan,ctx.key);
+        const old=plan.records.find(r=>r.id===id),a=ctx.alerts.find(x=>x.id===id);
+        if(!old&&!a)fail('La alerta ya no es elegible en el reporte activo.');
+        const e={at,status:str(input.status),responsible:str(input.responsible),due:str(input.due),task:str(input.task),note:str(input.note),source:ctx.source,month:ctx.month,alert:snapshot(a)};
+        // No se borra ninguna revisión ni se deduce atención a partir de cambios de monto.
+        const next=old?{...old,events:[...old.events,e]}:{id,meta:a.meta,rubro:a.rubro,type:a.type,rule:a.rule,center:a.center,events:[e]};
+        return validate({...plan,records:old?plan.records.map(r=>r.id===id?next:r):[...plan.records,next]},ctx.key);
+      }
+      const dueState=(e,day)=>e.status==='Atendida'?'Atendida':e.due<day?'Vencida':e.due===day?'Vence hoy':'En plazo';
+      function summarize(entries){
+        const n=entries.length,done=entries.filter(x=>x.latest.status==='Atendida').length;
+        return {total:n,pending:entries.filter(x=>x.latest.status==='Pendiente').length,inProgress:entries.filter(x=>x.latest.status==='En proceso').length,done,overdue:entries.filter(x=>x.deadline==='Vencida').length,donePct:n?100*done/n:null};
+      }
+      function view(plan,ctx,day=today()){
+        validate(plan,ctx.key);if(!dateOK(day))fail('Fecha de seguimiento inválida.');
+        const indexed=new Map(ctx.alerts.map(a=>[a.id,a])),registered=new Set(plan.records.map(r=>r.id));
+        const entries=plan.records.map(r=>{const latest=r.events.at(-1),current=indexed.get(r.id)||null;return {r,latest,current,deadline:dueState(latest,day),presence:current?'Detectada':'No detectada con criterios actuales'};});
+        const sort=(a,b)=>Number(a.latest.status==='Atendida')-Number(b.latest.status==='Atendida')||Number(b.deadline==='Vencida')-Number(a.deadline==='Vencida')||a.latest.due.localeCompare(b.latest.due)||a.r.meta.localeCompare(b.r.meta);
+        entries.sort(sort);
+        const groups=new Map();
+        for(const e of entries){if(!groups.has(e.r.meta))groups.set(e.r.meta,[]);groups.get(e.r.meta).push(e);}
+        const centers=[...groups.entries()].map(([meta,a])=>({meta,center:a[0].current?.center||a[0].r.center,...summarize(a)})).sort((a,b)=>b.overdue-a.overdue||b.total-a.total||a.meta.localeCompare(b.meta));
+        return {day,entries,centers,unassigned:ctx.alerts.filter(a=>!registered.has(a.id)),...summarize(entries)};
+      }
+      const note='Seguimiento operativo local y declarativo. Alertas por Sec. Func. + rubro + regla; importes superpuestos, no sumar. No detectada no demuestra subsanación. Atención declarada, no certificación del MEF.';
+      const level=x=>sevNames[levels.indexOf(x)]||'N/D';
+      const sol=c=>c==null?null:c/100;
+      const money=c=>c==null?'N/D':'S/ '+sol(c).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+      function workbook(v,ctx){
+        const ids=r=>({Id_alerta:r.id,Sec_Func:r.meta,Rubro:r.rubro,Regla:r.rule});
+        const actions=v.entries.map(({r,latest:e,current:a,deadline,presence})=>({...ids(r),Centro:a?.center||r.center,Estado:e.status,Plazo:deadline,Responsable:e.responsible,Fecha_limite:e.due,Accion:e.task,Observacion:e.note,Alerta_actual:presence,Prioridad_inicial:level(r.events[0].alert.severity),Importe_inicial:sol(r.events[0].alert.amount),Prioridad_actual:level(a?.severity),Importe_actual:sol(a?.amount),Medicion_actual:a?.metric??'',Ultimo_registro_UTC:e.at,Archivo_ultimo_registro:e.source,Mes_corte_ultimo_registro:e.month,Numero_revisiones:r.events.length}));
+        const changes=v.entries.flatMap(({r})=>r.events.map((e,i)=>({...ids(r),Numero_revision:i+1,Fecha_registro_UTC:e.at,Estado:e.status,Responsable:e.responsible,Fecha_limite:e.due,Accion:e.task,Observacion:e.note,Archivo:e.source,Mes_corte:e.month,Alerta_detectada:e.alert?'Sí':'No',Prioridad:level(e.alert?.severity),Importe_alerta:sol(e.alert?.amount),Medicion:e.alert?.metric??'',Cobertura:e.alert?.coverage??''})));
+        return window.SIAF_EXCEL.specs({Resumen:[{Indicador:'Acciones registradas',Numero:v.total},{Indicador:'Pendientes',Numero:v.pending},{Indicador:'En proceso',Numero:v.inProgress},{Indicador:'Atendidas',Numero:v.done},{Indicador:'Abiertas vencidas',Numero:v.overdue},{Indicador:'Alertas elegibles sin acción',Numero:v.unassigned.length},{Indicador:'Alertas no vinculables por identidad',Numero:ctx.excluded},{Indicador:'Atención declarada (%)',Cumplimiento_pct:v.donePct}],Matriz_Acciones:actions,Centros:v.centers.map(e=>({Sec_Func:e.meta,Centro:e.center,Numero_registradas:e.total,Numero_pendientes:e.pending,Numero_en_proceso:e.inProgress,Numero_atendidas:e.done,Numero_vencidas:e.overdue,Cumplimiento_pct:e.donePct})),Alertas_Sin_Accion:v.unassigned.map(a=>({...ids(a),Centro:a.center,Prioridad:level(a.severity),Importe_alerta:sol(a.amount),Medicion:a.metric,Cobertura:a.known+'/'+a.total,Accion_sugerida:a.action})),Historial_Acciones:changes,Evidencia_Actual:ctx.alerts.flatMap(a=>(a.evidence||[]).map(e=>({...ids(a),Centro:a.center,Prioridad:level(a.severity),Clasificador:e.partida,Descripcion:e.descripcion,Importe_fila:sol(e.amount),Detalle:e.note,Cobertura:a.known+'/'+a.total,Archivo:e.sourceFile,Hoja:e.sheet,Fila_origen:e.sourceRow,Registro:e.rowIndex}))),Criterios:[{Fecha_operativa_Lima:v.day,Ambito:ctx.key,Archivo:ctx.source,Mes_corte:ctx.month,Registros:ctx.rows,Referencia_avance_pct:ctx.reference,Criterios_motor:JSON.stringify(ctx.criteria),Advertencias_ambito:ctx.warnings.join(' | '),Nota:note+' El vencimiento es anterior a la fecha operativa de Lima; no es plazo legal. Cumplimiento = atendidas/registradas. Exportación completa sin filtros ni simulación.'}]});
+      }
+      let confirmed=false,lastRows=null,lastToken='',editor=null,notice='',query='',filter='ALL',queueQuery='',priority='ALL',page=0,qpage=0;
+      const size=12;
+      function sync(){
+        const s=window.state,ctx=context(s,window.SIAF_ALERTS.currentResult(),k=>window.SIAF_CC.getName(k));
+        const token=JSON.stringify([ctx.ok,ctx.key,ctx.source,ctx.month,ctx.criteria,s.entityInfo,s.diagnostics?.lastFileType]);
+        if(lastRows!==s.rawRows||lastToken!==token){confirmed=false;editor=null;notice='';page=qpage=0;query=queueQuery='';filter=priority='ALL';lastRows=s.rawRows;lastToken=token;}
+        return ctx;
+      }
+      const ctrl='border border-slate-300 rounded-lg bg-white p-2 text-xs', btn='border rounded-lg px-3 py-1.5 bg-white font-semibold disabled:opacity-40', blue='rounded-lg px-3 py-1.5 bg-blue-600 text-white font-semibold disabled:opacity-40';
+      const opts=(list,selected)=>list.map(([v,l])=>'<option value="'+h(v)+'" '+(v===selected?'selected':'')+'>'+h(l)+'</option>').join('');
+      const disabled=b=>b?'disabled':'', td=x=>'<td class="p-2 align-top">'+h(x)+'</td>';
+      const table=(headers,body)=>'<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-xs siaf-exec-table"><thead><tr>'+headers.map(x=>'<th class="p-2 text-left">'+h(x)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+      function pag(prefix,p,pages,total){return '<div class="flex justify-between items-center"><span>'+total+' registros · Página '+(p+1)+' de '+pages+'</span><div class="flex gap-2"><button type="button" id="'+prefix+'-prev" class="'+btn+'" '+disabled(!p)+'>Anterior</button><button type="button" id="'+prefix+'-next" class="'+btn+'" '+disabled(p>=pages-1)+'>Siguiente</button></div></div>';}
+      function render(){
+        const el=document.getElementById('action-plan-panel');if(!el)return;
+        let ctx;try{ctx=sync();}catch(e){el.innerHTML='<p class="text-rose-700">No se pudo preparar el plan: '+h(e.message)+'</p>';return;}if(!ctx.ok){el.innerHTML='<p class="text-slate-500">'+h(ctx.error)+'</p>';return;}
+        let loaded,v;try{loaded=load(localStorage,ctx.key);v=view(loaded.plan,ctx);}catch(e){el.innerHTML='<p role="alert" class="text-rose-700 font-semibold">No se puede leer el plan local. No se sobrescribió ningún registro. '+h(e.message)+'</p>';return;}
+        const noWrite=window.state.readonly||window.state.backupBusy||!confirmed, day=v.day, disable=disabled(noWrite);if(window.state.readonly)editor=null;
+        const found=v.entries.filter(x=>(filter==='ALL'||filter==='Vencida'&&x.deadline==='Vencida'||x.latest.status===filter)&&[x.r.meta,x.r.center,x.current?.center,x.r.rule,x.latest.responsible,x.latest.task].join(' ').toLowerCase().includes(query.toLowerCase()));
+        const queue=v.unassigned.filter(a=>(priority==='ALL'||a.severity===priority)&&[a.meta,a.center,a.rubro,a.rule].join(' ').toLowerCase().includes(queueQuery.toLowerCase()));
+        const pages=Math.max(1,Math.ceil(found.length/size)),qpages=Math.max(1,Math.ceil(queue.length/size));page=Math.min(page,pages-1);qpage=Math.min(qpage,qpages-1);
+        const card=(label,value,cls='')=>'<div class="rounded-xl border border-slate-200 bg-slate-50 p-3"><div class="text-slate-500">'+label+'</div><div class="text-lg font-bold '+cls+'">'+h(value)+'</div></div>';
+        const evidence=a=>a?'<details class="mt-1"><summary class="cursor-pointer text-blue-700">Partidas / evidencia ('+a.evidence.length+')</summary><div class="max-h-48 overflow-auto space-y-1">'+a.evidence.map(e=>'<div class="border-t pt-1"><strong>'+h(e.partida)+'</strong> · '+h(e.descripcion)+'<p>'+h(e.note+' · '+money(e.amount))+'</p></div>').join('')+'</div></details>':'';
+        const row=(x,i)=>'<tr class="border-t border-slate-100">'+td(x.r.meta+' · '+(x.current?.center||x.r.center))+td(x.r.rubro+' · '+x.r.rule)+'<td class="p-2 align-top">'+h(x.latest.task)+'<details class="mt-1"><summary class="cursor-pointer text-blue-700">Historial ('+x.r.events.length+')</summary><div class="max-h-56 overflow-auto space-y-2">'+[...x.r.events].reverse().map(e=>'<div class="border-t pt-1"><strong>'+h(e.at+' (UTC) · '+e.status)+'</strong><p>'+h(e.responsible+' · Plazo '+e.due)+'</p><p>'+h(e.task)+'</p><p>'+h(e.note)+'</p><p class="text-slate-500">'+h(e.source+' · Mes '+e.month+(e.alert?' · '+level(e.alert.severity)+' · '+money(e.alert.amount):' · Alerta no detectada'))+'</p></div>').join('')+'</div></details></td>'+td(x.latest.responsible)+td(x.latest.due+' · '+x.deadline)+td(x.latest.status)+'<td class="p-2 align-top">'+h(x.presence+(x.current?' · '+level(x.current.severity):''))+evidence(x.current)+'</td>'+td(money(x.current?.amount))+'<td class="p-2"><button type="button" class="'+btn+'" data-plan-edit="'+i+'" '+disabled(noWrite)+'>Editar</button></td></tr>';
+        const qrow=(a,i)=>'<tr class="border-t border-slate-100">'+td(a.meta+' · '+a.center)+td(a.rubro)+td(level(a.severity)+' · '+a.rule)+td(money(a.amount))+'<td class="p-2 align-top">'+h(a.metric)+evidence(a)+'</td><td class="p-2"><button type="button" class="'+blue+'" data-plan-add="'+i+'" '+disable+'>Registrar acción</button></td></tr>';
+        const editRows=found.slice(page*size,(page+1)*size),addRows=queue.slice(qpage*size,(qpage+1)*size);
+        let form='';
+        if(editor&&!noWrite){
+          const r=loaded.plan.records.find(r=>r.id===editor.id),a=ctx.alerts.find(a=>a.id===editor.id),f=editor.draft;
+          form='<form id="plan-editor" data-write-action="true" class="border border-blue-200 rounded-xl bg-slate-50 p-3 space-y-2"><h4 class="font-bold text-sm">'+(r?'Actualizar':'Registrar')+' acción — '+h(r?.meta||a?.meta)+' · '+h(r?.rule||a?.rule)+'</h4><p>'+h(a?.action||'Alerta no detectada bajo criterios actuales; el seguimiento continúa.')+'</p><div class="grid grid-cols-1 md:grid-cols-3 gap-2"><label>Área / responsable (declarado)<input class="'+ctrl+' block w-full" name="responsible" required maxlength="150" value="'+h(f.responsible)+'"></label><label>Fecha límite operativa<input class="'+ctrl+' block w-full" name="due" type="date" required value="'+h(f.due)+'"></label><label>Estado<select class="'+ctrl+' block w-full" name="status">'+opts(statuses.map(s=>[s,s]),f.status)+'</select></label></div><label class="block">Acción acordada<textarea name="task" maxlength="1000" required rows="2" class="'+ctrl+' block w-full">'+h(f.task)+'</textarea></label><label class="block">Observación / sustento de atención (obligatorio al marcar Atendida)<textarea name="note" maxlength="1500" rows="2" class="'+ctrl+' block w-full">'+h(f.note)+'</textarea></label><div class="flex gap-2"><button type="submit" class="'+blue+'">Guardar acción</button><button id="plan-cancel" type="button" class="'+btn+'">Cancelar</button></div></form>';
+        }
+        el.innerHTML='<div class="flex flex-wrap justify-between gap-2"><div><p class="font-semibold">'+h(ctx.info.pliego)+' / '+h(ctx.info.ue)+' · '+h(ctx.info.anio)+'</p><p class="text-slate-500">'+h(ctx.source)+' · Mes '+ctx.month+' · '+ctx.rows+' registros reales · Fecha operativa (Lima): '+day+'</p></div><div class="flex gap-2"><button id="plan-refresh" class="'+btn+'" type="button">Actualizar</button><button id="plan-export" data-export-action="true" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold disabled:opacity-40" type="button" '+disable+'>Exportar plan (.xlsx)</button></div></div><p class="text-slate-500">'+h(note)+' Una acción por alerta identificable durante el año fiscal; los montos son señales, no saldos disponibles.</p>'+
+        (ctx.warnings.length?'<p class="text-amber-800">'+h(ctx.warnings.join(' '))+'</p>':'')+
+        '<label class="flex items-center gap-2"><input id="plan-confirm" type="checkbox" '+(confirmed?'checked':'')+'><span>Confirmo el ámbito y el alcance completo del reporte activo para este seguimiento.</span></label>'+
+        '<p role="status" class="text-blue-800">'+h(notice)+'</p><div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">'+card('Registradas',v.total)+card('Pendientes',v.pending)+card('En proceso',v.inProgress)+card('Atendidas',v.done,'text-emerald-700')+card('Abiertas vencidas',v.overdue,'text-rose-700')+card('Atención declarada',v.donePct===null?'N/D':v.donePct.toFixed(1)+'%')+'</div>'+form+
+        '<h4 class="text-sm font-bold">Matriz de acciones registradas</h4><div class="flex flex-wrap gap-2"><input id="plan-search" aria-label="Buscar acciones" placeholder="Buscar centro, regla o responsable (Enter)" class="'+ctrl+' min-w-[240px]" value="'+h(query)+'"><select id="plan-status" aria-label="Estado de acción" class="'+ctrl+'">'+opts([['ALL','Todos los estados'],...statuses.map(x=>[x,x]),['Vencida','Abiertas vencidas']],filter)+'</select></div>'+
+        table(['Sec. Func. / centro','Rubro / regla','Acción','Responsable','Fecha límite','Estado','Alerta actual','Importe actual',''],editRows.length?editRows.map(row).join(''):'<tr><td colspan="9" class="p-4 text-center text-slate-500">Sin acciones para esta búsqueda. Registre una desde las alertas de atención.</td></tr>')+pag('plan',page,pages,found.length)+
+        '<details class="border rounded-xl p-3" '+(v.centers.length?'open':'')+'><summary class="font-bold cursor-pointer">Seguimiento por centro de costo</summary><p class="text-slate-500 my-2">Atención declarada = acciones atendidas / registradas; no mide ejecución presupuestal.</p>'+table(['Sec. Func.','Centro','Registradas','Pendientes','En proceso','Atendidas','Vencidas','Atención'],v.centers.map(c=>'<tr>'+[c.meta,c.center,c.total,c.pending,c.inProgress,c.done,c.overdue,c.donePct.toFixed(1)+'%'].map(td).join('')+'</tr>').join('')||'<tr><td colspan="8" class="p-4">Sin acciones registradas.</td></tr>')+'</details>'+
+        '<h4 class="text-sm font-bold">Alertas pendientes de asignación ('+v.unassigned.length+')</h4><p class="text-slate-500">Orden del motor de alertas: gravedad y monto. '+ctx.excluded+' alertas sin identidad Sec. Func./rubro acreditada no se vinculan; consúltelas en Alertas.</p><div class="flex flex-wrap gap-2"><input id="plan-q-search" aria-label="Buscar alertas" class="'+ctrl+'" placeholder="Buscar centro, rubro o regla (Enter)" value="'+h(queueQuery)+'"><select id="plan-priority" aria-label="Prioridad de alerta" class="'+ctrl+'">'+opts([['ALL','Todas las prioridades'],...levels.map(x=>[x,level(x)])],priority)+'</select></div>'+
+        table(['Sec. Func. / centro','Rubro','Prioridad / regla','Importe observado','Medición',''],addRows.length?addRows.map(qrow).join(''):'<tr><td colspan="6" class="p-4 text-center text-slate-500">Sin alertas elegibles pendientes de asignación en esta búsqueda.</td></tr>')+pag('plan-q',qpage,qpages,queue.length)+
+        '<p class="text-slate-500">Datos locales; incluidos en el respaldo completo (recomendado cifrado). No se envían notificaciones ni se verifica la identidad del responsable. Use una sola pestaña para editar.</p>';
+        const bind=(id,event,fn)=>document.getElementById(id)?.addEventListener(event,fn);
+        bind('plan-confirm','change',e=>{confirmed=e.target.checked;editor=null;render();});
+        bind('plan-refresh','click',()=>{editor=null;notice='Plan actualizado desde almacenamiento local.';render();});
+        bind('plan-export','click',exportExcel);
+        for(const [id,apply] of [['plan-search',v=>{query=v;page=0;}],['plan-status',v=>{filter=v;page=0;}],['plan-q-search',v=>{queueQuery=v;qpage=0;}],['plan-priority',v=>{priority=v;qpage=0;}]] )bind(id,'change',e=>{apply(e.target.value);render();});
+        for(const [id,fn] of [['plan-prev',()=>page--],['plan-next',()=>page++],['plan-q-prev',()=>qpage--],['plan-q-next',()=>qpage++]])bind(id,'click',()=>{fn();render();});
+        const begin=(id,draft)=>{if(noWrite)return;editor={id,draft,raw:loaded.raw};notice='';render();document.getElementById('plan-editor')?.scrollIntoView({behavior:'smooth',block:'center'});};
+        el.querySelectorAll('[data-plan-edit]').forEach(b=>b.addEventListener('click',()=>{const x=editRows[Number(b.dataset.planEdit)];if(x)begin(x.r.id,{...x.latest,note:x.latest.note});}));
+        el.querySelectorAll('[data-plan-add]').forEach(b=>b.addEventListener('click',()=>{const a=addRows[Number(b.dataset.planAdd)];if(a)begin(a.id,{responsible:'',due:'',task:a.action,status:'Pendiente',note:''});}));
+        bind('plan-editor','input',e=>{if(editor&&['responsible','due','task','status','note'].includes(e.target.name))editor.draft[e.target.name]=e.target.value;});
+        bind('plan-cancel','click',()=>{editor=null;render();});
+        bind('plan-editor','submit',e=>{
+          e.preventDefault();const c=sync();if(!c.ok||!confirmed||!editor||window.state.readonly||window.state.backupBusy)return;
+          const form=Object.fromEntries(new FormData(e.target));editor.draft=form;
+          try{const actual=load(localStorage,c.key);if(actual.raw!==editor.raw)fail('Otro cambio modificó el plan. Pulse Actualizar y vuelva a editar.');
+            const next=change(actual.plan,c,editor.id,form);write(localStorage,c.key,editor.raw,next);editor=null;notice='Acción guardada; se conserva su historial local.';render();
+          }catch(error){notice='No se guardó: '+error.message;render();}
+        });
+      }
+      function exportExcel(){const c=sync();if(!c.ok||!confirmed||window.state.readonly||window.state.backupBusy)return false;
+        try{const {plan}=load(localStorage,c.key),v=view(plan,c),context=window.SIAF_EXCEL.context('Plan de acción local · sin filtros ni simulación',c.rows);context.note=note;
+          return window.SIAF_EXCEL.save(workbook(v,c),'Plan_Accion_Presupuestal_'+c.info.anio+'.xlsx',context);
+        }catch(e){alert('No se pudo exportar: '+e.message);return false;}}
+      return {key,validate,load,write,context,change,view,workbook,today,dateOK,render,exportExcel};
+    })();
+
     window.SIAF_BACKUP = (() => {
       const APP='SIAF-Analitica-Pro', FORMAT='siaf-backup', SCHEMA=2, ITER=600000;
       const MAX_TEXT=48*1024*1024, MAX_FILE=72*1024*1024, MAX_ROWS=150000, MAX_SNAPS=250;
@@ -3585,7 +3745,7 @@
         const slug=['pliego','ue','anio'].map(k=>str(info[k])).filter(Boolean).join('_').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
         return slug?base+'__'+slug:base;
       }
-      function allowedKey(k){return typeof k==='string'&&k.length<=600&&(globals.includes(k)||allowedBases.some(x=>k===x||k.startsWith(x+'__')&&/^[a-z0-9_]+$/.test(k.slice(x.length+2)))||/^siaf_alerts_config_v1_(?:0[1-9]|1[0-2]|sin_corte)(?:__[a-z0-9_]+)?$/.test(k));}
+      function allowedKey(k){return typeof k==='string'&&k.length<=600&&(globals.includes(k)||allowedBases.some(x=>k===x||k.startsWith(x+'__')&&/^[a-z0-9_]+$/.test(k.slice(x.length+2)))||/^siaf_action_plan_v1__\d{1,12}_\d{1,12}_(?:20\d{2}|2100)$/.test(k)||/^siaf_alerts_config_v1_(?:0[1-9]|1[0-2]|sin_corte)(?:__[a-z0-9_]+)?$/.test(k));}
       // Reject dangerous keys and excessively nested/unbounded JSON before consuming imported objects.
       function safeTree(root){
         const stack=[[root,0]];let count=0;
@@ -3653,7 +3813,8 @@
           if(k==='siaf_theme'){if(!['dark','light'].includes(v))err('Tema inválido.');continue;}
           let o;try{o=JSON.parse(v);}catch(_){err('Configuración JSON inválida: '+k);}
           safeTree(o);
-          if(k.startsWith(allowedBases[0]))validateReport(o);
+          if(k.startsWith('siaf_action_plan_v1__'))window.SIAF_ACTION_PLAN.validate(o,k);
+          else if(k.startsWith(allowedBases[0]))validateReport(o);
           else if(k.startsWith(allowedBases[1]))validateIncome(o);
           else if(k.startsWith(allowedBases[2]))validateNotes(o,'Configuración de simulación');
           else if(k.startsWith(allowedBases[3]))validateCenters(o);
@@ -3816,7 +3977,7 @@
         if(window.state.readonly){uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();}
         try { localStorage.setItem(SECURITY_KEY, JSON.stringify({ readonly: window.state.readonly })); } catch (_) {}
         window.SIAF_MANAGEMENT?.render();
-        if(window.state.activeTab==='tab-analytics')window.SIAF_HISTORY?.render();
+        if(window.state.activeTab==='tab-analytics'){window.SIAF_HISTORY?.render();window.SIAF_ACTION_PLAN?.render();}
       }
 
       function closeDetailModal() {
@@ -4216,7 +4377,7 @@
         try { window.SIAF_RECONCILE.renderReconciliation('reconciliation-container'); } catch (e) { console.error(e); }
         try { window.SIAF_ALERTS.render('alerts-engine-container'); } catch (e) { console.error(e); }
         try { window.SIAF_MANAGEMENT.render(); } catch (e) { console.error(e); }
-        if(window.state.activeTab==='tab-analytics')try { window.SIAF_HISTORY.render(); } catch(e) { console.error(e); }
+        if(window.state.activeTab==='tab-analytics')try { window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render(); } catch(e) { console.error(e); }
         try { renderAnomalies(rows); } catch (e) { console.error(e); }
         try { window.SIAF_REPORT_AUTOMATION.sync(); } catch (e) { console.error(e); }
 
@@ -4240,7 +4401,7 @@
         searchRefresh.flush();
         window.state.activeTab = tabId;
         if(tabId==='tab-report')window.SIAF_REPORT_AUTOMATION.sync();
-        if(tabId==='tab-analytics'){window.SIAF_MANAGEMENT.render();window.SIAF_HISTORY.render();}
+        if(tabId==='tab-analytics'){window.SIAF_MANAGEMENT.render();window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();}
         document.querySelectorAll('[data-tab-panel]').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
         document.querySelectorAll('[data-tab-btn]').forEach(b => {
           const active = b.dataset.tabBtn === tabId;
@@ -4320,7 +4481,7 @@
           const repCfg={};REPORT_FIELDS.forEach(id=>repCfg[id]=backupEl(id)?.value||'');
           const now=new Date().toISOString(),s=window.state;
           const snapshots=history?await window.SIAF_STORAGE.listSnapshots():[];
-          const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-14',exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage)};
+          const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-15',exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage)};
           const envelope=await window.SIAF_BACKUP.encode(payload,password);
           if(window.state.readonly)throw Error('El modo local cambió; no se exportó el respaldo.');
           downloadJsonFile(envelope,'Respaldo_SIAF_'+s.entityInfo.anio+'_'+now.slice(0,10)+(encrypted?'_CIFRADO':'_INTEGRIDAD')+'.json');
@@ -4365,7 +4526,7 @@
       }
       async function restoreBackup(){
         if(!backupCandidate||window.state.readonly||backupOperation)return;
-        if(!confirm('¿Reemplazar el reporte activo y las configuraciones coincidentes? Los cortes históricos existentes se conservarán.'))return;
+        if(!confirm('¿Reemplazar el reporte activo y las configuraciones coincidentes, incluidos los planes de acción contenidos en el respaldo? Los cortes históricos existentes se conservarán. Los planes coincidentes se reemplazan, no se fusionan.'))return;
         busyBackup(true);let committed=false;backupStatus('Restaurando configuraciones y cortes históricos…');
         try{
           uploadEpoch++;refUploadEpoch++;const result=await window.SIAF_BACKUP.apply(backupCandidate,localStorage,window.SIAF_STORAGE);committed=true;
@@ -4434,9 +4595,11 @@
         // Botones de la barra de contexto
         document.getElementById('btn-presentation')?.addEventListener('click', () => document.body.classList.toggle('presentation-mode'));
         window.SIAF_REPORT_AUTOMATION.bind();
+        window.addEventListener('storage',e=>{if(e.key?.startsWith('siaf_action_plan_v1__')&&window.state.activeTab==='tab-analytics')window.SIAF_ACTION_PLAN.render();});
         document.getElementById('btn-quick-report')?.addEventListener('click', () => { switchTab('tab-report'); window.SIAF_REPORT_AUTOMATION.sync(); document.getElementById('auto-report-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-management')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('management-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-history')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('history-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
+        document.getElementById('btn-quick-plan')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('action-plan-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-closure')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('projection-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-alerts')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('alerts-engine-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-reconcile')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('reconciliation-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
