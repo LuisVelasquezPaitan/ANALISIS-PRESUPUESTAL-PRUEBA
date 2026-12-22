@@ -22,7 +22,7 @@ console.log('OK — Sintaxis JavaScript de los scripts internos');
 const staticMarkup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '').replace(/<!--[^]*?-->/g, '');
 const ids = Array.from(staticMarkup.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi), m => m[1]);
 assert.equal(ids.length, new Set(ids).size, 'IDs HTML estáticos duplicados');
-for (const id of ['tab-upload','siaf-file-input','ctx-pliego','ctx-ue','ctx-anio','ctx-corte','kpi-pim','kpi-devengado','pivot-table-container','runtime-check-results','management-panel','btn-quick-management','release-context-warning','auto-report-form','backup-dialog']) {
+for (const id of ['tab-upload','siaf-file-input','ctx-pliego','ctx-ue','ctx-anio','ctx-corte','kpi-pim','kpi-devengado','pivot-table-container','runtime-check-results','management-panel','btn-quick-management','history-panel','btn-quick-history','release-context-warning','auto-report-form','backup-dialog']) {
   assert(ids.includes(id), 'Control requerido ausente: ' + id);
 }
 console.log('OK — Controles principales e IDs únicos');
@@ -41,11 +41,11 @@ assert.equal(w.SIAF_RELEASE.context(data,{...info,pliego:'321'},{}).blocked,true
 assert.equal(w.SIAF_RELEASE.context([{id:'demo_test'}],info,{lastFileType:'DEMO'}).demo,true);
 console.log('OK — Controles de ámbito, periodo y demostración');
 
-const suites=['test_import.cjs','test_motor_regression.cjs','test_regresion_saldos.cjs','test_storage.cjs','test_excel_profesional.cjs','test_tablero_gerencial.cjs'];
+const suites=['test_import.cjs','test_motor_regression.cjs','test_regresion_saldos.cjs','test_storage.cjs','test_excel_profesional.cjs','test_tablero_gerencial.cjs','test_seguimiento_historico.cjs'];
 for (const suite of suites) {
   console.log('\n=== '+suite+' ===');
   const r=spawnSync(process.execPath,[path.join(__dirname,suite)],{cwd:root,stdio:'inherit',timeout:60000});
   if (r.error) throw r.error;
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
-console.log('\nVALIDACIÓN LOCAL SUPERADA: 6 suites sintéticas y controles de publicación.');
+console.log('\nVALIDACIÓN LOCAL SUPERADA: 7 suites sintéticas y controles de publicación.');
