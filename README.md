@@ -1,6 +1,6 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. Esta versión candidata corresponde a la revisión 15 (v4.9.9.3-r15), Fase 16: gestión de alertas y plan de acción presupuestal. Se basa en la revisión 14 publicada en GitHub Pages (fusión 2c51dd5). Mantener esa versión publicada hasta aprobar la nueva candidata.
+Herramienta local de análisis y seguimiento del presupuesto público. Esta versión candidata corresponde a la revisión 16 (v4.9.9.3-r16), Fase 17: generación inteligente de informes gerenciales presupuestales. Se basa en la revisión 15 publicada en GitHub Pages (fusión 829fe56). Mantener esa versión publicada hasta aprobar la nueva candidata.
 
 ## Uso
 Abrir `index.html` en un navegador moderno con JavaScript. Cargar manualmente un reporte SIAF compatible, revisar la validación de carga y confirmar la entidad, el año y el periodo. El sistema trabaja con el reporte importado por el usuario; no es una conexión en tiempo real con el MEF ni sustituye los sistemas oficiales.
@@ -12,6 +12,30 @@ Desde **Carga & Cortes → Estado técnico y compatibilidad** compruebe las APIs
 No subir reportes SIAF, bases, copias de seguridad, credenciales ni informes generados. Este repositorio debe contener solamente código y documentación técnica. El bloqueo local es preventivo; no autentica usuarios. Los respaldos cifrados no cifran automáticamente la información durante su uso. Verificar antes de trasladar información privada y limitar el acceso según las políticas de la entidad.
 
 Los datos de navegador dependen del origen (dominio y protocolo). La versión publicada, una vista previa y una copia abierta desde el disco pueden tener historiales separados. Preparar copias de respaldo antes de cualquier migración y no borrar los datos del navegador sin verificarlas.
+
+## Informe gerencial integral (Fase 17)
+
+Acceso: botón **Informes técnicos y gerenciales** o **5. Informe Técnico / A4 → Generador de informes técnicos y gerenciales → Informe gerencial integral (Fase 17)**. Se conserva el generador técnico previo, sus cuatro tipos de informe y la vista legada.
+
+- Borrador de uso interno: encabezado institucional editable (número, destinatario, emisor, asunto, referencias verificadas y fecha), resumen ejecutivo, análisis de las ocho fases, brechas netas, rubros y genéricas, centros de costo, proyectos/gastos 2.6, alertas, conclusiones, recomendaciones y limitaciones. Los textos se producen por reglas locales reproducibles, no mediante una IA externa, no incluyen normativa no verificada ni generan firmas.
+- Emplea todas las filas reales del archivo activo con ámbito y periodo confirmados; no usa filtros ni simulaciones. PIM y devengado completos son obligatorios; N/D identifica cobertura incompleta, no equivale a cero. Se excluyen demostraciones del nuevo tipo; los tipos técnicos anteriores conservan su comportamiento.
+- Diagnóstico: mayor brecha positiva entre fases evaluables, sin atribuir automáticamente su causa; ranking por saldo neto positivo con Sec. Func. acreditada, hasta ocho centros en Word y todos los identificados en Excel. Nombres del catálogo local o reporte, no denominaciones oficiales verificadas. Las alertas se superponen, no sumar importes.
+- Proyectos/gasto 2.6: unión de tipo proyecto (2) o clasificador 2.6, sin doble conteo. Código de siete dígitos se lee del campo producto/proyecto solo con tipo proyecto acreditado; los demás registros se conservan como grupo sin código acreditado. No es validación del CUI en Invierte.pe ni mide ejecución física. Word muestra hasta ocho códigos por saldo más el grupo sin código; anexo contiene todos. Los grupos de inversiones son subconjunto del reporte, no adicionar a los totales.
+- Histórico: para incluirlo, compare dos cortes en Seguimiento histórico y confirme fecha y alcance. Debe ser el reporte activo como final y la misma fecha exacta de corte en el informe. No se infiere variación a partir de un único archivo; un mismo día no admite ritmo diario. Los cortes ausentes o resultados incompatibles se declaran como no disponibles.
+- Plan: para incluirlo, confirme el alcance real en el generador. Lee las acciones locales del mismo ámbito/año, fecha operativa Lima actual, no reconstruye estados a fecha del reporte; incluye registradas, pendientes, en proceso, atendidas, abiertas vencidas, elegibles sin acción, no vinculables y atendidas con alerta aún detectada. Word muestra hasta ocho acciones priorizando abiertas vencidas; anexo todas. No crea ni altera acciones. No agrega los importes de alertas; atención declarada no equivale a subsanación.
+- Proyección y conciliación siguen siendo opcionales y requieren resultados compatibles confirmados en sus módulos. Apartados solicitados que no se pueden recuperar se indican en el borrador. El informe no se persiste automáticamente; vuelva a generarlo al cambiar el archivo, contexto, formulario o resultados complementarios. En solo lectura no permite exportar.
+- Exportación real Word (.docx) editable, sin servidor adicional, vista de impresión A4 / guardar como PDF del navegador y anexo Excel profesional con hojas complementarias (Diagnostico, Centros_Gerencial, Inversiones_Gerencial, Alcance_Inversiones, Historico_Gerencial, Alcance_Historico, Plan_Gerencial y Resumen_Plan) según disponibilidad. No se modifica el esquema del respaldo.
+- Presentación A4 y DOCX: columnas con anchos fijos según su contenido, importes y porcentajes alineados a la derecha sin partir cifras, encabezados repetidos al paginar y texto introductorio unido a su tabla. La vista estrecha permite desplazamiento horizontal.
+- Borrador no oficial: revise alcance, cifras, referencias, conclusiones y recomendaciones; no acredita actos administrativos, cumplimiento normativo, ejecución física, disponibilidad de crédito/caja ni cierre oficial.
+
+### Prueba manual Fase 17 antes de publicar
+
+1. Conservar respaldo de la revisión 15 y abrir la candidata localmente. Cargar el mismo reporte real y verificar PIM y devengado.
+2. Si hay un corte anterior independiente, comparar en Seguimiento histórico con el activo como final; confirmar fechas. Si no hay corte, el informe debe indicar histórico no disponible.
+3. Verificar el plan local (en la copia de prueba). Calcular escenarios con fecha confirmada si se desea incluirlos.
+4. En Informes técnicos y gerenciales elegir Informe gerencial integral. Completar encabezado, fecha exacta igual a histórico/proyección, confirmar ámbito y generar. Revisar diagnóstico, inversión, histórico, plan y textos. Comparar los totales con tablero y módulos fuente. Verificar que cambiar filtros no cambie cifras.
+5. Exportar DOCX, abrir en Word de escritorio, comprobar que sea editable, tablas/páginas legibles y cifras completas (incluidas tablas de rubros, genéricas, centros e inversiones); revisar vista A4 y anexo Excel sin reparaciones, montos numéricos y códigos textuales. Cambiar fecha o acción y verificar que el borrador previo se invalide; probar modo solo lectura y otro reporte.
+6. Solo tras validación manual y autorización, cargar index.html, README.md y CHANGELOG.md a la raíz de mejoras-sistema, y test_informe_gerencial.cjs y validar-publicacion.cjs a tests. Revisar las nueve suites de GitHub Actions, Pull Request, fusión, despliegue y versión en línea. Conservar rama mejoras-sistema. No subir informes, datos reales, respaldos ni resultados de prueba.
 
 ## Plan de acción presupuestal (Fase 16)
 
@@ -26,7 +50,7 @@ Acceso: botón **Plan de acción** o **4. Analítica & Cierre → Plan de acció
 - El respaldo completo ahora admite claves de plan validadas y conserva las acciones incluso si no incluye cortes históricos. Usar respaldo cifrado para proteger datos al trasladarlos. Restaurar reemplaza planes de ámbito coincidente incluidos en el respaldo, no fusiona revisiones; otras claves se conservan. Un respaldo de la revisión 15 con planes no es admisible en la revisión 14 ni anteriores. Antes de una restauración o retorno de versión, guardar una copia vigente. Un archivo abierto localmente y GitHub Pages tienen almacenamiento independiente. Sin sincronización multiusuario, notificaciones ni conexión MEF.
 - No subir a GitHub reportes institucionales, archivos exportados, planes de acción ni respaldos. No incorporar datos personales o sensibles innecesarios en las observaciones.
 
-### Prueba manual Fase 16 antes de publicar
+### Prueba manual histórica de Fase 16
 
 1. Haga un respaldo cifrado verificable de la revisión 14. Abra la candidata localmente, cargue un reporte real y confirme el ámbito y mes.
 2. Pulse Plan de acción y confirme el alcance. Registre una alerta con área responsable, fecha límite y acción. Verifique que desaparezca de la cola sin duplicarse y aparezca en la matriz.
@@ -103,7 +127,7 @@ Acceso: botón **Tablero ejecutivo** en la barra de contexto, o **4. Analítica 
 5. Exportar el Libro Gerencial y revisar sus siete hojas. Confirmar que los totales de las cinco agrupaciones del mismo conjunto coincidan; inversiones es un subconjunto. Probar una vista filtrada, la matriz mensual y tesorería.
 6. Probar la exportación de alertas, conciliación, proyección, catálogo y anexo; verificar que los campos ausentes queden en blanco y los identificadores mantengan sus ceros a la izquierda. Probar solo lectura y simulación activa.
 7. Verificar impresión desde Excel; las hojas muy anchas pueden ocupar varias páginas horizontalmente.
-8. Mantener los archivos de trabajo fuera de GitHub. Para la candidata actual, seguir los pasos de Fase 16.
+8. Mantener los archivos de trabajo fuera de GitHub. Para la candidata actual, seguir los pasos de Fase 17.
 
 ## Validación automática
 Requiere Node.js 24; no necesita instalar paquetes npm.
@@ -122,6 +146,6 @@ El flujo opcional `.github/workflows/validacion.yml` ejecuta estas comprobacione
 3. En una rama de prueba que no sea la de producción, cargar los archivos revisados. Si `mejoras-sistema` es producción, usar otra rama y ajustar la validación si procede.
 4. Abrir una solicitud de cambios hacia la rama de producción, sin fusionarla todavía. Revisar los archivos, resultados de las pruebas y el comportamiento en una vista previa o copia local.
 5. Tras aprobación explícita, fusionar y verificar el despliegue. Si falla, recuperar la versión anterior mediante un nuevo commit de reversión del cambio o restaurar el despliegue previo con la plataforma; no sobrescribir historia con un push forzado. Verificar después el sistema y sus datos.
-6. Conservar changelog y, tras aprobar la publicación, crear una etiqueta de versión que apunte al commit correcto: propuesta `v4.9.9.3-r15`.
+6. Conservar changelog y, tras aprobar la publicación, crear una etiqueta de versión que apunte al commit correcto: propuesta `v4.9.9.3-r16`.
 
 Los cambios de esta fase preparan el candidato y la validación. No implican que el sistema haya sido desplegado o certificado.
