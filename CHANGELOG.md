@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## v4.9.9.3-r13 — Candidata para Fase 14
+
+- Tablero ejecutivo integrado en Analítica & Cierre y acceso rápido, sin modificar los módulos existentes.
+- Fases de gasto y brechas netas, avance ponderado y cobertura; ranking completo por centro de costo con búsqueda y orden.
+- Reutilización de alertas y acciones sugeridas del motor, y de escenarios de cierre confirmados vigentes.
+- Nuevo libro Excel del tablero, independiente de los filtros y notas simuladas, mantiene exportaciones de la Fase 13.
+- Bloqueos existentes de periodo, ámbito, demostración y solo lectura. Sin nuevas dependencias ni formato de respaldo.
+- Seis suites sintéticas de validación. Pendientes: revisión visual y apertura del libro en Chrome/Edge y Excel de escritorio, y aprobación de publicación.
+
 ## v4.9.9.3-r12 — Candidata para Fase 13
 
 - Exportador XLSX/OOXML nativo local con formato profesional, sin nuevas dependencias.
