@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## v4.9.9.3-r14 — Candidata para Fase 15
+
+- Seguimiento histórico de reportes archivados y activos del mismo ámbito y ejercicio; fechas confirmadas, sin alterar el repositorio ni notas simuladas.
+- Variaciones netas de etapas, avance en puntos porcentuales y ritmo diario observado; gráficos por fecha de reporte y devengado mensual del final.
+- Ranking por Sec. Func., detalle por rubro + Sec. Func. + clasificador completo y grupos sin variación neta con saldo; identificación de cobertura y grupos exclusivos.
+- Libro profesional de siete hojas y resumen gerencial; mantiene exportaciones anteriores.
+- Séptima suite sintética, integración local con el reporte de prueba y lectura estructural XLSX. Pendientes: revisión visual/funcional en navegador del usuario, comparación de dos reportes independientes, Excel de escritorio y autorización de publicación.
+
 ## v4.9.9.3-r13 — Candidata para Fase 14
 
 - Tablero ejecutivo integrado en Analítica & Cierre y acceso rápido, sin modificar los módulos existentes.
