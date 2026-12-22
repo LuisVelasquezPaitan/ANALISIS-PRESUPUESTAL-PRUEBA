@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## v4.9.9.3-r12 — Candidata para Fase 13
+
+- Exportador XLSX/OOXML nativo local con formato profesional, sin nuevas dependencias.
+- Encabezados con contexto de exportación, filtros, paneles inmovilizados, formatos numéricos, semáforo y totales fijos.
+- Libro gerencial ampliado a siete hojas y matrices adicionales de tesorería y devengado mensual con cobertura.
+- Aplicación del formato a exportaciones complementarias conservando los datos, controles y cálculos de la revisión 11.
+- Nueva suite sintética para el exportador; conserva las suites existentes.
+- Pendiente: comprobación manual en Excel de escritorio y autorización de publicación en GitHub Pages.
+
 ## v4.9.9.3-r11 — Candidata para revisión (fase 12)
 
 ### Sistema
