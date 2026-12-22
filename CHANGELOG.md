@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## v4.9.9.3-r16 — Candidata para Fase 17
+
+- Nuevo tipo Informe gerencial integral en el generador existente: resumen, diagnóstico de brechas, ranking de centros, proyectos/gasto 2.6, alertas, conclusiones y recomendaciones reproducibles.
+- Incorporación compatible del histórico confirmado y del plan actual local, con fechas y límites explícitos; conserva escenarios y conciliación opcionales.
+- Word DOCX editable, impresión A4 y anexo XLSX con hojas complementarias; conserva los tipos de informe anteriores.
+- Bloqueo de exportación obsoleta y sincronización al cambiar modo solo lectura. Etiqueta de versión sin la palabra candidata en interfaz; la candidatura continúa documentada aquí hasta aprobación.
+- Ajuste de presentación tras prueba del usuario en navegador, Word, Excel y PDF: anchos de tabla por contenido compartidos entre vista A4 y DOCX, cifras sin saltos, alineación numérica, conservación del texto previo con su tabla y correcciones de concordancia/numeración. Sin cambios en los cálculos.
+- Novena suite sintética, integración DOM simulada y verificación estructural de DOCX/XLSX. Pendientes: revalidar visualmente el PDF/Word corregidos y autorizar publicación.
+
 ## v4.9.9.3-r15 — Candidata para Fase 16
 
 - Plan de acción con prioridad y evidencia por partida, asignación declarativa, plazos, estados y seguimiento por centro de costo.
