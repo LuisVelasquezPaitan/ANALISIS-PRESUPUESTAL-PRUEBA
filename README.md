@@ -1,6 +1,6 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. Esta versión candidata corresponde a la revisión 13 (v4.9.9.3-r13), Fase 14: inteligencia presupuestal y análisis gerencial. Se basa en la revisión 12 publicada en GitHub Pages (fusión 6e06d1b). Mantener esa versión publicada hasta aprobar la nueva candidata.
+Herramienta local de análisis y seguimiento del presupuesto público. Esta versión candidata corresponde a la revisión 14 (v4.9.9.3-r14), Fase 15: seguimiento histórico y comparación presupuestal. Se basa en la revisión 13 publicada en GitHub Pages (fusión e908d7d). Mantener esa versión publicada hasta aprobar la nueva candidata.
 
 ## Uso
 Abrir `index.html` en un navegador moderno con JavaScript. Cargar manualmente un reporte SIAF compatible, revisar la validación de carga y confirmar la entidad, el año y el periodo. El sistema trabaja con el reporte importado por el usuario; no es una conexión en tiempo real con el MEF ni sustituye los sistemas oficiales.
@@ -12,6 +12,29 @@ Desde **Carga & Cortes → Estado técnico y compatibilidad** compruebe las APIs
 No subir reportes SIAF, bases, copias de seguridad, credenciales ni informes generados. Este repositorio debe contener solamente código y documentación técnica. El bloqueo local es preventivo; no autentica usuarios. Los respaldos cifrados no cifran automáticamente la información durante su uso. Verificar antes de trasladar información privada y limitar el acceso según las políticas de la entidad.
 
 Los datos de navegador dependen del origen (dominio y protocolo). La versión publicada, una vista previa y una copia abierta desde el disco pueden tener historiales separados. Preparar copias de respaldo antes de cualquier migración y no borrar los datos del navegador sin verificarlas.
+
+## Seguimiento histórico (Fase 15)
+
+Acceso: botón **Seguimiento histórico** o **4. Analítica & Cierre → Seguimiento histórico y comparación presupuestal**.
+
+- Reutiliza el repositorio local de **Carga & Cortes → Archivar Corte Actual**. Cargue un reporte real y archive los cortes que desee conservar. Se necesita un reporte activo para determinar el ámbito, y dos reportes distintos (activo o archivados) del mismo pliego, UE y año fiscal. La comparación no reemplaza el reporte activo, ni modifica cortes archivados, el motor de conciliación, ni el simulador.
+- Revise las fechas de los reportes. El nombre del archivo original puede sugerir una fecha; **la fecha de archivado no acredita la fecha del reporte**. Cada fecha debe corresponder al mes y año declarado de ese corte. Corrija fechas, deje en blanco las desconocidas, elija base y final y confirme explícitamente el alcance completo y las fechas. Los ajustes de fecha y la confirmación son de sesión; no se cambia el formato de respaldo existente. Al reemplazar datos o modificar contexto/cortes, se invalidan resultados y confirmación.
+- Variaciones monetarias final menos base, en céntimos; avance calculado del devengado total/PIM total y su variación en puntos porcentuales. PIM no positivo implica avance N/D. Fases incompletas muestran N/D, no ceros. Las cifras negativas se conservan. La media diaria es una variación neta dividida por días calendario del intervalo, no una predicción ni evidencia de transacciones.
+- Evolución por fechas observadas, independiente del intervalo seleccionado: todos los cortes compatibles con fechas confirmadas, sin interpolación de días ni extrapolación. Cada archivo de una misma fecha se muestra aparte y el ritmo entre observaciones ambiguas no se calcula. Para el mismo día base/final tampoco se calcula ritmo diario. La vista mensual utiliza las columnas de devengado mensual del reporte final, respeta la máscara de cobertura y avisa si su suma no concuerda con el acumulado; el último mes puede estar incompleto.
+- Ranking por Sec. Func. acreditada; agrupación de partidas por Sec. Func. + rubro + clasificador exacto de seis componentes. Las filas sin identidad suficiente se excluyen del detalle y se informa su cantidad. No se equiparan metas genéricas a Sec. Func. Las claves presentes en un solo corte aparecen como Solo base/Solo final y su diferencia es N/D, por lo que el detalle no necesariamente reconcilia con la variación institucional completa.
+- **Sin variación neta con saldo** identifica grupos presentes en ambos reportes con saldo final positivo e igualdad monetaria completa en las ocho fases (PIA, PIM, certificado, compromiso anual, compromiso mensual, devengado, girado y pagado). No demuestra inactividad transaccional ni identifica causas. Si falta una fase, no se califica como sin variación.
+- Exportación XLSX independiente: Resumen, Evolucion_Cortes, Devengado_Mensual, Ranking_Centros, Partidas, Sin_Variacion, Criterios. Montos en soles, cobertura, fechas, filtros, paneles y tipos del exportador profesional. Las hojas son vistas no aditivas. La búsqueda, orden y paginación no restringen lo exportado. Los filtros globales y notas simuladas no cambian el análisis. No se exporta en modo solo lectura ni con resultados sin confirmación vigente.
+- No incorpora conexión al MEF, nuevas dependencias ni publicación de datos. Historial local según navegador y origen. Respalde los cortes con la opción de incluir historial; no borre el almacenamiento local.
+
+### Prueba manual de Fase 15 antes de publicar
+
+1. Guarde un respaldo cifrado de la revisión 13 incluyendo historial. Abra la candidata localmente en Chrome o Edge. Si es otro origen, restaure una copia de prueba o cargue sus reportes anteriores manualmente.
+2. Cargue un reporte previo, confirme ámbito/mes y archívelo desde Carga & Cortes. Cargue un segundo reporte más reciente del mismo ámbito; no es necesario archivarlo para comparar con el activo. Si el archivo previo no existe, puede usar dos copias **solo como prueba de variación cero**, no como evidencia de evolución.
+3. Pulse Seguimiento histórico; seleccione base/final, revise fechas (no usar fecha de archivado como extracción) y confirme alcance. Calcule; coteje PIM y devengado en ambos archivos y diferencias, avance en pp y días. Pruebe base/final invertidos y fecha fuera del mes.
+4. Revise ambos gráficos, fechas repetidas, cobertura mensual, búsqueda del ranking, pestañas de partidas y grupos sin variación neta. El cambio de escala, filtros y notas simuladas no debe cambiar los resultados del histórico.
+5. Exporte y abra el Excel de siete hojas en Microsoft Excel de escritorio. Verifique importes, diferencias, códigos con ceros, N/D en blanco, filtros y que exporta todo aunque se busque un solo centro.
+6. Cambie fecha, corte, entidad, catálogo o cargue otro reporte: se deben invalidar resultados antiguos. Confirme nuevamente; pruebe exportación en solo lectura. Compruebe que el tablero ejecutivo de la Fase 14 y el Libro Gerencial de la Fase 13 siguen funcionando.
+7. Tras validar y autorizar, subir únicamente **index.html, README.md, CHANGELOG.md** a la raíz de mejoras-sistema y **test_seguimiento_historico.cjs, validar-publicacion.cjs** a la carpeta real tests. Confirmar pruebas automáticas, abrir PR, fusionar a main y verificar despliegue. No subir reportes reales, copias JSON, historiales, Excel generados ni credenciales.
 
 ## Tablero ejecutivo (Fase 14)
 
@@ -58,7 +81,7 @@ Acceso: botón **Tablero ejecutivo** en la barra de contexto, o **4. Analítica 
 5. Exportar el Libro Gerencial y revisar sus siete hojas. Confirmar que los totales de las cinco agrupaciones del mismo conjunto coincidan; inversiones es un subconjunto. Probar una vista filtrada, la matriz mensual y tesorería.
 6. Probar la exportación de alertas, conciliación, proyección, catálogo y anexo; verificar que los campos ausentes queden en blanco y los identificadores mantengan sus ceros a la izquierda. Probar solo lectura y simulación activa.
 7. Verificar impresión desde Excel; las hojas muy anchas pueden ocupar varias páginas horizontalmente.
-8. Mantener los archivos de trabajo fuera de GitHub. Para la candidata actual, seguir los pasos de Fase 14.
+8. Mantener los archivos de trabajo fuera de GitHub. Para la candidata actual, seguir los pasos de Fase 15.
 
 ## Validación automática
 Requiere Node.js 24; no necesita instalar paquetes npm.
@@ -67,7 +90,7 @@ Requiere Node.js 24; no necesita instalar paquetes npm.
 node tests/validar-publicacion.cjs
 ```
 
-Se comprueban la sintaxis, los controles HTML, el ámbito y periodo, la importación, los saldos, el motor y el almacenamiento simulado mediante casos sintéticos. Las pruebas no contienen el ReporteGasto institucional. La quinta suite verifica la estructura XLSX/OOXML, CRC de ZIP, tipos de celda, porcentajes, filtros, totales, formato e impresión. La sexta suite verifica el nuevo tablero con datos sintéticos, rangos, cobertura, identidad, prioridades, escenarios, exportación e invariancia de los datos. No prueban los CDN, la apariencia visual en Excel de escritorio ni un IndexedDB de navegador real.
+Se comprueban la sintaxis, los controles HTML, el ámbito y periodo, la importación, los saldos, el motor y el almacenamiento simulado mediante casos sintéticos. Las pruebas no contienen el ReporteGasto institucional. La quinta suite verifica la estructura XLSX/OOXML, CRC de ZIP, tipos de celda, porcentajes, filtros, totales, formato e impresión. La sexta suite verifica el nuevo tablero con datos sintéticos, rangos, cobertura, identidad, prioridades, escenarios, exportación e invariancia de los datos. La séptima suite verifica ámbito, fechas, evolución, identidades, coberturas, variaciones, filas ausentes, ranking, exportación histórica y casos sin información. No prueban los CDN, la apariencia visual en Excel de escritorio ni un IndexedDB de navegador real.
 
 El flujo opcional `.github/workflows/validacion.yml` ejecuta estas comprobaciones al actualizar `mejoras-sistema` o abrir/actualizar una solicitud de cambios. No contiene pasos de despliegue. GitHub Pages puede tener su propia automatización de publicación independiente.
 
