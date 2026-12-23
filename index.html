@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 17 (Fase 18)</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 18 (Fase 19)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -123,10 +123,10 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 17 (Fase 18)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 18 (Fase 19)</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
-          <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Clasificadores MEF 2026 &amp; Ley N° 32513</p>
+          <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Multi-entidad y multi-ejercicio</p>
         </div>
       </div>
 
@@ -153,11 +153,13 @@
           <button id="btn-quick-report" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 border border-blue-400/30 font-medium">Informes técnicos y gerenciales</button>
           <button id="btn-quick-management" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/30 font-medium">Tablero ejecutivo</button>
           <button id="btn-quick-history" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-400/30 font-medium">Seguimiento histórico</button>
+          <button id="btn-quick-programming" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Programación de metas</button>
           <button id="btn-quick-plan" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Plan de acción</button>
           <button id="btn-quick-closure" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Proyección y cierre</button>
           <button id="btn-quick-alerts" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-400/30 font-medium">Alertas <span id="btn-quick-alerts-count" class="font-bold">0</span></button>
           <button id="btn-quick-reconcile" type="button" class="px-2.5 py-1 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border border-violet-400/30 font-medium">Conciliación SIAF vs MEF</button>
           <button id="btn-quick-sim" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 border border-blue-400/30 font-medium">Simulador Tipo 003</button>
+          <button id="btn-new-scope" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-800 text-white border border-slate-600 font-medium">Nuevo ámbito / ejercicio</button>
           <button id="btn-reset-all" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-rose-200 border border-slate-700 font-medium">Restaurar</button>
           <button id="btn-open-clasificador" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-400/30 font-medium">Clasificador MEF</button>
           <button id="btn-open-centros" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/30 font-medium">Centros de Costo (sec_func) <span id="badge-metas-count" class="ml-1 px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 font-bold">0</span></button>
@@ -187,9 +189,107 @@
         <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
           <span class="text-slate-400 shrink-0">Año:</span>
           <select id="ctx-anio" class="bg-slate-800 text-white font-semibold w-full focus:outline-none">
+            <option value="2100">2100</option>
+            <option value="2099">2099</option>
+            <option value="2098">2098</option>
+            <option value="2097">2097</option>
+            <option value="2096">2096</option>
+            <option value="2095">2095</option>
+            <option value="2094">2094</option>
+            <option value="2093">2093</option>
+            <option value="2092">2092</option>
+            <option value="2091">2091</option>
+            <option value="2090">2090</option>
+            <option value="2089">2089</option>
+            <option value="2088">2088</option>
+            <option value="2087">2087</option>
+            <option value="2086">2086</option>
+            <option value="2085">2085</option>
+            <option value="2084">2084</option>
+            <option value="2083">2083</option>
+            <option value="2082">2082</option>
+            <option value="2081">2081</option>
+            <option value="2080">2080</option>
+            <option value="2079">2079</option>
+            <option value="2078">2078</option>
+            <option value="2077">2077</option>
+            <option value="2076">2076</option>
+            <option value="2075">2075</option>
+            <option value="2074">2074</option>
+            <option value="2073">2073</option>
+            <option value="2072">2072</option>
+            <option value="2071">2071</option>
+            <option value="2070">2070</option>
+            <option value="2069">2069</option>
+            <option value="2068">2068</option>
+            <option value="2067">2067</option>
+            <option value="2066">2066</option>
+            <option value="2065">2065</option>
+            <option value="2064">2064</option>
+            <option value="2063">2063</option>
+            <option value="2062">2062</option>
+            <option value="2061">2061</option>
+            <option value="2060">2060</option>
+            <option value="2059">2059</option>
+            <option value="2058">2058</option>
+            <option value="2057">2057</option>
+            <option value="2056">2056</option>
+            <option value="2055">2055</option>
+            <option value="2054">2054</option>
+            <option value="2053">2053</option>
+            <option value="2052">2052</option>
+            <option value="2051">2051</option>
+            <option value="2050">2050</option>
+            <option value="2049">2049</option>
+            <option value="2048">2048</option>
+            <option value="2047">2047</option>
+            <option value="2046">2046</option>
+            <option value="2045">2045</option>
+            <option value="2044">2044</option>
+            <option value="2043">2043</option>
+            <option value="2042">2042</option>
+            <option value="2041">2041</option>
+            <option value="2040">2040</option>
+            <option value="2039">2039</option>
+            <option value="2038">2038</option>
+            <option value="2037">2037</option>
+            <option value="2036">2036</option>
+            <option value="2035">2035</option>
+            <option value="2034">2034</option>
+            <option value="2033">2033</option>
+            <option value="2032">2032</option>
+            <option value="2031">2031</option>
+            <option value="2030">2030</option>
+            <option value="2029">2029</option>
+            <option value="2028">2028</option>
+            <option value="2027">2027</option>
             <option value="2026" selected>2026</option>
             <option value="2025">2025</option>
             <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+            <option value="2021">2021</option>
+            <option value="2020">2020</option>
+            <option value="2019">2019</option>
+            <option value="2018">2018</option>
+            <option value="2017">2017</option>
+            <option value="2016">2016</option>
+            <option value="2015">2015</option>
+            <option value="2014">2014</option>
+            <option value="2013">2013</option>
+            <option value="2012">2012</option>
+            <option value="2011">2011</option>
+            <option value="2010">2010</option>
+            <option value="2009">2009</option>
+            <option value="2008">2008</option>
+            <option value="2007">2007</option>
+            <option value="2006">2006</option>
+            <option value="2005">2005</option>
+            <option value="2004">2004</option>
+            <option value="2003">2003</option>
+            <option value="2002">2002</option>
+            <option value="2001">2001</option>
+            <option value="2000">2000</option>
           </select>
         </div>
         <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
@@ -294,7 +394,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div><h3 class="text-sm font-bold text-slate-900">Reporte Presupuestal Activo en Sesión</h3><p class="text-xs text-slate-500">Resumen del conjunto de datos cargado actualmente en memoria.</p></div>
             <div class="flex flex-wrap gap-2">
-              <input id="snapshot-label-input" type="text" placeholder="Etiqueta (ej. Corte Diciembre 2026)" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
+              <input id="snapshot-label-input" type="text" placeholder="Etiqueta del corte (ej. Cierre de diciembre)" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
               <button id="btn-save-snapshot" data-write-action="true" type="button" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold">+ Archivar Corte Actual</button>
               <button id="btn-clear-report" data-write-action="true" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">Limpiar Reporte</button>
               <span id="last-backup-label" class="text-[11px] text-slate-500 px-2 py-1 rounded bg-slate-100 border border-slate-200 self-center">Último respaldo: sin registro</span>
@@ -452,6 +552,10 @@
           <h3 class="text-sm font-bold text-slate-900">Plan de acción y seguimiento de alertas</h3>
           <div id="action-plan-panel" class="text-xs space-y-3"></div>
         </div>
+        <div id="programming-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Programación mensual y seguimiento de metas de devengado</h3>
+          <div id="programming-panel" class="text-xs space-y-3"></div>
+        </div>
         <div id="projection-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900">Proyección y escenarios de cierre presupuestal</h3>
@@ -523,7 +627,7 @@
           <form id="auto-report-form" class="space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               <label class="space-y-1 block text-slate-700 font-medium">Tipo de informe<select name="kind" class="block w-full border border-slate-300 rounded-lg p-2 bg-white"><option value="managerial">Informe gerencial integral (Fase 17)</option><option value="execution">Ejecución presupuestal</option><option value="alerts">Seguimiento y alertas</option><option value="closure">Proyección de cierre</option><option value="comparison">Comparación de reportes</option></select></label>
-              <label class="space-y-1 block text-slate-700 font-medium">Número de informe<input name="number" maxlength="120" class="block w-full border border-slate-300 rounded-lg p-2" placeholder="Ej. 0547-2026-OPP"></label>
+              <label class="space-y-1 block text-slate-700 font-medium">Número de informe<input name="number" maxlength="120" class="block w-full border border-slate-300 rounded-lg p-2" placeholder="Ej. 001-AÑO-OPP"></label>
               <label class="space-y-1 block text-slate-700 font-medium">Fecha exacta del corte (opcional)<input id="auto-report-cut" type="date" name="cutDate" class="block w-full border border-slate-300 rounded-lg p-2"></label>
               <label class="space-y-1 block text-slate-700 font-medium">A: destinatario y cargo<input name="to" maxlength="240" class="block w-full border border-slate-300 rounded-lg p-2"></label>
               <label class="space-y-1 block text-slate-700 font-medium">DE: emisor y cargo<input name="from" maxlength="240" class="block w-full border border-slate-300 rounded-lg p-2"></label>
@@ -571,11 +675,11 @@
             <button id="btn-apply-report-meta" type="button" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Actualizar Informe</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
-            <input id="rep-num" type="text" placeholder="N.° Informe (ej. 042-2026-UNISCJSA-OPP)" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input id="rep-num" type="text" placeholder="N.° Informe (ej. 001-AÑO-ENTIDAD-OPP)" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
             <input id="rep-to" type="text" placeholder="A: Nombre y cargo destinatario" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
             <input id="rep-from" type="text" placeholder="DE: Nombre y cargo emisor" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <input id="rep-city-date" type="text" placeholder="Lugar y fecha (ej. La Merced, 18 de diciembre de 2026)" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <input id="rep-ley-num" type="text" placeholder="Ley Ppto. 2026 (ej. Ley N.° 32513)" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input id="rep-city-date" type="text" placeholder="Lugar y fecha de emisión" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <input id="rep-ley-num" type="text" placeholder="Ley de presupuesto del ejercicio (verificada)" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
             <input id="rep-directiva" type="text" placeholder="Directiva DGPP vigente" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
             <input id="rep-pca" type="number" step="0.01" placeholder="PCA Priorizada (opcional, S/)" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
             <input id="rep-res-pia" type="text" placeholder="Resolución de aprobación PIA" class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
@@ -607,16 +711,18 @@
     }
     function readEntityJson(baseKey, fallback) {
       try {
+        const e=window.state?.entityInfo||{};
+        const p=String(document.getElementById('ctx-pliego')?.value??e.pliego??'').trim(),u=String(document.getElementById('ctx-ue')?.value??e.ue??'').trim();
+        if(!p||!u)return fallback;
         const raw = localStorage.getItem(getEntityStorageKey(baseKey));
         if (raw !== null) return JSON.parse(raw);
         const info=window.state?.entityInfo||{};const scoped=String(document.getElementById('ctx-pliego')?.value||info.pliego||'').trim()||String(document.getElementById('ctx-ue')?.value||info.ue||'').trim();
         if(scoped)return fallback;
-        const legacy = localStorage.getItem(baseKey);
-        return legacy !== null ? JSON.parse(legacy) : fallback;
+        return fallback;
       } catch (_) { return fallback; }
     }
     function writeEntityJson(baseKey, value) {
-      try { localStorage.setItem(getEntityStorageKey(baseKey), JSON.stringify(value)); } catch (_) {}
+      try { if(!window.SIAF_PROGRAMMING?.key({pliego:document.getElementById('ctx-pliego')?.value,ue:document.getElementById('ctx-ue')?.value,anio:document.getElementById('ctx-anio')?.value}))return;localStorage.setItem(getEntityStorageKey(baseKey), JSON.stringify(value)); } catch (_) {}
     }
 
 
@@ -632,6 +738,7 @@
           else if(!declared)errors.push(label+': complete el código del ámbito.');
           else if(!demo&&(known.size===0||rows.some(r=>!code(r.sourceRef?.[key]))))warnings.push(label+': alcance declarado, no acreditado íntegramente.');
         }
+        if(!/^(20\d{2}|2100)$/.test(String(info.anio??'')))errors.push('Año fiscal inválido.');
         const month=Number(info.corte);
         if(!Number.isInteger(month)||month<1||month>12)errors.push('Mes de corte inválido.');
         else if(month<12&&rows.some(r=>['monthlyComp','monthlyDev','monthlyGir','monthlyPag'].some(k=>Array.isArray(r[k])&&r[k].slice(month).some(v=>v!=null&&Number.isFinite(Number(v))&&Math.round(Number(v)*100)!==0))))errors.push('Hay movimientos posteriores al mes de corte seleccionado.');
@@ -818,7 +925,7 @@
       const STORAGE_KEY = 'siaf_cost_centers_v41';
       let data = {};
       const ccEscape=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-      const ownInstitution=()=>{const p=String(document.getElementById('ctx-pliego')?.value??window.state?.entityInfo?.pliego??'').trim();return !p||/^(?:PLIEGO\s+)?0*551(?=$|[\s.:-])/i.test(p);};
+      const ownInstitution=()=>{const x=window.state?.entityInfo||{},p=String(document.getElementById('ctx-pliego')?.value??x.pliego??'').trim(),u=String(document.getElementById('ctx-ue')?.value??x.ue??'').trim(),y=String(document.getElementById('ctx-anio')?.value??x.anio??'');return /^(?:PLIEGO\s+)?0*551(?=$|[\s.:-])/i.test(p)&&/^(?:UE\s+)?0*1(?=$|[\s.:-])/i.test(u)&&y==='2026';};
       function load() {
         const fallback=ownInstitution()?JSON.parse(JSON.stringify(window.SIAF_DEFAULT_CC)):{};
         try { data = readEntityJson(STORAGE_KEY,fallback);if(!data||typeof data!=='object'||Array.isArray(data))data=fallback; } catch (_) { data=fallback; }
@@ -832,11 +939,12 @@
       function deleteEntry(secFunc) { delete data[normalizeCode(secFunc)]; }
       function replaceAll(obj) { if (obj && typeof obj === 'object') { data = JSON.parse(JSON.stringify(obj)); save(); } }
       function clearAll() { data = {}; save(); }
-      function loadDefaults() { data = JSON.parse(JSON.stringify(window.SIAF_DEFAULT_CC)); save(); }
+      function loadDefaults() { if(window.state.readonly||!ownInstitution())return false;data = JSON.parse(JSON.stringify(window.SIAF_DEFAULT_CC)); save();return true; }
       function updateBadges() {
         const count = Object.keys(data).length;
         const b = document.getElementById('badge-metas-count'); if (b) b.textContent = String(count);
         const lbl = document.getElementById('cc-count-label'); if (lbl) lbl.textContent = `${count} asignados`;
+        const legacy=document.getElementById('btn-cc-load-defaults');if(legacy)legacy.classList.toggle('hidden',!ownInstitution());
       }
       function renderTable(searchQuery = '') {
         const tbody = document.getElementById('cc-table-body'); if (!tbody) return;
@@ -2715,9 +2823,9 @@
         const repNum = escapeHtml(valOf('rep-num', `[XXX]-${entityInfo.anio || '2026'}-[SIGLAS-OPP]`));
         const repTo = escapeHtml(valOf('rep-to', '[Nombre y cargo del destinatario: Gerente / OGA / Titular de la Entidad]'));
         const repFrom = escapeHtml(valOf('rep-from', '[Nombre y cargo del emisor: Jefe de la Oficina de Planeamiento y Presupuesto]'));
-        const repCityDate = escapeHtml(valOf('rep-city-date', `La Merced, 18 de diciembre de ${entityInfo.anio || '2026'}`));
-        const repLey = escapeHtml(valOf('rep-ley-num', 'Ley N.º 32513'));
-        const repDir = escapeHtml(valOf('rep-directiva', 'Directiva N.º 0001-2024-EF/50.01 (Directiva para la Ejecución Presupuestaria)'));
+        const repCityDate = escapeHtml(valOf('rep-city-date', '[Lugar y fecha de emisión pendientes]'));
+        const repLey = escapeHtml(valOf('rep-ley-num', '[Ley de presupuesto del ejercicio pendiente de verificar]'));
+        const repDir = escapeHtml(valOf('rep-directiva', '[Directiva aplicable pendiente de verificar]'));
         const repResPia = escapeHtml(valOf('rep-res-pia', `[Resolución de Titular N.º XXX-${entityInfo.anio || '2026'}]`));
         const repPcaRaw = parseFloat(document.getElementById('rep-pca')?.value || '') || 0;
         const pctPcaCert = repPcaRaw > 0 ? (t.certificado / repPcaRaw) * 100 : 0;
@@ -4075,6 +4183,148 @@
       return {analyze,compare,workbook,render,exportExcel,identity,code,isProject};
     })();
 
+    // Fase 19 — planificación declarativa local, separada por códigos de pliego, UE y ejercicio.
+    window.SIAF_PROGRAMMING = (() => {
+      const prefix='siaf_programacion_v1__', dims={institucion:'Unidad ejecutora',centro:'Centro de costo (Sec. Func.)',rubro:'Rubro',proyecto:'Proyecto / CUI'};
+      const months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
+      const str=v=>String(v??'').trim(), h=v=>window.SIAF_UTILS.escapeHtml(str(v)), obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+      const norm=v=>{const m=str(v).match(/^(?:(?:PLIEGO|UE|AÑO|ANIO)\s+)?(\d+)(?=$|[\s.:/–—-])/i);return m?m[1].replace(/^0+(?=\d)/,''):'';};
+      const keyOK=k=>typeof k==='string'&&/^siaf_programacion_v1__\d{1,12}_\d{1,12}_(?:20\d{2}|2100)$/.test(k);
+      function key(i){const p=norm(i?.pliego),u=norm(i?.ue),y=str(i?.anio),k=prefix+[p,u,y].join('_');return p&&u&&Number(p)>0&&Number(u)>0&&keyOK(k)?k:null;}
+      const amount=v=>Number.isSafeInteger(v)&&v>=0;
+      const safeAdd=(a,b)=>{const n=a+b;if(!Number.isSafeInteger(n))throw Error('Importe fuera del rango seguro.');return n;};
+      const sum=xs=>xs.reduce(safeAdd,0), sol=x=>x==null?null:x/100, money=x=>x==null?'N/D':'S/ '+(x/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+      const pct=x=>x==null?'N/D':x.toFixed(2)+'%', gap=(a,b)=>a==null||b==null?null:safeAdd(a,-b);
+      const parseAmount=v=>{const s=str(v);if(!/^\d+(?:\.\d{1,2})?$/.test(s))throw Error('Ingrese todos los montos en soles (0 permitido, hasta dos decimales, sin separador de miles).');const [a,b='']=s.split('.'),n=Number(a+b.padEnd(2,'0'));if(!amount(n))throw Error('Monto fuera de rango.');return n;};
+      function distribute(n){if(!amount(n))throw Error('Meta anual inválida.');return Array.from({length:12},(_,i)=>Math.floor(n/12)+(i<n%12?1:0));}
+      const idOK=(d,id)=>typeof id==='string'&&({institucion:id==='TOTAL',centro:/^\d{4}$/.test(id)&&Number(id)>0,rubro:/^\d{2}$/.test(id),proyecto:/^\d{7}$/.test(id)&&Number(id)>0})[d]===true;
+      const idOf=(d,id)=>d+':'+id;
+      function validate(plan,k){
+        if(!keyOK(k)||!obj(plan)||plan.schema!==1||plan.scope!==k||!Array.isArray(plan.entries)||plan.entries.length>1500||Object.keys(plan).some(x=>!['schema','scope','entries'].includes(x)))throw Error('Programación inválida o de otro ámbito.');
+        const seen=new Set();
+        for(const e of plan.entries){
+          if(!obj(e)||!Object.hasOwn(dims,e.dimension)||!idOK(e.dimension,e.code)||seen.has(idOf(e.dimension,e.code))||typeof e.label!=='string'||e.label.length>1000||!Array.isArray(e.months)||e.months.length!==12||e.months.some(n=>!amount(n))||typeof e.note!=='string'||e.note.length>1000||typeof e.at!=='string'||!Number.isFinite(Date.parse(e.at))||typeof e.source!=='string'||e.source.length>1000||!(e.pim===null||Number.isSafeInteger(e.pim))||Object.keys(e).some(x=>!['dimension','code','label','months','note','at','source','pim'].includes(x)))throw Error('Registro de programación inválido.');
+          sum(e.months);seen.add(idOf(e.dimension,e.code));
+        }
+        if(JSON.stringify(plan).length>2000000)throw Error('Programación excede el límite local. Respalde sus datos.');
+        return plan;
+      }
+      function load(ls,k){const raw=ls.getItem(k);return {raw,plan:validate(raw===null?{schema:1,scope:k,entries:[]}:JSON.parse(raw),k)};}
+      function save(ls,k,raw,plan){validate(plan,k);if(ls.getItem(k)!==raw)throw Error('La programación cambió en otra pestaña. Actualice antes de guardar.');ls.setItem(k,JSON.stringify(plan));}
+      function context(s){
+        const info=s.entityInfo||{},rows=s.rawRows||[],diag=s.diagnostics||{},k=key(info),month=Number(info.corte);
+        if(!k||!Number.isInteger(month)||month<1||month>12)return {ok:false,error:'Complete los códigos de pliego y UE, año fiscal y mes en el contexto superior. Puede programar sin cargar datos.'};
+        const c=window.SIAF_RELEASE.context(rows,info,diag);
+        if(c.blocked||c.demo||diag.errors?.length)return {ok:false,error:'Revise el ámbito del reporte real. '+c.errors.join(' ')};
+        return {ok:true,info:{...info},key:k,rows,month,source:rows.length?str(diag.lastFileName||'Reporte activo'):'Sin reporte activo',warnings:c.warnings};
+      }
+      function identity(r,d){
+        if(d==='institucion')return {code:'TOTAL',label:'Total de la unidad ejecutora'};
+        if(d==='centro'){
+          const id=window.SIAF_MANAGEMENT.identity(r);
+          return id.kind==='Sec. Func.'?{code:id.code,label:id.code+' · '+(window.SIAF_CC.getName(id.code)||str(r.actividadObra)||'Sin nombre registrado')}:null;
+        }
+        if(d==='rubro'){
+          const l=str(r.fuente||r.rubro),m=l.match(/^(\d{1,2})(?=$|[\s.:/–—-])/);
+          return m&&r.rubroDisponible!==false&&!(r.rubroDisponible===undefined&&str(r.fuenteFinanc)===l)?{code:m[1].padStart(2,'0'),label:l}:null;
+        }
+        if(d==='proyecto'){const code=window.SIAF_INVESTMENTS.code(r);return code?{code,label:str(r.productoProyecto)}:null;}
+        return null;
+      }
+      function compare(plan,c,d){
+        validate(plan,c.key);if(!Object.hasOwn(dims,d))throw Error('Dimensión inválida.');
+        const groups=new Map(),excluded={rows:0};
+        for(const r of c.rows){
+          const ident=identity(r,d);
+          if(!ident){excluded.rows++;continue;}
+          if(!groups.has(ident.code))groups.set(ident.code,{...ident,rows:[],entry:null});
+          groups.get(ident.code).rows.push(r);
+        }
+        if(d==='institucion'&&!groups.has('TOTAL'))groups.set('TOTAL',{code:'TOTAL',label:'Total de la unidad ejecutora',rows:[],entry:null});
+        for(const e of plan.entries.filter(x=>x.dimension===d)){
+          if(!groups.has(e.code))groups.set(e.code,{code:e.code,label:e.label,rows:[],entry:null});
+          groups.get(e.code).entry=e;
+        }
+        const list=[...groups.values()].map(g=>{
+          const t=window.SIAF_REPORT_AUTOMATION.aggregate(g.rows),a=g.entry?sum(g.entry.months):null,cut=g.entry?sum(g.entry.months.slice(0,c.month)):null;
+          const dev=t.devengado,ratio=cut>0&&dev!==null?100*dev/cut:null,delta=gap(dev,cut);
+          let status=!g.entry?'Sin programación':!g.rows.length?'Sin datos al corte':dev===null?'Datos incompletos':cut===0?(dev===0?'Meta cero al corte':'Ejecución sin meta al corte'):ratio>=100?'Cumple meta':ratio>=90?'Brecha menor a 10%':'Brecha de 10% o más';
+          const m=g.rows.length?window.SIAF_HISTORY.monthly(g.rows,c.info,t):{rows:[],match:null,total:null};
+          const monthly=months.map((name,i)=>{
+            const obs=m.rows[i],programmed=g.entry?g.entry.months[i]:null,actual=obs?.value??null;
+            return {month:i+1,label:name,programmed,actual,known:obs?.known??0,records:g.rows.length,delta:m.match===true?gap(actual,programmed):null};
+          });
+          return {...g,t,annual:a,cut,dev,ratio,delta,status,monthly,monthlyMatch:m.match,pimGap:gap(t.pim,a)};
+        }).sort((a,b)=>a.code.localeCompare(b.code,'es',{numeric:true}));
+        return {dimension:d,groups:list,excluded:excluded.rows,registered:list.filter(g=>g.entry).length,unplanned:list.filter(g=>!g.entry).length};
+      }
+      function update(plan,c,d,code,input,at=new Date().toISOString()){
+        const v=compare(plan,c,d),g=v.groups.find(x=>x.code===code);
+        if(!g)throw Error('El grupo no está identificado en este ámbito.');
+        const e={dimension:d,code,label:g.label.slice(0,1000),months:input.months,note:str(input.note),at,source:c.source.slice(0,1000),pim:g.t.pim};
+        return validate({...plan,entries:[...plan.entries.filter(x=>idOf(x.dimension,x.code)!==idOf(d,code)),e]},c.key);
+      }
+      function workbook(v,c){
+        const rows=v.groups.map(g=>({Dimension:dims[v.dimension],Codigo:g.code,Denominacion:g.label,Partidas:g.rows.length,PIM:sol(g.t.pim),Meta_anual:sol(g.annual),Meta_al_corte:sol(g.cut),Devengado:sol(g.dev),Brecha_real_menos_meta:sol(g.delta),Cumplimiento_pct:g.ratio,Estado:g.status,PIM_menos_meta_anual:sol(g.pimGap),Actualizado:g.entry?.at||'',Sustento:g.entry?.note||''}));
+        const monthly=v.groups.flatMap(g=>g.monthly.map(m=>({Codigo:g.code,Denominacion:g.label,Mes:m.month,Programado:sol(m.programmed),Devengado_mensual:sol(m.actual),Brecha_mensual:sol(m.delta),Cobertura:m.known+'/'+m.records,Serie_concilia:g.monthlyMatch==null?'N/D':g.monthlyMatch?'Sí':'No'})));
+        return window.SIAF_EXCEL.specs({Programacion:rows,Mensual:monthly,Criterios:[{Pliego:c.info.pliego,UE:c.info.ue,Anio:c.info.anio,Mes:c.month,Archivo:c.source,Dimension:dims[v.dimension],Filas_no_vinculadas:v.excluded,Base:'Reporte completo real; metas locales mensuales en soles; no sumar dimensiones superpuestas. Ausentes y futuros N/D; brecha mensual solo con serie conciliada; brecha acumulada = devengado menos programación acumulada; no certificación oficial.'}]});
+      }
+      let dim='institucion',selected='TOTAL',query='',page=0,confirmed=false,signature='',lastRows=null,lastKey=null;
+      const by=id=>document.getElementById(id);
+      const btn='px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold disabled:opacity-40';
+      const input='w-full border border-slate-300 rounded-lg px-2 py-2 bg-white';
+      function render(force=false){
+        const panel=by('programming-panel');if(!panel)return;
+        try{
+          const c=context(window.state);
+          if(!c.ok){confirmed=false;signature='';panel.innerHTML='<p class="text-slate-600">'+h(c.error)+'</p>';return;}
+          const rd=window.state.readonly||window.state.backupBusy,L=load(localStorage,c.key),sig=c.key+'|'+c.month+'|'+c.source+'|'+rd+'|'+L.raw;
+          if(lastRows!==c.rows||lastKey!==c.key||signature!==sig){confirmed=false;if(lastKey!==c.key){dim='institucion';selected='TOTAL';query='';page=0;}}
+          else if(!force)return;
+          signature=sig;lastKey=c.key;lastRows=c.rows;
+          const v=compare(L.plan,c,dim),g=v.groups.find(x=>x.code===selected);
+          const filtered=v.groups.filter(g=>(g.code+' '+g.label+' '+g.status).toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+          page=Math.min(page,Math.max(0,Math.ceil(filtered.length/25)-1));
+          const disable=!confirmed||rd;
+          const statusClass=s=>s==='Cumple meta'?'text-emerald-700':s==='Brecha menor a 10%'?'text-amber-700':s==='Brecha de 10% o más'?'text-rose-700':'text-slate-600';
+          panel.innerHTML=`<div class="flex flex-wrap justify-between gap-2"><div><div class="font-semibold">${h(c.info.pliego)} / ${h(c.info.ue)} · ${h(c.info.anio)}</div><p class="text-slate-500">${h(c.source)} · Corte: ${months[c.month-1]} · ${c.rows.length} registros reales</p></div><button id="prog-export" data-export-action="true" class="${btn}" ${disable?'disabled':''}>Exportar Excel</button></div>
+          <p class="text-slate-600">Metas locales de devengado en soles por mes. Las cuatro dimensiones son independientes y se superponen: no sumarlas. No reemplaza programación oficial ni implica disponibilidad de recursos.</p>
+          ${c.warnings.length?'<p class="text-amber-700">'+h(c.warnings.join(' '))+'</p>':''}
+          ${!c.rows.length?'<p class="text-amber-700">Preparación del ejercicio sin reporte: solo meta institucional o grupos previamente guardados. Ejecución no disponible.</p>':''}
+          <label class="flex items-center gap-2"><input id="prog-confirm" type="checkbox" ${confirmed?'checked':''} ${rd?'disabled':''}> Confirmo pliego, UE, ejercicio y alcance del reporte o planificación sin reporte.</label>
+          <div class="flex flex-wrap gap-2"><select id="prog-dim" class="${btn}">${Object.entries(dims).map(([k,l])=>'<option value="'+k+'" '+(k===dim?'selected':'')+'>'+h(l)+'</option>').join('')}</select><input id="prog-search" class="border rounded-lg p-2 flex-1" value="${h(query)}" placeholder="Buscar por código, nombre o estado (Enter)"></div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-2">${[['Grupos',v.groups.length],['Con programación',v.registered],['Sin programación',v.unplanned],['Filas fuera de dimensión / sin identidad',v.excluded]].map(([label,n])=>'<div class="bg-slate-50 border rounded-xl p-3"><div class="text-slate-500">'+label+'</div><div class="text-lg font-bold">'+n+'</div></div>').join('')}</div>
+          <div class="overflow-x-auto"><table class="w-full border-collapse text-xs"><thead class="bg-slate-200"><tr>${['Código / denominación','PIM actual','Meta anual','Meta al corte','Devengado','Brecha real − meta','Cumplimiento','Estado',''].map(x=>'<th class="border p-2 text-left">'+x+'</th>').join('')}</tr></thead><tbody>${filtered.slice(page*25,page*25+25).map(x=>`<tr class="border-b ${selected===x.code?'bg-blue-50':''}"><td class="p-2">${h(x.label)}</td><td class="p-2 whitespace-nowrap">${money(x.t.pim)}</td><td class="p-2 whitespace-nowrap">${money(x.annual)}</td><td class="p-2 whitespace-nowrap">${money(x.cut)}</td><td class="p-2 whitespace-nowrap">${money(x.dev)}</td><td class="p-2 whitespace-nowrap">${money(x.delta)}</td><td class="p-2">${pct(x.ratio)}</td><td class="p-2 font-semibold ${statusClass(x.status)}">${h(x.status)}${x.pimGap!==null&&x.pimGap<0?'<div class="text-amber-700">Meta anual supera PIM</div>':''}</td><td class="p-2"><button data-prog-group="${h(x.code)}" class="${btn}">${x.entry?'Ver / editar':'Programar'}</button></td></tr>`).join('')||'<tr><td colspan="9" class="p-3 text-slate-500">Sin grupos para esta dimensión.</td></tr>'}</tbody></table></div>
+          <div class="flex gap-2 items-center justify-between"><span>${filtered.length} grupos · Página ${page+1} de ${Math.max(1,Math.ceil(filtered.length/25))}</span><div class="flex gap-1"><button id="prog-prev" class="${btn}" ${page===0?'disabled':''}>Anterior</button><button id="prog-next" class="${btn}" ${(page+1)*25>=filtered.length?'disabled':''}>Siguiente</button></div></div>
+          <div id="prog-editor" class="border rounded-xl p-3 space-y-3"></div><p id="prog-status" role="status" class="text-slate-600"></p>`;
+          const message=m=>{by('prog-status').textContent=m;};
+          by('prog-confirm').addEventListener('change',e=>{confirmed=e.target.checked;render(true);});
+          by('prog-dim').addEventListener('change',e=>{dim=e.target.value;selected='';query='';page=0;render(true);});
+          by('prog-search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();query=e.target.value;page=0;render(true);}});
+          by('prog-prev').addEventListener('click',()=>{page--;render(true);});by('prog-next').addEventListener('click',()=>{page++;render(true);});
+          panel.querySelectorAll('[data-prog-group]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.progGroup;render(true);by('prog-editor').scrollIntoView?.({block:'nearest'});}));
+          const current=()=>{const z=context(window.state);if(!confirmed||window.state.readonly||window.state.backupBusy||!z.ok||z.key!==c.key||z.rows!==c.rows||z.month!==c.month)throw Error('Confirme el ámbito nuevamente y active edición local.');return z;};
+          by('prog-export').addEventListener('click',()=>{try{const z=current(),fresh=compare(load(localStorage,z.key).plan,z,dim);window.SIAF_EXCEL.save(workbook(fresh,z),'Programacion_'+dim+'_'+z.info.anio+'.xlsx',{entity:z.info.pliego+' / '+z.info.ue,period:z.info.anio+' · Corte '+z.month,source:z.source,note:'Programación local declarada; sin filtros ni simulación. N/D no equivale a cero.'});}catch(e){message(e.message);}});
+          const editor=by('prog-editor');
+          if(!g){editor.innerHTML='<p>Seleccione un grupo para ver o editar su programación mensual.</p>';return;}
+          editor.innerHTML=`<div class="flex flex-wrap items-center justify-between gap-2"><div><h4 class="font-bold">${h(g.label)}</h4><p class="text-slate-500">PIM actual: ${money(g.t.pim)} · Última programación: ${h(g.entry?.at||'No registrada')}</p></div></div>
+          <div class="flex flex-wrap gap-2 items-end"><label>Meta anual para distribuir (S/)<input id="prog-annual" class="${input}" type="number" min="0" step="0.01" value="${sol(g.annual??(g.t.pim!=null&&g.t.pim>=0?g.t.pim:null))??''}" ${disable?'disabled':''}></label><button id="prog-distribute" class="${btn}" ${disable?'disabled':''}>Distribuir en 12 meses</button><span class="text-slate-500">Solo propuesta lineal editable; no se guarda automáticamente. Cambiar de vista descarta cambios no guardados.</span></div>
+          <div class="overflow-x-auto"><table class="w-full text-xs"><thead class="bg-slate-200"><tr><th class="p-2 text-left">Mes</th><th class="p-2 text-left">Programado (S/)</th><th class="p-2 text-left">Devengado mensual</th><th class="p-2 text-left">Brecha mensual*</th><th class="p-2 text-left">Cobertura</th></tr></thead><tbody>${g.monthly.map(m=>`<tr class="border-b"><td class="p-2">${m.label}${m.month>c.month?' · Futuro':''}</td><td class="p-1"><input aria-label="Meta ${m.label}" data-prog-month="${m.month}" class="${input}" type="number" min="0" step="0.01" value="${sol(m.programmed)??''}" ${disable?'disabled':''}></td><td class="p-2">${money(m.actual)}</td><td class="p-2">${money(m.delta)}</td><td class="p-2">${m.month<=c.month?m.known+'/'+m.records:'—'}</td></tr>`).join('')}</tbody></table></div>
+          <p class="text-slate-600">* Brecha mensual de la programación guardada; solo se calcula si la serie completa hasta el corte concilia con el devengado acumulado. Serie: ${g.monthlyMatch===true?'Conciliada':g.monthlyMatch===false?'No concilia':'No disponible'}.</p>
+          <div class="font-bold">Total editado: <span id="prog-total">${money(g.annual)}</span></div>
+          <label class="block">Sustento / referencia interna (opcional)<input id="prog-note" class="${input}" maxlength="1000" value="${h(g.entry?.note||'')}" ${disable?'disabled':''}></label>
+          <div class="flex gap-2"><button id="prog-save" data-write-action="true" class="bg-blue-600 text-white rounded-lg px-3 py-2 font-semibold disabled:opacity-40" ${disable?'disabled':''}>Guardar programación</button>${g.entry?'<button id="prog-delete" data-write-action="true" class="'+btn+' text-rose-700" '+(disable?'disabled':'')+'>Retirar programación</button>':''}</div>`;
+          const vals=()=>Array.from(editor.querySelectorAll('[data-prog-month]')).map(e=>parseAmount(e.value));
+          const total=()=>{try{by('prog-total').textContent=money(sum(vals()));}catch(_){by('prog-total').textContent='Complete los 12 meses';}};
+          editor.querySelectorAll('[data-prog-month]').forEach(e=>e.addEventListener('input',total));
+          by('prog-distribute').addEventListener('click',()=>{try{current();const a=distribute(parseAmount(by('prog-annual').value));editor.querySelectorAll('[data-prog-month]').forEach((e,i)=>e.value=String(a[i]/100));total();}catch(e){message(e.message);}});
+          by('prog-save').addEventListener('click',()=>{try{const z=current(),ms=vals();if(g.t.pim!==null&&sum(ms)>g.t.pim&&!confirm('La meta anual supera el PIM actual. ¿Guardar como programación local sujeta a revisión?'))return;if(g.entry&&!confirm('¿Reemplazar la programación guardada de este grupo?'))return;save(localStorage,z.key,L.raw,update(L.plan,z,dim,g.code,{months:ms,note:by('prog-note').value}));render(true);message('Programación guardada; confirme nuevamente para otra operación.');}catch(e){message(e.message);}});
+          by('prog-delete')?.addEventListener('click',()=>{try{const z=current();if(!confirm('¿Retirar la programación de este grupo? No se modificará el reporte SIAF.'))return;save(localStorage,z.key,L.raw,{...L.plan,entries:L.plan.entries.filter(e=>idOf(e.dimension,e.code)!==idOf(dim,g.code))});render(true);message('Programación retirada.');}catch(e){message(e.message);}});
+        }catch(e){confirmed=false;panel.innerHTML='<p class="text-rose-700">'+h(e.message)+'</p>';}
+      }
+      return {key,validate,load,save,context,compare,update,workbook,distribute,parseAmount,render};
+    })();
+
     window.SIAF_BACKUP = (() => {
       const APP='SIAF-Analitica-Pro', FORMAT='siaf-backup', SCHEMA=2, ITER=600000;
       const MAX_TEXT=48*1024*1024, MAX_FILE=72*1024*1024, MAX_ROWS=150000, MAX_SNAPS=250;
@@ -4095,7 +4345,7 @@
         const slug=['pliego','ue','anio'].map(k=>str(info[k])).filter(Boolean).join('_').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
         return slug?base+'__'+slug:base;
       }
-      function allowedKey(k){return typeof k==='string'&&k.length<=600&&(globals.includes(k)||allowedBases.some(x=>k===x||k.startsWith(x+'__')&&/^[a-z0-9_]+$/.test(k.slice(x.length+2)))||/^siaf_action_plan_v1__\d{1,12}_\d{1,12}_(?:20\d{2}|2100)$/.test(k)||/^siaf_alerts_config_v1_(?:0[1-9]|1[0-2]|sin_corte)(?:__[a-z0-9_]+)?$/.test(k));}
+      function allowedKey(k){return typeof k==='string'&&k.length<=600&&(globals.includes(k)||allowedBases.some(x=>k===x||k.startsWith(x+'__')&&/^[a-z0-9_]+$/.test(k.slice(x.length+2)))||/^siaf_programacion_v1__\d{1,12}_\d{1,12}_(?:20\d{2}|2100)$/.test(k)||/^siaf_action_plan_v1__\d{1,12}_\d{1,12}_(?:20\d{2}|2100)$/.test(k)||/^siaf_alerts_config_v1_(?:0[1-9]|1[0-2]|sin_corte)(?:__[a-z0-9_]+)?$/.test(k));}
       // Reject dangerous keys and excessively nested/unbounded JSON before consuming imported objects.
       function safeTree(root){
         const stack=[[root,0]];let count=0;
@@ -4163,7 +4413,8 @@
           if(k==='siaf_theme'){if(!['dark','light'].includes(v))err('Tema inválido.');continue;}
           let o;try{o=JSON.parse(v);}catch(_){err('Configuración JSON inválida: '+k);}
           safeTree(o);
-          if(k.startsWith('siaf_action_plan_v1__'))window.SIAF_ACTION_PLAN.validate(o,k);
+          if(k.startsWith('siaf_programacion_v1__'))window.SIAF_PROGRAMMING.validate(o,k);
+          else if(k.startsWith('siaf_action_plan_v1__'))window.SIAF_ACTION_PLAN.validate(o,k);
           else if(k.startsWith(allowedBases[0]))validateReport(o);
           else if(k.startsWith(allowedBases[1]))validateIncome(o);
           else if(k.startsWith(allowedBases[2]))validateNotes(o,'Configuración de simulación');
@@ -4324,11 +4575,11 @@
           toggleBtn.textContent = window.state.readonly ? 'Volver a edición local' : 'Pasar a Solo Lectura';
         }
         for(const id of ['ctx-pliego','ctx-ue','ctx-anio','ctx-corte','rep-num','rep-to','rep-from','rep-city-date','rep-ley-num','rep-directiva','rep-pca','rep-res-pia']){const el=document.getElementById(id);if(el)el.disabled=window.state.readonly;}
-        if(window.state.readonly){uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();}
+        syncScopeLock();if(window.state.readonly){uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();}
         try { localStorage.setItem(SECURITY_KEY, JSON.stringify({ readonly: window.state.readonly })); } catch (_) {}
         window.SIAF_MANAGEMENT?.render();
         if(window.state.activeTab==='tab-investments')window.SIAF_INVESTMENTS?.render();
-        if(window.state.activeTab==='tab-analytics'){window.SIAF_HISTORY?.render();window.SIAF_ACTION_PLAN?.render();}
+        if(window.state.activeTab==='tab-analytics'){window.SIAF_HISTORY?.render();window.SIAF_ACTION_PLAN?.render();window.SIAF_PROGRAMMING?.render();}
         window.SIAF_REPORT_AUTOMATION?.sync();
       }
 
@@ -4465,7 +4716,11 @@
           <div class="text-[11px] text-slate-600">Devengado: <strong>${formatCurrency(report.sumDevengado)}</strong> · Totales excluidos: <strong>${lastDiagnostics?.totalRowsSkipped||0}</strong> · Filas no válidas: <strong>${lastDiagnostics?.invalidRows||0}</strong>.</div>
           ${report.errors.length ? `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 space-y-1">${report.errors.map(e => `<div>• ${escapeHtml(e)}</div>`).join('')}</div>` : ''}
           ${report.warnings.length ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1">${report.warnings.map(w => `<div>• ${escapeHtml(w)}</div>`).join('')}</div>` : '<div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">Sin advertencias detectadas.</div>'}`;
-        body.insertAdjacentHTML?.('beforeend','<p class="text-slate-600">Al confirmar se reinician los filtros. Verifique el año y mes de corte del contexto superior antes de exportar.</p>');
+        const detected=payload.detectedEntity||{}, suggest=(lastDiagnostics?.lastFileName||'').match(/(?:^|[^0-9])(20\d{2})-(0[1-9]|1[0-2])-\d{2}/);
+        const year=String(detected.anio||suggest?.[1]||window.state.entityInfo.anio||'');
+        const month=suggest?.[1]===year?suggest[2]:'';
+        body.insertAdjacentHTML?.('beforeend',`<div class="border rounded-lg p-3 space-y-2"><p class="font-bold">Confirme el ámbito del nuevo archivo</p><p>No se heredan los códigos de la sesión anterior. El nombre de archivo solo sugiere fecha.</p><label class="block">Pliego (código y nombre)<input id="upload-pliego" class="border rounded p-2 w-full" value="${escapeHtml(detected.pliego||'')}"></label><label class="block">UE (código y nombre)<input id="upload-ue" class="border rounded p-2 w-full" value="${escapeHtml(detected.ue||'')}"></label><div class="grid grid-cols-2 gap-2"><label>Año fiscal<input id="upload-year" type="number" min="2000" max="2100" step="1" class="border rounded p-2 w-full" value="${escapeHtml(year)}"></label><label>Mes de corte<select id="upload-month" class="border rounded p-2 w-full"><option value="">Seleccionar mes</option>${window.SIAF_CONFIG.MONTH_NAMES.map((m,i)=>{const n=String(i+1).padStart(2,'0');return '<option value="'+n+'" '+(n===month?'selected':'')+'>'+m+'</option>';}).join('')}</select></label></div><p class="text-amber-700">Si cambia de entidad o ejercicio con un reporte activo, use primero Nuevo ámbito / ejercicio para archivarlo.</p></div>`);
+        
         btnConfirm.disabled = !report.ok;
         btnConfirm.classList.toggle('opacity-50', !report.ok);
         const m = document.getElementById('upload-validation-modal');
@@ -4488,23 +4743,12 @@
         if(!payload?.report?.ok) { window.SIAF_TOAST?.('Corrija los errores críticos de la carga.', 'warning'); return; }
         uploadEpoch++;refUploadEpoch++;
         const { allRecords, lastDiagnostics, detectedEntity } = payload;
-        if(window.state.diagnostics?.lastFileType==='DEMO'){
-          clearReference();
-          document.getElementById('ctx-pliego').value='';
-          document.getElementById('ctx-ue').value='';
-        }
-        resetDataView();
+        const info=payload.declaredInfo;
+        if(!info)return alert('Confirme el ámbito y mes en la validación de carga.');
+        resetDataView();clearReference();
         window.state.rawRows = allRecords;
         window.state.diagnostics = lastDiagnostics;
-        if (detectedEntity) {
-          if (detectedEntity.pliego) document.getElementById('ctx-pliego').value = detectedEntity.pliego;
-          if (detectedEntity.ue) document.getElementById('ctx-ue').value = detectedEntity.ue;
-          if (detectedEntity.anio) {
-            const anioSel = document.getElementById('ctx-anio');
-            if (anioSel && Array.from(anioSel.options).some(o => o.value === detectedEntity.anio)) anioSel.value = detectedEntity.anio;
-          }
-        }
-        for(const [k,id] of Object.entries({pliego:"ctx-pliego",ue:"ctx-ue",anio:"ctx-anio",corte:"ctx-corte"}))window.state.entityInfo[k]=document.getElementById(id).value;
+        for(const [k,id] of Object.entries({pliego:"ctx-pliego",ue:"ctx-ue",anio:"ctx-anio",corte:"ctx-corte"})){document.getElementById(id).value=info[k];window.state.entityInfo[k]=info[k];}
         window.SIAF_CC.load();loadReportConfig();window.SIAF_SIMULATOR.loadNotes();
         window.SIAF_SIMULATOR.setPaused(Boolean(window.state.simulator.notes.length));
         renderFilterOptions();
@@ -4642,7 +4886,7 @@
           b.classList.toggle('bg-slate-900', active); b.classList.toggle('text-white', active); b.classList.toggle('font-semibold', active); b.classList.toggle('bg-slate-100', !active); b.classList.toggle('text-slate-700', !active);
         });
       }
-      function restoreSessionPrefs({keepContext=false}={}) {
+      function restoreSessionPrefs({keepContext=true}={}) {
         try {
           const raw = localStorage.getItem(PREFS_KEY); if (!raw) return;
           const p = JSON.parse(raw);
@@ -4651,7 +4895,7 @@
           if (!keepContext&&p.corte) { const e = document.getElementById('ctx-corte'); if (e && Array.from(e.options).some(o => o.value === String(p.corte))) { e.value = String(p.corte); window.state.entityInfo.corte = String(p.corte); } }
           if (p.pivotMode) applyPivotModeUi(p.pivotMode);
           if (typeof p.consolidarEspecifica === 'boolean') { window.state.consolidarEspecifica = p.consolidarEspecifica; const chk = document.getElementById('chk-consolidar-especifica'); if (chk) chk.checked = p.consolidarEspecifica; }
-          if (p.filters && typeof p.filters === 'object') {
+          if (window.state.rawRows.length && p.filters && typeof p.filters === 'object') {
             window.state.filters = { ...window.state.filters, ...p.filters };
             Object.entries({ fuente: 'filter-fuente', programa: 'filter-programa', generica: 'filter-generica', organo: 'filter-organo', meta: 'filter-meta', semSemaphore: 'filter-semaforo' }).forEach(([k, id]) => { const el = document.getElementById(id); if (el && p.filters[k]) el.value = p.filters[k]; });
             const s = document.getElementById('filter-search'); if (s && typeof p.filters.search === 'string') s.value = p.filters.search;
@@ -4672,8 +4916,13 @@
         ${topRo.length ? `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="min-w-full text-[11px]"><thead class="bg-slate-100 text-slate-700 font-semibold"><tr><th class="px-2.5 py-1.5 text-left">Meta</th><th class="px-2.5 py-1.5 text-left">Partida</th><th class="px-2.5 py-1.5 text-right">C. Anual</th><th class="px-2.5 py-1.5 text-right">Devengado</th><th class="px-2.5 py-1.5 text-right text-rose-700">Pend. Devengar</th></tr></thead><tbody class="divide-y divide-slate-100">${topRo.map(r => `<tr class="hover:bg-slate-50"><td class="px-2.5 py-1 font-mono font-semibold cursor-pointer text-blue-700 hover:underline" data-open-detail="${encodeURIComponent(r.metaCode)}" data-detail-group="meta">${escapeHtml(r.metaCode)}</td><td class="px-2.5 py-1 truncate max-w-[260px]">${escapeHtml(r.partida)} — ${escapeHtml(r.descripcion)}</td><td class="px-2.5 py-1 num-col">${formatMoney(r.compromisoAnual)}</td><td class="px-2.5 py-1 num-col">${formatMoney(r.devengado)}</td><td class="px-2.5 py-1 num-col font-bold text-rose-700">${formatMoney(r.pend)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
       }
 
+      function syncScopeLock(){
+        const locked=window.state.readonly||window.state.rawRows.length>0;
+        for(const id of ['ctx-pliego','ctx-ue','ctx-anio']){const e=document.getElementById(id);if(e){e.disabled=locked;e.title=window.state.rawRows.length?'Ámbito del reporte activo; use Nuevo ámbito / ejercicio para cambiar.':'';}}
+        const b=document.getElementById('btn-new-scope');if(b)b.disabled=window.state.readonly||window.state.backupBusy;
+      }
       function refreshAllModules() {
-        searchRefresh.cancel();
+        searchRefresh.cancel();syncScopeLock();
         const info = window.state.entityInfo;
         info.pliego = document.getElementById('ctx-pliego')?.value || '';
         info.ue = document.getElementById('ctx-ue')?.value || '';
@@ -4731,7 +4980,7 @@
         try { window.SIAF_RECONCILE.renderReconciliation('reconciliation-container'); } catch (e) { console.error(e); }
         try { window.SIAF_ALERTS.render('alerts-engine-container'); } catch (e) { console.error(e); }
         try { window.SIAF_MANAGEMENT.render(); } catch (e) { console.error(e); }
-        if(window.state.activeTab==='tab-analytics')try { window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render(); } catch(e) { console.error(e); }
+        if(window.state.activeTab==='tab-analytics')try { window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render(); } catch(e) { console.error(e); }
         try { renderAnomalies(rows); } catch (e) { console.error(e); }
         try { window.SIAF_REPORT_AUTOMATION.sync(); } catch (e) { console.error(e); }
 
@@ -4756,7 +5005,7 @@
         window.state.activeTab = tabId;
         if(tabId==='tab-report')window.SIAF_REPORT_AUTOMATION.sync();
         if(tabId==='tab-investments')window.SIAF_INVESTMENTS.render();
-        if(tabId==='tab-analytics'){window.SIAF_MANAGEMENT.render();window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();}
+        if(tabId==='tab-analytics'){window.SIAF_MANAGEMENT.render();window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();}
         document.querySelectorAll('[data-tab-panel]').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
         document.querySelectorAll('[data-tab-btn]').forEach(b => {
           const active = b.dataset.tabBtn === tabId;
@@ -4778,9 +5027,9 @@
           { id: 'demo_2', fuente: '00.RECURSOS ORDINARIOS', programaPptal: '0066. FORMACIÓN UNIVERSITARIA DE PREGRADO', organo: '003. ADMINISTRACIÓN Y GESTIÓN', generica: '2.6 ADQUISICIÓN DE ACTIVOS NO FINANCIEROS', tipoProdProy: '2.PROYECTO', productoProyecto: '2292528. CREACION DEL SERVICIO DE FORMACION PROFESIONAL EN INGENIERIA CIVIL', metaCode: '0002', actividadObra: 'OBRA DE INFRAESTRUCTURA', partida: '2.6.2.2.2.2', descripcion: 'COSTO DE CONSTRUCCIÓN POR CONTRATA', pia: 4500000, pim: 5200000, certificado: 4900000, compromisoAnual: 4800000, compromiso: 4200000, devengado: 3150000, girado: 3000000, pagado: 2950000, monthlyDev: [150000,200000,250000,300000,280000,260000,310000,290000,270000,280000,300000,260000] },
           { id: 'demo_3', fuente: '09.RECURSOS DIRECTAMENTE RECAUDADOS', programaPptal: '9001. ACCIONES CENTRALES', organo: '003. ADMINISTRACIÓN Y GESTIÓN', generica: '2.3 BIENES Y SERVICIOS', tipoProdProy: '3.PRODUCTO', productoProyecto: '', metaCode: '0053', actividadObra: 'RECAUDACIÓN Y SERVICIOS', partida: '2.3.2.7.11.99', descripcion: 'SERVICIOS DIVERSOS', pia: 15085294, pim: 15038087, certificado: 14631159.99, compromisoAnual: 14650487.10, compromiso: 14493646.28, devengado: 12777398.80, girado: 12665722.95, pagado: 12141031.53, monthlyDev: [900000,950000,1100000,1050000,980000,1200000,1100000,1250000,1100000,1120000,1150000,977398.80] }
         ];
-        window.state.diagnostics = { lastFileName: 'demo_uniscjsa_2026.xls', lastFileType: 'DEMO', detectedColumns: {}, missingColumns: [], totalLinesRead: 3, validRecords: 3, sheetsProcessed: [], warnings: [] };
-        document.getElementById('ctx-pliego').value = '551 - UNISCJSA (DEMO)';
-        document.getElementById('ctx-ue').value = '001 - UNISCJSA (DEMO)';
+        window.state.diagnostics = { lastFileName: 'demo_entidad_ficticia_2026.xls', lastFileType: 'DEMO', detectedColumns: {}, missingColumns: [], totalLinesRead: 3, validRecords: 3, sheetsProcessed: [], warnings: [] };
+        document.getElementById('ctx-pliego').value = '999999 - ENTIDAD FICTICIA (DEMO)';
+        document.getElementById('ctx-ue').value = '001 - UNIDAD EJECUTORA FICTICIA (DEMO)';
         document.getElementById('ctx-anio').value='2026';document.getElementById('ctx-corte').value='12';
         for(const [k,id] of Object.entries({pliego:'ctx-pliego',ue:'ctx-ue',anio:'ctx-anio',corte:'ctx-corte'}))window.state.entityInfo[k]=document.getElementById(id).value;
         window.SIAF_CC.load();loadReportConfig();window.SIAF_SIMULATOR.loadNotes();window.SIAF_SIMULATOR.setPaused(Boolean(window.state.simulator.notes.length));
@@ -4836,7 +5085,7 @@
           const repCfg={};REPORT_FIELDS.forEach(id=>repCfg[id]=backupEl(id)?.value||'');
           const now=new Date().toISOString(),s=window.state;
           const snapshots=history?await window.SIAF_STORAGE.listSnapshots():[];
-          const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-16',exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage)};
+          const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-18',exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage)};
           const envelope=await window.SIAF_BACKUP.encode(payload,password);
           if(window.state.readonly)throw Error('El modo local cambió; no se exportó el respaldo.');
           downloadJsonFile(envelope,'Respaldo_SIAF_'+s.entityInfo.anio+'_'+now.slice(0,10)+(encrypted?'_CIFRADO':'_INTEGRIDAD')+'.json');
@@ -4881,7 +5130,7 @@
       }
       async function restoreBackup(){
         if(!backupCandidate||window.state.readonly||backupOperation)return;
-        if(!confirm('¿Reemplazar el reporte activo y las configuraciones coincidentes, incluidos los planes de acción contenidos en el respaldo? Los cortes históricos existentes se conservarán. Los planes coincidentes se reemplazan, no se fusionan.'))return;
+        if(!confirm('¿Reemplazar el reporte activo y las configuraciones coincidentes, incluidas las programaciones de metas y planes de acción contenidos en el respaldo? Los cortes históricos existentes se conservarán. Los planes y programaciones coincidentes se reemplazan, no se fusionan.'))return;
         busyBackup(true);let committed=false;backupStatus('Restaurando configuraciones y cortes históricos…');
         try{
           uploadEpoch++;refUploadEpoch++;const result=await window.SIAF_BACKUP.apply(backupCandidate,localStorage,window.SIAF_STORAGE);committed=true;
@@ -4902,6 +5151,9 @@
       }
 
       document.addEventListener('DOMContentLoaded', async () => {
+        const initial=window.SIAF_ACTION_PLAN.today().split('-');
+        document.getElementById('ctx-anio').value=initial[0];document.getElementById('ctx-corte').value=initial[1];
+        window.state.entityInfo.anio=initial[0];window.state.entityInfo.corte=initial[1];
         window.SIAF_TOAST = (msg, type = 'info') => {
           const cont = document.getElementById('toast-container'); if (!cont) return;
           const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-slate-950', info: 'bg-slate-900 text-white border border-slate-700' };
@@ -4950,10 +5202,11 @@
         // Botones de la barra de contexto
         document.getElementById('btn-presentation')?.addEventListener('click', () => document.body.classList.toggle('presentation-mode'));
         window.SIAF_REPORT_AUTOMATION.bind();
-        window.addEventListener('storage',e=>{if(e.key?.startsWith('siaf_action_plan_v1__')&&window.state.activeTab==='tab-analytics')window.SIAF_ACTION_PLAN.render();});
+        window.addEventListener('storage',e=>{if(window.state.activeTab==='tab-analytics'){if(e.key?.startsWith('siaf_action_plan_v1__'))window.SIAF_ACTION_PLAN.render();if(e.key?.startsWith('siaf_programacion_v1__'))window.SIAF_PROGRAMMING.render(true);}});
         document.getElementById('btn-quick-report')?.addEventListener('click', () => { switchTab('tab-report'); window.SIAF_REPORT_AUTOMATION.sync(); document.getElementById('auto-report-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-management')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('management-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-history')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('history-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
+        document.getElementById('btn-quick-programming')?.addEventListener('click',()=>{switchTab('tab-analytics');document.getElementById('programming-card')?.scrollIntoView({behavior:'smooth',block:'start'});});
         document.getElementById('btn-quick-plan')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('action-plan-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-closure')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('projection-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-alerts')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('alerts-engine-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
@@ -5063,7 +5316,15 @@
         }
         document.getElementById('siaf-file-input')?.addEventListener('change', (e) => { handleFilesUpload(Array.from(e.target.files || [])); e.target.value = ''; });
         document.getElementById('btn-cancel-upload')?.addEventListener('click', closeUploadValidationModal);
-        document.getElementById('btn-confirm-upload')?.addEventListener('click', () => { if (pendingUploadPayload?.report?.ok) { const p = pendingUploadPayload; closeUploadValidationModal(); commitUploadPayload(p); } });
+        document.getElementById('btn-confirm-upload')?.addEventListener('click',()=>{
+          if(!pendingUploadPayload?.report?.ok||window.state.readonly||window.state.backupBusy)return;
+          const p=pendingUploadPayload,info={pliego:document.getElementById('upload-pliego').value.trim(),ue:document.getElementById('upload-ue').value.trim(),anio:document.getElementById('upload-year').value.trim(),corte:document.getElementById('upload-month').value};
+          const k=window.SIAF_PROGRAMMING.key(info),c=window.SIAF_RELEASE.context(p.allRecords,info,p.lastDiagnostics);
+          if(!k||c.blocked){alert('Verifique pliego, UE, ejercicio y mes. '+c.errors.join(' '));return;}
+          const old=window.SIAF_PROGRAMMING.key(window.state.entityInfo);
+          if(window.state.rawRows.length&&window.state.diagnostics.lastFileType!=='DEMO'&&old!==k){alert('Archive el reporte actual mediante Nuevo ámbito / ejercicio antes de cargar otro ámbito o año.');return;}
+          p.declaredInfo=info;closeUploadValidationModal();commitUploadPayload(p);
+        });
 
         document.getElementById('ref-file-input')?.addEventListener('change', async (e) => {
           const file=e.target.files?.[0];e.target.value='';if(!file||window.state.readonly)return;
@@ -5103,12 +5364,35 @@
             if (input) input.value = ''; await renderSnapshotsList(); refreshAllModules(); window.SIAF_TOAST?.('Corte archivado en IndexedDB', 'success');
           } catch (err) { alert(err.message); }
         });
+        document.getElementById('btn-new-scope')?.addEventListener('click',async()=>{
+          const s=window.state;if(s.readonly||s.backupBusy)return;
+          const rows=s.rawRows,info={...s.entityInfo},diag=s.diagnostics;
+          const check=window.SIAF_RELEASE.context(rows,info,diag);
+          if(rows.length&&!check.demo&&(check.blocked||diag.errors?.length)){alert('Corrija el ámbito antes de archivar. '+check.errors.join(' '));return;}
+          if(!confirm(rows.length&&!check.demo?'¿Archivar este corte real en el historial local y abrir un nuevo ámbito vacío? Prepare además una copia cifrada para conservar el cierre fuera del navegador.':'¿Abrir un ámbito vacío? Se conservan cortes y programaciones guardadas.'))return;
+          try{
+            uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();busyBackup(true);syncScopeLock();
+            if(rows.length&&!check.demo){
+              const repCfg={};REPORT_FIELDS.forEach(id=>repCfg[id]=document.getElementById(id)?.value||'');
+              await window.SIAF_STORAGE.saveSnapshot({title:'Archivo de ámbito '+info.anio+' / '+info.corte+' · '+info.pliego,pliego:info.pliego,ue:info.ue,anio:info.anio,corte:info.corte,rows,diagnostics:diag,reportConfig:repCfg,incomeBySource:getIncomeStore()[getCutKey()]||{},simulatorNotes:s.simulator.notes||[],simulatorPaused:true});
+              if(s.rawRows!==rows||s.entityInfo.corte!==info.corte||s.readonly)throw Error('El corte quedó archivado; la sesión cambió y no será limpiada.');
+            }
+            s.rawRows=[];s.diagnostics={lastFileName:'',lastFileType:'',detectedColumns:{},missingColumns:[],totalLinesRead:0,validRecords:0,sheetsProcessed:[],warnings:[]};
+            resetDataView();clearReference();
+            const [y,m]=window.SIAF_ACTION_PLAN.today().split('-');
+            const next={pliego:'',ue:'',anio:y,corte:m};
+            for(const [k,id] of Object.entries({pliego:'ctx-pliego',ue:'ctx-ue',anio:'ctx-anio',corte:'ctx-corte'})){document.getElementById(id).value=next[k];s.entityInfo[k]=next[k];}
+            window.SIAF_CC.load();loadReportConfig();window.SIAF_SIMULATOR.loadNotes();window.SIAF_SIMULATOR.setPaused(true);
+            await renderSnapshotsList();renderFilterOptions();switchTab('tab-upload');window.SIAF_TOAST?.('Nuevo ámbito disponible. Seleccione el ejercicio y la entidad.','success');
+          }catch(e){alert('No se abrió otro ámbito: '+e.message);}
+          finally{busyBackup(false);refreshAllModules();}
+        });
         document.getElementById('btn-clear-report')?.addEventListener('click', () => {
           if(window.state.readonly||window.state.backupBusy)return;
           if (!window.state.rawRows.length) return;
           if (!confirm('¿Limpiar el reporte activo en memoria?')) return;
           uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();
-          window.state.rawRows = [];
+          window.state.rawRows = [];clearReference();resetDataView();
           window.state.diagnostics = { lastFileName: '', lastFileType: '', detectedColumns: {}, missingColumns: [], totalLinesRead: 0, validRecords: 0, sheetsProcessed: [], warnings: [] };
           renderFilterOptions(); refreshAllModules();
           window.SIAF_TOAST?.('Reporte activo limpiado', 'info');
@@ -5145,6 +5429,7 @@
           let added = 0;
           const all = window.SIAF_CC.getAll();
           rows.forEach(r => {
+            if(r.metaKind!=='sec_func')return;
             const k = window.SIAF_CC.normalizeCode(r.metaCode);
             if (k && !all[k]) {
               window.SIAF_CC.setEntry(k, r.actividadObra || r.productoProyecto || `Meta ${k}`, '');
@@ -5156,8 +5441,8 @@
           window.SIAF_TOAST?.(added ? `Se importaron ${added} metas nuevas desde SIAF` : 'Todas las metas SIAF ya estaban registradas', added ? 'success' : 'info');
         });
         document.getElementById('btn-cc-load-defaults')?.addEventListener('click', () => {
-          if (!confirm('¿Restaurar el catálogo predeterminado de 69 sec_func (UNISCJSA)?')) return;
-          window.SIAF_CC.loadDefaults();
+          if (!confirm('¿Restaurar la referencia local de 69 sec_func de UNISCJSA, UE 001, ejercicio 2026?')) return;
+          if(!window.SIAF_CC.loadDefaults())return;
           window.SIAF_CC.renderTable(document.getElementById('cc-search-input')?.value || '');
           window.SIAF_TOAST?.('Catálogo 69 UNISCJSA restaurado', 'success');
         });
@@ -5171,7 +5456,11 @@
         });
 
         document.getElementById('btn-load-demo')?.addEventListener('click', loadDemoData);
-        ['ctx-pliego', 'ctx-ue', 'ctx-anio', 'ctx-corte'].forEach(id => { document.getElementById(id)?.addEventListener('input', refreshAllModules); document.getElementById(id)?.addEventListener('change', () => { window.SIAF_CC.load(); window.SIAF_SIMULATOR.loadNotes(); loadReportConfig(); refreshAllModules(); }); });
+        ['ctx-pliego','ctx-ue','ctx-anio','ctx-corte'].forEach(id=>document.getElementById(id)?.addEventListener('change',()=>{
+          if(window.state.backupBusy||window.state.readonly)return;
+          if(id!=='ctx-corte'&&window.state.rawRows.length){const k={'ctx-pliego':'pliego','ctx-ue':'ue','ctx-anio':'anio'}[id];document.getElementById(id).value=window.state.entityInfo[k];return;}
+          clearReference();window.SIAF_CC.load();window.SIAF_SIMULATOR.loadNotes();window.SIAF_SIMULATOR.setPaused(Boolean(window.state.simulator.notes.length));loadReportConfig();refreshAllModules();
+        }));
 
         REPORT_FIELDS.forEach(id => {
           document.getElementById(id)?.addEventListener('input', saveReportConfig);
@@ -5192,11 +5481,11 @@
             const found = (window.state.snapshots || []).find(s => s.id === loadSnap.dataset.loadSnap);
             if (found) {
               uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();
-              resetDataView();
+              resetDataView();clearReference();
               window.state.rawRows = found.rows || [];
               for(const [key,id] of Object.entries({pliego:'ctx-pliego',ue:'ctx-ue',anio:'ctx-anio',corte:'ctx-corte'})){
-                const el=document.getElementById(id),value=String(found[key]??'');
-                if(el&&value&&(el.tagName!=='SELECT'||Array.from(el.options).some(o=>o.value===value)))el.value=value;
+                const el=document.getElementById(id),value=key==='corte'?String(found[key]??'').padStart(2,'0'):String(found[key]??'');
+                if(el&&(el.tagName!=='SELECT'||Array.from(el.options).some(o=>o.value===value)))el.value=value;
               }
               for(const [key,id] of Object.entries({pliego:'ctx-pliego',ue:'ctx-ue',anio:'ctx-anio',corte:'ctx-corte'})){ const el=document.getElementById(id);if(el)window.state.entityInfo[key]=el.value; }
               window.SIAF_CC.load();loadReportConfig();if (found.reportConfig) { loadReportConfig(found.reportConfig); saveReportConfig(); }
@@ -5350,7 +5639,7 @@
     <div class="p-4 space-y-4 text-xs">
       <p class="text-slate-600">La aplicación funciona en este navegador. El bloqueo de edición evita cambios accidentales; no constituye autenticación de usuarios ni protege la memoria o el almacenamiento del navegador.</p>
       <section id="backup-export-fields" class="space-y-3">
-        <label class="flex gap-2 items-center"><input id="backup-history" type="checkbox" checked> Incluir cortes históricos de IndexedDB (si se desmarca, solo se incluye el reporte activo y las configuraciones)</label>
+        <label class="flex gap-2 items-center"><input id="backup-history" type="checkbox" checked> Incluir cortes históricos de IndexedDB (si se desmarca, se incluye el reporte activo y las configuraciones almacenadas de todos los ámbitos)</label>
         <div class="border border-slate-200 rounded-lg p-3 space-y-2"><h3 class="font-semibold">Respaldo cifrado</h3><p class="text-slate-500">Utilice una frase única de 12 caracteres como mínimo. Guárdela por separado; el sistema no puede recuperarla.</p>
           <label class="block text-slate-700">Contraseña<input id="backup-password" type="password" autocomplete="new-password" maxlength="1024" class="block w-full p-2 mt-1 border border-slate-300 rounded-lg"></label>
           <label class="block text-slate-700">Confirmar contraseña<input id="backup-confirm-password" type="password" autocomplete="new-password" maxlength="1024" class="block w-full p-2 mt-1 border border-slate-300 rounded-lg"></label>
@@ -5365,7 +5654,7 @@
         <button id="backup-apply" type="button" data-write-action="true" disabled class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold disabled:opacity-40">Confirmar y restaurar</button>
       </section>
       <div id="backup-status" class="p-3 bg-slate-50 rounded-lg text-slate-700" role="status" aria-live="polite"></div>
-      <p class="text-slate-500 text-[11px]">Los archivos se procesan localmente. Las bibliotecas externas siguen siendo dependencias de la aplicación. El respaldo no guarda contraseñas, estados de confirmación de proyección/conciliación, archivos de referencia separados ni borradores de informe sin exportar.</p>
+      <p class="text-slate-500 text-[11px]">Los respaldos pueden incluir configuraciones y programaciones de distintos ámbitos; proteja su contenido antes de trasladarlo a otra entidad. Los archivos se procesan localmente. Las bibliotecas externas siguen siendo dependencias de la aplicación. El respaldo no guarda contraseñas, estados de confirmación de proyección/conciliación, archivos de referencia separados ni borradores de informe sin exportar.</p>
     </div>
   </dialog>
 
@@ -5388,7 +5677,7 @@
   <div id="clasificador-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-        <h3 class="text-sm font-bold">Referencia Rápida — Genéricas MEF 2026</h3>
+        <h3 class="text-sm font-bold">Referencia de genéricas (base 2026; verificar clasificadores del ejercicio vigente)</h3>
         <button id="btn-close-clasificador" type="button" class="px-2 py-1 rounded-lg hover:bg-slate-800 text-slate-300 font-bold text-sm">✕</button>
       </div>
       <div class="p-5 text-xs space-y-2 text-slate-700">
@@ -5410,7 +5699,7 @@
         <div><span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-blue-500/25 text-blue-200">Pre-Flight SIAF</span><h3 class="text-sm font-bold mt-1">Validación de Carga Presupuestal</h3></div>
         <button type="button" onclick="document.getElementById('btn-cancel-upload')?.click()" class="px-2 py-1 rounded-lg hover:bg-slate-800 text-slate-300 font-bold text-sm">✕</button>
       </div>
-      <div id="upload-validation-body" class="p-5 space-y-3 text-xs text-slate-700"></div>
+      <div id="upload-validation-body" class="p-5 space-y-3 text-xs text-slate-700 max-h-[70vh] overflow-y-auto"></div>
       <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 text-xs">
         <button id="btn-cancel-upload" type="button" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-700">Cancelar</button>
         <button id="btn-confirm-upload" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Confirmar y Reemplazar</button>
@@ -5436,7 +5725,7 @@
         <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
           <button id="btn-cc-add-manual" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">+ Agregar sec_func</button>
           <button id="btn-cc-sync-siaf" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">Traer Metas del Reporte SIAF</button>
-          <button id="btn-cc-load-defaults" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold">Cargar 69 UNISCJSA</button>
+          <button id="btn-cc-load-defaults" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold">Referencia UNISCJSA 2026</button>
         </div>
         <div id="cc-add-form" class="hidden grid grid-cols-12 gap-1.5 pt-1 text-[11px]">
           <input id="cc-new-code" type="text" placeholder="0070" class="col-span-2 border border-slate-300 rounded px-2 py-1 font-mono" />

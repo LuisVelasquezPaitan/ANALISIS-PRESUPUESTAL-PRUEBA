@@ -1,0 +1,73 @@
+'use strict';
+// Datos sintéticos; ningún dato de una entidad real.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const w={SIAF_CONFIG:{MONTH_NAMES:[],MONTH_META:{}},state:{},SIAF_CC:{getName:k=>'Centro '+k,getPoi:()=>'',getAll:()=>({})}};
+const ctx=vm.createContext({window:w,TextEncoder,TextDecoder,crypto:require("node:crypto").webcrypto,btoa,atob,document:{getElementById:()=>null},alert:()=>{},console});
+function part(a,b){let i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert(i>=0&&j>i,a);vm.runInContext(html.slice(i,j),ctx);}
+part('window.SIAF_RELEASE = (() => {','window.SIAF_CONFIG = {');
+part('window.SIAF_EXCEL = (() => {','window.SIAF_CC = (() => {');
+part('window.SIAF_UTILS = {','function getCutKey()');
+part('window.SIAF_PARSERS = (() => {','window.SIAF_ANALYTICS = (() => {');
+part('window.SIAF_ANALYTICS = (() => {','window.SIAF_PIVOT = (() => {');
+part('window.SIAF_PIVOT = (() => {','window.SIAF_SIMULATOR = (() => {');
+part('window.SIAF_CLOSURE = (() => {','window.SIAF_REPORTS = (() => {');
+part('window.SIAF_REPORT_AUTOMATION = (() => {','window.SIAF_BACKUP = (() => {');
+part('window.SIAF_BACKUP = (() => {','    (function () {');
+// The backup module is defined in the next block, no UI actions invoked.
+const P=w.SIAF_PROGRAMMING, info={pliego:'999. SINTETICA',ue:'001. PRUEBA',anio:'2027',corte:'02'},diag={lastFileName:'Sintetico-2027-02-28.xls'};
+const row=(id,o={})=>({id,sourceRef:{pliego:'999',ue:'001',anio:'2027'},metaKind:'sec_func',metaCode:'0001',actividadObra:'Centro prueba',fuente:'00. RO',rubroDisponible:true,tipoProdProy:'2.PROYECTO',productoProyecto:'2001621. ESTUDIOS DE PRE-INVERSION',partida:'2.3.2.7.1.1',pia:1200,pim:1200,certificado:600,compromisoAnual:400,compromiso:200,devengado:200,girado:100,pagado:100,monthlyDev:[100,100,...Array(10).fill(0)],monthlyDevMask:Array(12).fill(true),...o});
+const rows=[row('a'),row('b',{tipoProdProy:'3.PRODUCTO',productoProyecto:'3999999. SIN PRODUCTO',metaCode:'0002',fuente:'18. CANON',devengado:100,monthlyDev:[50,50,...Array(10).fill(0)]}),row('c',{metaKind:'meta',rubroDisponible:false,productoProyecto:'Sin codigo',devengado:0,monthlyDev:Array(12).fill(0)})];
+const c=P.context({rawRows:rows,entityInfo:info,diagnostics:diag,filteredRows:[],simulator:{notes:[{}]}});assert(c.ok,c.error);
+assert.equal(P.key(info),'siaf_programacion_v1__999_1_2027');
+assert.equal(P.key({...info,pliego:'0999. OTRO NOMBRE',ue:'1'}),c.key);
+for(const o of [{anio:'2026'},{pliego:'998'},{ue:'002'}])assert.notEqual(P.key({...info,...o}),c.key);
+assert.equal(P.key({...info,anio:'2027.5'}),null);assert.equal(P.key({...info,ue:''}),null);
+assert(!P.context({rawRows:rows,entityInfo:{...info,anio:'2026'},diagnostics:diag}).ok);
+assert(!P.context({rawRows:rows,entityInfo:info,diagnostics:{lastFileType:'DEMO'}}).ok);
+const storage=new Map(),ls={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),get length(){return storage.size},key:i=>[...storage.keys()][i],removeItem:k=>storage.delete(k)};
+const L=P.load(ls,c.key), before=JSON.stringify(rows);
+assert.equal(P.distribute(100001).reduce((a,b)=>a+b,0),100001);assert.equal(P.distribute(1)[0],1);
+assert.equal(P.parseAmount('0.05'),5);for(const x of ['','-1','1.001','NaN','1,000','1e2'])assert.throws(()=>P.parseAmount(x));
+const ms=Array(12).fill(10000);
+let plan=P.update(L.plan,c,'institucion','TOTAL',{months:ms,note:'Sustento'});
+plan=P.update(plan,c,'centro','0001',{months:ms});
+plan=P.update(plan,c,'proyecto','2001621',{months:ms});
+plan=P.update(plan,c,'rubro','00',{months:ms});
+P.save(ls,c.key,L.raw,plan);
+assert.throws(()=>P.save(ls,c.key,L.raw,plan),/cambió/);
+for(const o of [{anio:'2026'},{pliego:'998'},{ue:'002'}])assert.equal(P.load(ls,P.key({...info,...o})).plan.entries.length,0);
+let v=P.compare(plan,c,'institucion'),g=v.groups[0];assert.equal(g.t.pim,360000);assert.equal(g.annual,120000);assert.equal(g.cut,20000);assert.equal(g.dev,30000);assert.equal(g.delta,10000);assert.equal(g.ratio,150);assert.equal(g.status,'Cumple meta');assert.equal(g.monthlyMatch,true);assert.equal(g.monthly[2].actual,null);assert.equal(g.monthly[0].delta,5000);
+v=P.compare(plan,c,'centro');assert.equal(v.groups.length,2);assert.equal(v.excluded,1);assert.equal(v.groups[1].annual,null);
+v=P.compare(plan,c,'proyecto');assert.equal(v.groups.length,1);assert.equal(v.groups[0].code,'2001621');assert.equal(v.excluded,2);assert.equal(v.groups[0].dev,20000);
+v=P.compare(plan,c,'rubro');assert.equal(v.groups.length,2);assert.equal(v.excluded,1);
+const miss=P.context({rawRows:[row('a',{monthlyDevMask:Array(12).fill(false),devengadoDisponible:false})],entityInfo:info,diagnostics:diag});
+g=P.compare(plan,miss,'institucion').groups[0];assert.equal(g.dev,null);assert.equal(g.ratio,null);assert.equal(g.monthly[0].actual,null);assert.equal(g.status,'Datos incompletos');
+const mismatch=P.context({rawRows:[row('a',{monthlyDev:[10,10,...Array(10).fill(0)]})],entityInfo:info,diagnostics:diag});
+g=P.compare(plan,mismatch,'institucion').groups[0];assert.equal(g.monthlyMatch,false);assert.equal(g.monthly[0].delta,null);assert.equal(g.dev,20000);
+const empty=P.context({rawRows:[],entityInfo:{...info,anio:'2028'},diagnostics:{}});assert(empty.ok);
+const E=P.load(ls,empty.key),pre=P.update(E.plan,empty,'institucion','TOTAL',{months:ms});g=P.compare(pre,empty,'institucion').groups[0];assert.equal(g.status,'Sin datos al corte');assert.equal(g.dev,null);assert.equal(g.cut,20000);
+v=P.compare(plan,{...c,rows:[rows[1]]},'proyecto');assert.equal(v.groups[0].status,'Sin datos al corte');assert.equal(v.groups[0].dev,null);
+const zero=P.update(plan,c,'institucion','TOTAL',{months:Array(12).fill(0)});g=P.compare(zero,c,'institucion').groups[0];assert.equal(g.ratio,null);assert.equal(g.status,'Ejecución sin meta al corte');
+assert.throws(()=>P.validate({...plan,scope:empty.key},c.key));assert.throws(()=>P.update(plan,c,'rubro','00',{months:[100]}));assert.equal(JSON.stringify(rows),before);
+const wb=P.workbook(P.compare(plan,c,'institucion'),c);assert.equal(wb.length,3);assert.equal(wb[0].rows[0].Devengado,300);assert.equal(wb[1].rows[2].Devengado_mensual,null);
+const zip=Buffer.from(w.SIAF_EXCEL.build(wb,{entity:'Sintético',period:'2027',source:'Sintético',note:'Local'}));assert.equal(zip.readUInt32LE(),0x04034b50);assert(zip.includes(Buffer.from('Programacion')));
+assert(w.SIAF_BACKUP.allowedKey(c.key));const store=w.SIAF_BACKUP.collectStorage(ls);assert.equal(store[c.key],ls.getItem(c.key));
+// The prior fiscal year is retained; future years can be selected; no unverified official 2027 references.
+assert.match(html,/<option value="2026"/);assert.match(html,/<option value="2027"/);assert.match(html,/<option value="2100"/);assert(!html.includes("valOf('rep-ley-num', 'Ley N.º 32513')"));
+console.log('OK — Programación: multi-entidad y multi-ejercicio 2027/2028, preparación sin datos, distribución exacta, cuatro dimensiones independientes, CUI acreditado, cobertura mensual, meta cero, persistencia, conflictos, XLSX y claves de respaldo.');
+
+const B=w.SIAF_BACKUP;
+const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-18',exportedAt:'2027-02-28T12:00:00.000Z',entityInfo:info,activeRows:rows,diagnostics:diag,costCenters:{},reportConfig:{},incomeData:{},simulatorNotes:[],snapshots:[],historyIncluded:false,storage:store};
+assert.equal(B.validate(payload).storage[c.key],ls.getItem(c.key));
+assert.throws(()=>B.validate({...payload,storage:{[c.key]:JSON.stringify({...plan,scope:empty.key})}}),/ámbito/);
+(async()=>{
+ const enc=await B.encode(payload,'Frase sintetica multianual 18');
+ const dec=await B.decodeEnvelope(enc,'Frase sintetica multianual 18');
+ ls.removeItem(c.key);
+ P.save(ls,empty.key,null,pre);
+ await B.apply(dec.payload,ls,{});
+ assert.equal(P.load(ls,c.key).plan.entries.length,4);
+ assert.equal(P.load(ls,empty.key).plan.entries.length,1);
+ console.log('OK — respaldo cifrado conserva programación de 2027 y no altera otro ámbito de 2028.');
+})().catch(e=>{console.error(e);process.exitCode=1});

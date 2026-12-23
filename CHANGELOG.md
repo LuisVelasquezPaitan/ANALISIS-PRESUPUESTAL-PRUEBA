@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## v4.9.9.3-r18 — Candidata para Fase 19
+
+- Programación mensual de devengado, preparación institucional sin reporte, cuatro dimensiones independientes, seguimiento de metas y brechas, semáforo interno y Excel de tres hojas.
+- Claves de programación por códigos de pliego, UE y año fiscal; protección frente a ámbito distinto y conservación en respaldo.
+- Selector 2000–2100, año/mes inicial Lima, validación explícita de ámbito y corte en importación. Nuevo ámbito / ejercicio archiva el corte real local antes de limpiar y no traslada referencias de conciliación.
+- Catálogo histórico UNISCJSA restringido a pliego 551, UE 001, 2026; formulario e informes sin localidad o ley fiscal 2026 prellenadas. Referencia de clasificadores 2026 identificada, no certificación 2027.
+- 11 suites sintéticas aprobadas y recorrido de interfaz DOM simulado 2026/2027 con reporte real privado de prueba y entidad sintética. Pendiente comprobación visual en navegador de usuario, Excel de escritorio y aprobación expresa.
+
 ## v4.9.9.3-r17 — Candidata para Fase 18
 
 - Cartera financiera sin filtros ni simulaciones, solo tipo proyecto informado, incluida preinversión, con grupos de proyectos sin código separados. Se excluyen los demás gastos 2.6 de todo el módulo 3, también de la vista de 13 columnas y su detalle. Se mantiene el alcance general de otros módulos. Código reportado, sin validación externa.
