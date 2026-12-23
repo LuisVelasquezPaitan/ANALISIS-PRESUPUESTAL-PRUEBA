@@ -19,6 +19,7 @@
 respaldo*.json
 backup*.json
 ReporteGasto*
+ReporteIngreso*
 
 # Carpetas locales
 /datos/
