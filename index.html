@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 19 (Fase 20) · Ajuste comparativo</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 20 (Fase 21) · Ajuste Excel y PDF</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -123,7 +123,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 19 (Fase 20) · Ajuste comparativo</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 20 (Fase 21) · Ajuste Excel y PDF</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
           <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Multi-entidad y multi-ejercicio</p>
@@ -154,6 +154,8 @@
           <button id="btn-quick-management" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/30 font-medium">Tablero ejecutivo</button>
           <button id="btn-quick-history" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-400/30 font-medium">Seguimiento histórico</button>
           <button id="btn-quick-fiscal" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Gestión del ejercicio fiscal</button>
+          <button id="btn-quick-multiyear" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/30 font-medium">Análisis multianual</button>
+          <button id="btn-quick-siaf-source" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-400/30 font-medium">Obtener reportes SIAF</button>
           <button id="btn-quick-programming" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Programación de metas</button>
           <button id="btn-quick-plan" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Plan de acción</button>
           <button id="btn-quick-closure" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Proyección y cierre</button>
@@ -311,9 +313,9 @@
           </select>
         </div>
         <div class="flex items-center justify-between gap-2 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5">
-          <span>Avance: <strong id="ctx-avance-top" class="text-emerald-400 num-col">0.0%</strong></span>
+          <span>Avance: <strong id="ctx-avance-top" class="text-emerald-400 num-col">Sin datos</strong></span>
           <span class="text-slate-600">|</span>
-          <span id="ctx-brecha-top" class="text-[11px] text-slate-300">Brecha: 0.0%</span>
+          <span id="ctx-brecha-top" class="text-[11px] text-slate-300">Brecha: Sin datos</span>
         </div>
       </div>
     </div>
@@ -331,29 +333,29 @@
   <section class="px-4 lg:px-6 pt-4 no-print">
     <div class="max-w-[1640px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500"><span>PIM VIGENTE (MODIFICADO)</span><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">PIA: <span id="kpi-pia">S/ 0.00</span></span></div>
-        <div id="kpi-pim" class="text-lg font-bold text-slate-900 num-col mt-2">S/ 0.00</div>
-        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span>Variación vs PIA:</span><span id="kpi-var-pia" class="font-semibold text-blue-600">+0.0%</span></div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500"><span>PIM VIGENTE (MODIFICADO)</span><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">PIA: <span id="kpi-pia">N/D</span></span></div>
+        <div id="kpi-pim" class="text-lg font-bold text-slate-900 num-col mt-2">N/D</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span>Variación vs PIA:</span><span id="kpi-var-pia" class="font-semibold text-blue-600">N/D</span></div>
       </div>
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500"><span>CERTIFICADO (CCP)</span><span id="kpi-pct-cert" class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">0.0%</span></div>
-        <div id="kpi-certificado" class="text-lg font-bold text-blue-700 num-col mt-2">S/ 0.00</div>
-        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span>Saldo sin Certificar:</span><span id="kpi-saldo-cert" class="font-semibold text-amber-700 num-col">S/ 0.00</span></div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500"><span>CERTIFICADO (CCP)</span><span id="kpi-pct-cert" class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-bold">N/D</span></div>
+        <div id="kpi-certificado" class="text-lg font-bold text-blue-700 num-col mt-2">N/D</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span>Saldo sin Certificar:</span><span id="kpi-saldo-cert" class="font-semibold text-amber-700 num-col">N/D</span></div>
       </div>
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500"><span>COMPROMISO ANUAL</span><span id="kpi-pct-comp" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">0.0%</span></div>
-        <div id="kpi-comp-anual" class="text-lg font-bold text-indigo-700 num-col mt-2">S/ 0.00</div>
-        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span>Compromiso Mensual:</span><span id="kpi-comp-mens" class="font-semibold text-slate-700 num-col">S/ 0.00</span></div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500"><span>COMPROMISO ANUAL</span><span id="kpi-pct-comp" class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">N/D</span></div>
+        <div id="kpi-comp-anual" class="text-lg font-bold text-indigo-700 num-col mt-2">N/D</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span>Compromiso Mensual:</span><span id="kpi-comp-mens" class="font-semibold text-slate-700 num-col">N/D</span></div>
       </div>
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500"><span>DEVENGADO ACUMULADO</span><span id="kpi-pct-dev" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">0.0%</span></div>
-        <div id="kpi-devengado" class="text-lg font-bold text-emerald-700 num-col mt-2">S/ 0.00</div>
-        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span>Saldo por Devengar:</span><span id="kpi-saldo-dev" class="font-semibold text-rose-700 num-col">S/ 0.00</span></div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500"><span>DEVENGADO ACUMULADO</span><span id="kpi-pct-dev" class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold">N/D</span></div>
+        <div id="kpi-devengado" class="text-lg font-bold text-emerald-700 num-col mt-2">N/D</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span>Saldo por Devengar:</span><span id="kpi-saldo-dev" class="font-semibold text-rose-700 num-col">N/D</span></div>
       </div>
       <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-xs">
-        <div class="flex items-center justify-between text-[11px] font-semibold text-rose-700"><span title="Estimación: suma de saldos positivos PIM menos Devengado por partida RO; no es un monto de reversión confirmado.">RIESGO REVERSIÓN RO (00)</span><span id="kpi-pct-ro" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">0.0% PIM RO</span></div>
-        <div id="kpi-riesgo-ro" class="text-lg font-bold text-rose-700 num-col mt-2">S/ 0.00</div>
-        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span title="Suma de diferencias positivas Devengado menos Girado de partidas con datos de giro. Si faltan, el indicador es parcial o no disponible.">Deuda Flotante (Dev-Gir):</span><span id="kpi-deuda-flotante" class="font-semibold text-rose-700 num-col">S/ 0.00</span></div>
+        <div class="flex items-center justify-between text-[11px] font-semibold text-rose-700"><span title="Estimación: suma de saldos positivos PIM menos Devengado por partida RO; no es un monto de reversión confirmado.">RIESGO REVERSIÓN RO (00)</span><span id="kpi-pct-ro" class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold">N/D</span></div>
+        <div id="kpi-riesgo-ro" class="text-lg font-bold text-rose-700 num-col mt-2">N/D</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span title="Suma de diferencias positivas Devengado menos Girado de partidas con datos de giro. Si faltan, el indicador es parcial o no disponible.">Deuda Flotante (Dev-Gir):</span><span id="kpi-deuda-flotante" class="font-semibold text-rose-700 num-col">N/D</span></div>
       </div>
     </div>
   </section>
@@ -381,6 +383,16 @@
             <button id="btn-load-demo" data-write-action="true" type="button" class="px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-700 text-xs font-semibold hover:bg-blue-100">Cargar Datos de Ejemplo</button>
           </div>
 
+          <div id="siaf-source-card" class="border border-sky-200 rounded-xl bg-sky-50/60 p-4 text-xs space-y-2">
+            <div class="flex flex-wrap justify-between items-center gap-2"><h3 class="font-bold text-sm text-slate-900">Obtener reportes desde SIAF Operaciones en Línea</h3><span class="text-slate-600">Descarga asistida · sesión en portal oficial</span></div>
+            <p>Inicie sesión directamente en el MEF. Este sistema no solicita ni guarda usuarios, contraseñas o cookies del SIAF y no descarga archivos automáticamente.</p>
+            <div class="flex flex-wrap gap-2">
+              <a id="siaf-login-link" href="https://apps4.mineco.gob.pe/siafadmapp/login" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg bg-blue-600 text-white font-semibold">Abrir SIAF Operaciones en Línea</a>
+              <a id="siaf-export-link" href="https://apps4.mineco.gob.pe/siafadmapp/privado/reportes/certificacion/informacionPresupuestaria?accor=2" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-lg border bg-white font-semibold text-blue-700">Ir a exportación (con sesión iniciada)</a>
+            </div>
+            <ol class="list-decimal pl-5 space-y-1"><li>Seleccione el módulo Presupuestal Pliego → Reportes → Exportar Información Presupuestaria.</li><li>Seleccione el año real, entidad y tipo Gasto o Ingreso. Pulse Imprimir y complete la descarga que ofrezca el portal.</li><li><strong>Gasto:</strong> seleccione el archivo descargado en la zona de carga inferior y valide su ámbito antes de reemplazar la sesión. Para años diferentes, utilice primero Nuevo ámbito / ejercicio.</li><li><strong>Ingreso:</strong> conserve el archivo descargado por separado. El importador automático de ingresos requiere validar el formato de un reporte real; no lo cargue como gasto.</li></ol>
+            <p class="text-slate-600">El acceso puede requerir volver a ingresar o navegar por el menú del MEF. Esta guía no verifica la sesión ni autoriza a extraer información; use exclusivamente una cuenta con permisos asignados por su entidad.</p>
+          </div>
           <label id="dropzone-box" for="siaf-file-input" class="block border-2 border-dashed border-slate-300 hover:border-blue-500 bg-slate-50/70 hover:bg-blue-50/40 rounded-2xl p-6 text-center cursor-pointer transition">
             <div class="w-11 h-11 mx-auto rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg mb-2">↑</div>
             <div class="text-sm font-bold text-slate-800">Suba aquí su reporte presupuestal exportado (Excel .xls/.xlsx / CSV / PDF / TXT)</div>
@@ -556,6 +568,10 @@
         <div id="fiscal-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-bold text-slate-900">Gestión del ejercicio fiscal — cierre, apertura y comparativo</h3>
           <div id="fiscal-panel" class="text-xs space-y-3"></div>
+        </div>
+        <div id="multiyear-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Análisis histórico multianual de gastos</h3>
+          <div id="multiyear-panel" class="text-xs space-y-3"></div>
         </div>
         <div id="programming-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-bold text-slate-900">Programación mensual y seguimiento de metas de devengado</h3>
@@ -835,8 +851,10 @@
       // 8-11 alterno; 12-15 total. DXF: semáforo dinámico del avance.
       const formats=[xf(0,0),xf(1,2,0,'left',true),xf(2,3,0,'left',true),xf(3,4,0,'center',true,1)];
       for(const [f,fi,b] of [[0,0,0],[0,5,0],[4,6,1]])formats.push(xf(f,fi,0,'left',true,b),xf(f,fi,164,'right',false,b),xf(f,fi,165,'right',false,b),xf(f,fi,166,'right',false,b));
+      // Formatos adicionales optativos; los estilos existentes conservan sus índices.
+      for(const [f,fi,b] of [[0,0,0],[0,5,0],[4,6,1]])formats.push(xf(f,fi,167,'center',false,b),xf(f,fi,168,'center',false,b),xf(f,fi,169,'right',false,b));
       const dx=(bg,fg)=>'<dxf><font><color rgb="FF'+fg+'"/></font><fill><patternFill patternType="solid"><fgColor rgb="FF'+bg+'"/><bgColor rgb="FF'+bg+'"/></patternFill></fill></dxf>';
-      const styles=decl+'<styleSheet xmlns="'+ns+'"><numFmts count="3"><numFmt numFmtId="164" formatCode="#,##0.00;[Red](#,##0.00);0.00"/><numFmt numFmtId="165" formatCode="0.0%;[Red](0.0%);0.0%"/><numFmt numFmtId="166" formatCode="#,##0;[Red](#,##0);0"/></numFmts><fonts count="5">'+font('142033')+font('FFFFFF',true,14)+font('334155')+font('FFFFFF',true)+font('142033',true)+'</fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+['142033','E8F0F8','284D76','F1F5F9','DCE8F5'].map(fill).join('')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF94A3B8"/></top><bottom style="thin"><color rgb="FF94A3B8"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+formats.length+'">'+formats.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="3">'+dx('D1FAE5','065F46')+dx('FEF3C7','92400E')+dx('FEE2E2','991B1B')+'</dxfs></styleSheet>';
+      const styles=decl+'<styleSheet xmlns="'+ns+'"><numFmts count="6"><numFmt numFmtId="164" formatCode="#,##0.00;[Red](#,##0.00);0.00"/><numFmt numFmtId="165" formatCode="0.0%;[Red](0.0%);0.0%"/><numFmt numFmtId="166" formatCode="#,##0;[Red](#,##0);0"/><numFmt numFmtId="167" formatCode="0"/><numFmt numFmtId="168" formatCode="dd/mm/yyyy"/><numFmt numFmtId="169" formatCode="0.00%;[Red](0.00%);0.00%"/></numFmts><fonts count="5">'+font('142033')+font('FFFFFF',true,14)+font('334155')+font('FFFFFF',true)+font('142033',true)+'</fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+['142033','E8F0F8','284D76','F1F5F9','DCE8F5'].map(fill).join('')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF94A3B8"/></top><bottom style="thin"><color rgb="FF94A3B8"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+formats.length+'">'+formats.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="3">'+dx('D1FAE5','065F46')+dx('FEF3C7','92400E')+dx('FEE2E2','991B1B')+'</dxfs></styleSheet>';
       function context(scope='Reporte activo',rows=null){
         const s=window.state||{},i=s.entityInfo||{},d=s.diagnostics||{};
         return {entity:[i.pliego,i.ue].filter(Boolean).join(' / ')||'Ámbito no consignado',
@@ -859,15 +877,32 @@
         const keys=[...new Set(records.flatMap(r=>Object.keys(r)))];
         if(!keys.length||keys.length>16384||records.length>1048570)throw Error('El conjunto supera los límites de Excel.');
         const end=col(keys.length-1),h=6,start=h+1,last=h+records.length,total=spec.totalLast&&spec.rows.length?last:null;
+        const columnType=k=>spec.columnTypes?.[k]||type(k);
+        const valueFor=(v,k)=>{
+          if(v==null||v==='')return v;
+          if(columnType(k)==='date'){
+            if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))throw Error('Fecha de exportación inválida.');
+            const d=Date.parse(v+'T00:00:00Z');
+            if(!Number.isFinite(d)||new Date(d).toISOString().slice(0,10)!==v||d<Date.UTC(1900,2,1))throw Error('Fecha de exportación inválida.');
+            return (d-Date.UTC(1899,11,30))/86400000;
+          }
+          return v;
+        };
+        const cellStyle=(base,v,k)=>{
+          const t=columnType(k);
+          if(v==null||v==='')return base;
+          if(['year','date','pct2'].includes(t))return 16+((base-4)/4)*3+['year','date','pct2'].indexOf(t);
+          return base+(typeof v==='number'?({money:1,pct:2,int:3}[t]):0);
+        };
         const widths=keys.map(k=>{let len=Math.max(12,k.length+2),numeric=false,hasText=false;
-          for(const r of records){const v=r[k];if(typeof v==='number'&&Number.isFinite(v)){numeric=true;len=Math.max(len,type(k)==='money'?Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).length+5:15);}
+          for(const r of records){const v=r[k];if(typeof v==='number'&&Number.isFinite(v)){numeric=true;len=Math.max(len,columnType(k)==='money'?Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).length+5:15);}
             else if(v!==null&&v!==undefined&&v!==''){hasText=true;len=Math.max(len,Math.min(72,txt(v).length+3));}}
-          return hasText?Math.min(72,Math.max(16,len)):numeric?Math.min(28,Math.max(15,len)):Math.min(42,len);
+          return spec.columnWidths?.[k]??(hasText?Math.min(72,Math.max(16,len)):numeric?Math.min(28,Math.max(15,len)):Math.min(42,len));
         });
         const allWidth=widths.reduce((a,b)=>a+b,0);
-        const headingRows=[spec.title||spec.name,[spec.subtitle,ctx.entity].filter(Boolean).join('\n'),ctx.period,ctx.source,ctx.note];
+        const headingRows=[spec.title||spec.name,[spec.subtitle,ctx.entity].filter(Boolean).join('\n'),ctx.period,ctx.source,spec.note??ctx.note];
         const cell=(v,r,c,id,k)=>{const a=col(c)+r;if(v===null||v===undefined||v==='')return '<c r="'+a+'" s="'+id+'"/>';
-          if(typeof v==='number'){if(!Number.isFinite(v))throw Error('Valor no finito en '+k);const value=type(k)==='pct'?v/100:v;return '<c r="'+a+'" s="'+id+'"><v>'+value+'</v></c>';}
+          if(typeof v==='number'){if(!Number.isFinite(v))throw Error('Valor no finito en '+k);const value=['pct','pct2'].includes(columnType(k))?v/100:v;return '<c r="'+a+'" s="'+id+'"><v>'+value+'</v></c>';}
           // Los textos (incluidos =, +, - o @ iniciales) son inlineStr, nunca fórmulas.
           return '<c r="'+a+'" s="'+id+'" t="inlineStr"><is><t xml:space="preserve">'+esc(txt(v))+'</t></is></c>';
         };
@@ -892,7 +927,7 @@
         const out=headingRows.map((t,j)=>row(j+1,Math.min(409,Math.max(j===0?30:22,(j===0?21:16)*headingLines(t,j===0)+8)),[cell(t,j+1,0,j===0?1:2,'')]));
         out.push(row(h,Math.min(100,Math.max(28,14*Math.max(...keys.map((k,c)=>lineCount(k,widths[c]))))),keys.map((k,c)=>cell(k,h,c,3,''))));
         records.forEach((r,i)=>{const n=start+i,base=n===total?12:i%2?8:4;const maxLines=Math.max(1,...keys.map((k,c)=>typeof r[k]==='string'?lineCount(r[k],widths[c]):1));
-          out.push(row(n,Math.min(409,Math.max(16,13.5*maxLines+3)),keys.map((k,c)=>cell(r[k],n,c,base+(typeof r[k]==='number'?({money:1,pct:2,int:3}[type(k)]):0),k))));
+          out.push(row(n,Math.min(409,Math.max(16,13.5*maxLines+3)),keys.map((k,c)=>cell(valueFor(r[k],k),n,c,cellStyle(base,r[k],k),k))));
         });
         const dataEnd=total?total-1:last;
         const filter=dataEnd>=start?'<autoFilter ref="A'+h+':'+end+dataEnd+'"/>':'';
@@ -4547,7 +4582,147 @@
           }
         }catch(e){panel.innerHTML='<p class="text-rose-700">'+h(e.message)+'</p>';}
       }
-      return {DIR,CAT,scope,entity,catalog,validateClose,prepareClose,fiscalSummary,compare,validDirectory,catalogKey,validateCatalog,parseCatalog,annualWorkbook,comparativeWorkbook,annualHTML,render,bind};
+      return {DIR,CAT,scope,entity,catalog,checkDate,validateClose,prepareClose,fiscalSummary,compare,validDirectory,catalogKey,validateCatalog,parseCatalog,annualWorkbook,comparativeWorkbook,annualHTML,render,bind};
+    })();
+
+    // Fase 21 — análisis local de cortes de diferentes ejercicios, sin modificar el repositorio.
+    window.SIAF_MULTIYEAR = (() => {
+      const F=()=>window.SIAF_FISCAL, H=()=>window.SIAF_HISTORY;
+      const h=v=>window.SIAF_UTILS.escapeHtml(String(v??'')), sol=v=>v==null?null:v/100;
+      const money=v=>v==null?'N/D':'S/ '+(v/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+      const dateLabel=v=>String(v).replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$3/$2/$1');
+      const pct=v=>v==null?'N/D':v.toFixed(2)+'%', pp=v=>v==null?'N/D':(v>0?'+':'')+v.toFixed(2)+' pp';
+      const delta=(a,b)=>{if(a==null||b==null)return null;const n=a-b;if(!Number.isSafeInteger(n))throw Error('Importe fuera del rango seguro.');return n;};
+      const relative=(d,b)=>d==null||b==null||b<=0?null:100*d/b;
+      const months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      const criteria='Montos nominales en soles. Un reporte real por ejercicio, del mismo pliego y UE; sin filtros ni notas simuladas. Fecha real declarada, no fecha de descarga. Diferencias solo entre cortes equivalentes (mismo mes y día, o último día del mismo mes). Variación (%) sobre ejercicio anterior seleccionado si el importe anterior es positivo. N/D no es cero; código coincidente requiere revisar equivalencia de clasificación. No sumar rubros con genéricas.';
+      function equivalent(a,b){return a.month===b.month&&(a.day===b.day||(a.day===a.daysInMonth&&b.day===b.daysInMonth));}
+      function kind(x){return x.c.fiscal?.kind==='cierre'?'Cierre anual interno':x.c.fiscal?.kind==='precierre'?'Precierre':x.d.month===12&&x.d.day===31?'Corte al 31/12 (sin archivo fiscal)':x.d.month===12?'Corte de diciembre (parcial)':'Corte declarado';}
+      function availability(s){return F().catalog(s);}
+      // Selección explícita por ID; no se elige una revisión cuando existe ambigüedad.
+      function analyze(items,selected,confirmed,allowReference=false,limit=window.SIAF_ACTION_PLAN.today()){
+        if(!confirmed)throw Error('Confirme las fechas reales, el mismo pliego/UE y el alcance completo de los cortes.');
+        if(!Array.isArray(selected)||selected.length<2||selected.length>101)throw Error('Seleccione al menos dos ejercicios distintos.');
+        const byId=new Map(items.map(c=>[c.id,c])),used=new Set();
+        const years=selected.map(x=>{
+          const c=byId.get(x.id);if(!c)throw Error('Reporte no disponible. Actualice la selección.');
+          const year=Number(c.info.anio);if(used.has(year))throw Error('Solo un reporte por ejercicio.');used.add(year);
+          if(!c.entity)throw Error('Ámbito no identificado.');
+          const d=F().checkDate(c,x.date,limit),summary=F().fiscalSummary(c);
+          const monthly=H().monthly(c.rows,c.info,summary.t);
+          return {c,d,year,date:d.date,summary,monthly,kind:''};
+        }).sort((a,b)=>a.year-b.year);
+        if(years.some(y=>y.c.entity!==years[0].c.entity))throw Error('No es posible combinar entidades o unidades ejecutoras distintas.');
+        years.forEach(y=>{y.kind=kind(y);});
+        const mixed=years.some((y,i)=>years.slice(0,i).some(x=>!equivalent(x.d,y.d)));
+        if(mixed&&!allowReference)throw Error('Los cortes no son equivalentes. Seleccione fechas equivalentes o active la vista referencial de cortes distintos.');
+        const transitions=years.slice(1).map((b,i)=>{
+          const a=years[i],ok=equivalent(a.d,b.d),ta=a.summary.t,tb=b.summary.t;
+          const dp=ok?delta(tb.pim,ta.pim):null,dd=ok?delta(tb.devengado,ta.devengado):null;
+          return {a,b,ok,dp,dd,pimPct:relative(dp,ta.pim),devPct:relative(dd,ta.devengado),advance:ok&&ta.advance!=null&&tb.advance!=null?tb.advance-ta.advance:null,
+            phases:b.summary.phases.map((p,j)=>{const old=a.summary.phases[j],d=ok?delta(p.value,old.value):null;return {label:p.label,previous:old.value,current:p.value,delta:d,relative:relative(d,old.value)};})};
+        });
+        const groups=dim=>{
+          const codes=[...new Set(years.flatMap(y=>y.summary[dim].map(g=>g.code)))].sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+          const maps=years.map(y=>new Map(y.summary[dim].map(g=>[g.code,g])));
+          return codes.flatMap(code=>years.map((y,i)=>{
+            const g=maps[i].get(code),prev=i?maps[i-1].get(code):null,ok=i>0&&transitions[i-1].ok&&code!=='?'&&!!g&&!!prev;
+            return {code,year:y.year,previous:i?years[i-1].year:null,label:g?.label||'No identificado en este corte',present:!!g,
+              status:!g?'Sin registro identificado':code==='?'?'Identidad no acreditada':!i?'Primer ejercicio':!transitions[i-1].ok?'Cortes distintos':!prev?'Sin registro anterior':'Coincide código; revisar equivalencia',
+              t:g?.t||null,dp:ok?delta(g.t.pim,prev.t.pim):null,dd:ok?delta(g.t.devengado,prev.t.devengado):null};
+          }));
+        };
+        return {years,transitions,mixed,rubros:groups('rubros'),genericas:groups('genericas')};
+      }
+      const monthStatus=(y,i)=>{
+        if(i>=Number(y.c.info.corte))return 'Futuro al corte';
+        const m=y.monthly.rows[i];if(y.monthly.match===false)return 'Serie no concilia con acumulado';
+        if(!m||m.value==null)return 'Cobertura incompleta';
+        return (y.monthly.match===null?'Sin conciliación completa': 'Conciliado')+(i+1===y.d.month&&y.d.day!==y.d.daysInMonth?' · mes parcial':'');
+      };
+      const monthValue=(y,i)=>y.monthly.match===false?null:y.monthly.rows[i]?.value??null;
+      function workbook(v){
+        const scope=v.years.map(y=>({Ejercicio:y.year,Pliego:y.c.info.pliego,UE:y.c.info.ue,Corte:y.date,Tipo:y.kind,Archivo:y.c.source,'Registro del archivo (UTC)':y.c.created||'',Registros:y.c.rows.length,Advertencias:(y.c.warnings||[]).join(' | ')}));
+        const summary=v.years.map(y=>({Ejercicio:y.year,Corte:y.date,Tipo:y.kind,PIA:sol(y.summary.t.pia),PIM:sol(y.summary.t.pim),Devengado:sol(y.summary.t.devengado),'Saldo PIM − devengado':sol(y.summary.t.remaining),'Avance (%)':y.summary.t.advance,Registros:y.c.rows.length}));
+        const changes=v.transitions.flatMap(t=>t.phases.map(p=>({'Ejercicio anterior':t.a.year,Ejercicio:t.b.year,'Fecha anterior':t.a.date,Corte:t.b.date,Comparabilidad:t.ok?'Fechas equivalentes':'Cortes no equivalentes (N/D)',Indicador:p.label,'Importe anterior':sol(p.previous),'Importe actual':sol(p.current),'Variación (S/)':sol(p.delta),'Variación (%)':p.relative,'Variación avance (pp)':p.label==='Devengado'?t.advance:null})));
+        const phases=v.years.flatMap(y=>y.summary.phases.map(p=>({Ejercicio:y.year,Indicador:p.label,Importe:sol(p.value),Cobertura:p.known+'/'+p.total})));
+        const monthly=v.years.flatMap(y=>months.map((m,i)=>({Ejercicio:y.year,Corte:y.date,Mes:m,Devengado:sol(monthValue(y,i)),Cobertura:i>=Number(y.c.info.corte)?'—':(y.monthly.rows[i]?.known??0)+'/'+y.c.rows.length,Estado:monthStatus(y,i)})));
+        const group=gs=>gs.map(g=>({Código:g.code,Ejercicio:g.year,'Ejercicio anterior':g.previous,Denominación:g.label,Estado:g.status,Registros:g.t?.rows??null,PIM:sol(g.t?.pim),Devengado:sol(g.t?.devengado),'Avance (%)':g.t?.advance??null,'Variación PIM (S/)':sol(g.dp),'Variación devengado (S/)':sol(g.dd)}));
+        const columnTypes={Ejercicio:'year','Ejercicio anterior':'year',Corte:'date','Fecha anterior':'date','Avance (%)':'pct2','Variación (%)':'pct2'};
+        const columnWidths={Ejercicio:15,'Ejercicio anterior':20,Corte:16,'Fecha anterior':18,'Saldo PIM − devengado':27,'Variación avance (pp)':26,'Variación (%)':19,'Avance (%)':17,Comparabilidad:31};
+        return window.SIAF_EXCEL.specs({Alcance:scope,Resumen:summary,Fases:phases,Variaciones:changes,Mensual:monthly,Rubros:group(v.rubros),Genericas:group(v.genericas)}).map(spec=>({...spec,columnTypes,columnWidths,note:criteria+' N/D se exporta en blanco, nunca como cero.'}));
+      }
+      const table=(headers,rs)=>'<div class="overflow-x-auto"><table class="w-full text-xs border-collapse"><thead class="bg-slate-200"><tr>'+headers.map(x=>'<th class="p-2 text-left border">'+h(x)+'</th>').join('')+'</tr></thead><tbody>'+rs.map(r=>'<tr class="border-b">'+r.map((x,i)=>'<td class="p-2 '+(i?'':'font-semibold')+'">'+h(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+      function summaryTable(v){return table(['Ejercicio','Fecha de corte','Tipo','PIA','PIM','Devengado','Saldo PIM − Dev.','Avance'],v.years.map(y=>['Ejercicio '+y.year,dateLabel(y.date),y.kind,money(y.summary.t.pia),money(y.summary.t.pim),money(y.summary.t.devengado),money(y.summary.t.remaining),pct(y.summary.t.advance)]));}
+      function changesTable(v){return table(['Ejercicios','Estado','Var. PIM (S/)','Var. PIM (%)','Var. dev. (S/)','Var. dev. (%)','Variación avance'],v.transitions.map(t=>[t.a.year+' → '+t.b.year,t.ok?'Fechas equivalentes':'Cortes no equivalentes',money(t.dp),pct(t.pimPct),money(t.dd),pct(t.devPct),pp(t.advance)]));}
+      function phasesTable(v){if(v.years.length>6)return table(['Ejercicio','Indicador','Importe','Cobertura'],v.years.flatMap(y=>y.summary.phases.map(p=>[y.year,p.label,money(p.value),p.known+'/'+p.total])));return table(['Indicador',...v.years.map(y=>'Ejercicio '+y.year)],v.years[0].summary.phases.map((p,i)=>[p.label,...v.years.map(y=>{const x=y.summary.phases[i];return money(x.value)+' ('+x.known+'/'+x.total+')';})]));}
+      function monthlyTable(v){return table(['Ejercicio','Fecha de corte',...months,'Conciliación de la serie'],v.years.map(y=>[y.year,dateLabel(y.date),...months.map((_,i)=>{const a=monthValue(y,i);return i>=Number(y.c.info.corte)?'—':money(a)+(i+1===y.d.month&&y.d.day!==y.d.daysInMonth?' *':'');}),y.monthly.match===true?'Coincide con acumulado':y.monthly.match===false?'No coincide: importes omitidos':'No verificable en su totalidad']));}
+      function monthlyPrint(v){
+        const amount=n=>n==null?'N/D':(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+        return [0,6].map(start=>'<section class="'+(v.years.length<=8?'my-keep':'')+' my-months"><h4>'+ (start===0?'Enero a junio':'Julio a diciembre')+'</h4>'+table(['Ejercicio','Fecha de corte',...months.slice(start,start+6),'Conciliación de la serie'],v.years.map(y=>[y.year,dateLabel(y.date),...months.slice(start,start+6).map((_,j)=>{const i=start+j;return i>=Number(y.c.info.corte)?'—':amount(monthValue(y,i))+(i+1===y.d.month&&y.d.day!==y.d.daysInMonth?' *':'');}),y.monthly.match===true?'Coincide con acumulado':y.monthly.match===false?'No coincide: importes omitidos':'No verificable en su totalidad']))+'</section>').join('');
+      }
+      function groupTable(gs){
+        return table(['Código','Ejercicio','Denominación','Estado','PIM','Devengado','Avance','Var. PIM (S/)','Var. dev. (S/)'],gs.map(g=>[g.code,g.year,g.label,g.status,money(g.t?.pim),money(g.t?.devengado),pct(g.t?.advance),money(g.dp),money(g.dd)]));
+      }
+      function chart(v){
+        const max=Math.max(1,...v.years.flatMap(y=>[y.summary.t.pim??0,y.summary.t.devengado??0]));
+        // No se representa un monto negativo como barra positiva. Se conserva su etiqueta.
+        const row=(label,n,cls)=>'<div class="my-chart-line grid grid-cols-[85px_1fr] items-center gap-2"><span>'+label+'</span><div class="my-chart-metric"><div class="h-2.5 rounded bg-slate-100 overflow-hidden"><div class="h-full '+cls+'" style="width:'+((n==null||n<0)?0:Math.min(100,100*n/max))+'%"></div></div><div class="text-right text-[11px] font-semibold">'+money(n)+'</div></div></div>';
+        return '<div class="my-chart border rounded-xl p-3 space-y-3"><div class="flex flex-wrap justify-between gap-2"><h4 class="font-bold">Evolución de PIM y devengado</h4><span class="text-slate-500">Escala monetaria común · '+(v.mixed?'observaciones de fechas distintas':'cortes equivalentes')+'</span></div>'+v.years.map(y=>'<div class="my-chart-year border-b pb-2 space-y-1"><div class="flex flex-wrap justify-between gap-2"><strong>Ejercicio '+y.year+' · '+h(dateLabel(y.date))+'</strong><span>'+h(y.kind)+' · Avance '+pct(y.summary.t.advance)+'</span></div>'+row('PIM',y.summary.t.pim,'bg-blue-600')+row('Devengado',y.summary.t.devengado,'bg-emerald-500')+'</div>').join('')+'<p class="text-slate-500">Montos negativos o no disponibles se muestran como texto, sin barra.</p></div>';
+      }
+      function report(v,full=true){
+        const first=v.years[0],last=v.years.at(-1),comparable=v.transitions.filter(t=>t.ok);
+        return '<article class="space-y-3"><h3 class="text-lg font-bold">Análisis presupuestal multianual — '+first.year+' a '+last.year+'</h3><p class="font-semibold text-amber-700">BORRADOR PARA REVISIÓN · NO OFICIAL</p><p>'+h(first.c.info.pliego)+' / '+h(first.c.info.ue)+'</p>'+
+        (v.mixed?'<p class="bg-amber-50 border border-amber-200 p-3 rounded-lg text-amber-800">Vista referencial: hay fechas de corte distintas. No se calculan variaciones entre pares no equivalentes ni se equipara un precierre con un cierre.</p>':'<p class="text-teal-700">Fechas de corte equivalentes confirmadas.</p>')+
+        summaryTable(v)+chart(v)+'<section class="'+(v.transitions.length<=6?'my-keep':'')+'"><h4 class="font-bold">Variaciones respecto del ejercicio anterior seleccionado</h4>'+changesTable(v)+'</section>'+
+        '<details open><summary class="font-bold cursor-pointer">Fases y cobertura (filas informadas / total)</summary>'+phasesTable(v)+'</details><details open><summary class="font-bold cursor-pointer">Devengado mensual (S/)</summary>'+(full?monthlyTable(v):monthlyPrint(v))+'<p>* Mes parcial. — mes posterior al corte. Los importes mensuales requieren cobertura completa por mes; si la suma informada no concilia con el acumulado se omite la serie.</p></details>'+
+        (full?'<details><summary class="font-bold cursor-pointer">Rubros de financiamiento</summary>'+groupTable(v.rubros)+'</details><details><summary class="font-bold cursor-pointer">Genéricas de gasto</summary>'+groupTable(v.genericas)+'</details>':'<p>Detalle de rubros y genéricas disponible en el anexo Excel.</p>')+
+        '<h4 class="font-bold">Observaciones para revisión</h4><p>Se analizaron '+v.years.length+' ejercicios y '+comparable.length+' pares de cortes equivalentes. '+(comparable.length?'Las diferencias observadas se presentan sin atribuir causas ni calificar el desempeño por sí solas.':'No hay pares con fecha equivalente para estimar variaciones.')+' Revisar cobertura, modificaciones presupuestarias y composición de los gastos antes de emitir conclusiones.</p><h4 class="font-bold">Trazabilidad</h4>'+table(['Ejercicio','Fecha','Tipo','Archivo','Registros'],v.years.map(y=>[y.year,dateLabel(y.date),y.kind,y.c.source,y.c.rows.length]))+'<p class="text-slate-600">'+h(criteria)+'</p></article>';
+      }
+      function printDocument(v){
+        return '<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe multianual — borrador</title><style>@page{size:A4 landscape;margin:10mm}body{font:9.5pt Arial,sans-serif;color:#172c42;margin:0;padding:10px}h3{font-size:15pt;margin:0 0 6px}h4,summary{font-size:10pt;margin:7px 0 4px}p{margin:5px 0;line-height:1.3}table{width:100%;border-collapse:collapse;font-size:8.5pt}td,th{border:1px solid #b8c8d6;padding:3.5px;text-align:left;vertical-align:middle}thead{display:table-header-group;background:#e6eff5}tr{break-inside:avoid;page-break-inside:avoid}h3,h4,summary{break-after:avoid;page-break-after:avoid}summary{font-weight:bold;list-style:none}summary::-webkit-details-marker{display:none}.my-keep{break-inside:avoid;page-break-inside:avoid}.my-months td:nth-child(2),.my-months td:nth-child(n+3):nth-child(-n+8){white-space:nowrap}.my-chart{border:1px solid #b8c8d6;padding:6px}.my-chart-year{break-inside:avoid;page-break-inside:avoid;margin:4px 0;border-top:1px solid #e2e8f0;padding-top:3px}.my-chart-year strong{margin-right:8px}.my-chart-line{display:grid;grid-template-columns:66px 1fr;align-items:center;gap:5px;margin:3px 0}.my-chart-metric{display:grid;grid-template-columns:1fr 106pt;align-items:center;gap:6px}.bg-blue-600{background:#2563eb}.bg-emerald-500{background:#10b981}.h-full{height:7px}.bg-slate-100{background:#e2e8f0;height:7px}.text-right{text-align:right}.text-amber-700,.text-amber-800{color:#92400e}.bg-amber-50{background:#fef9e7;padding:5px}.my-chart h4{margin:0 0 4px}article> *{margin-bottom:7px}@media print{.no-print{display:none}body{padding:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}</style></head><body><div class="no-print"><button id="my-print-now">Imprimir / PDF</button><p>En las opciones de impresión, desactive encabezados y pies de página; seleccione color si desea conservar las barras.</p></div>'+report(v,false)+'</body></html>';
+      }
+      const by=id=>document.getElementById(id),btn='px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold disabled:opacity-40',primary='px-3 py-2 rounded-lg bg-blue-600 text-white font-semibold disabled:opacity-40',input='border rounded-lg p-2 bg-white w-full min-w-0';
+      const locked=()=>!!(window.state.readonly||window.state.backupBusy);
+      let rr=null,ss=null,ds=null,sig='',entity='',model=null;
+      function render(force=false){
+        const p=by('multiyear-panel');if(!p)return;
+        const s=window.state, key=JSON.stringify([s.entityInfo,locked()]);
+        if(!force&&rr===s.rawRows&&ss===s.snapshots&&ds===s.diagnostics&&sig===key)return;
+        rr=s.rawRows;ss=s.snapshots;ds=s.diagnostics;sig=key;model=null;
+        try{
+          const items=availability(s),entities=new Map();for(const x of items)entities.set(x.entity,x.info.pliego+' / '+x.info.ue);
+          if(!entities.size){p.innerHTML='<p class="text-slate-500">No hay reportes reales compatibles. Cargue o restaure reportes históricos y archive cada ejercicio en Carga & Cortes o Gestión del ejercicio fiscal. No se usan datos de ejemplo.</p>';return;}
+          if(!entities.has(entity))entity=entities.has(F().entity(s.entityInfo))?F().entity(s.entityInfo):entities.keys().next().value;
+          p.innerHTML='<p class="text-slate-600">Seleccione un corte por cada ejercicio disponible. Se conserva el reporte activo y todos los cortes archivados. Los años sin reporte no aparecen; no se imputan ceros.</p><label>Pliego / unidad ejecutora<select id="my-entity" class="'+input+'">'+[...entities].map(([k,l])=>'<option value="'+h(k)+'" '+(entity===k?'selected':'')+'>'+h(l)+'</option>').join('')+'</select></label><div id="my-selection" class="space-y-2"></div><label class="flex gap-2 items-center"><input id="my-reference" type="checkbox"> Mostrar cortes no equivalentes como referencia (sin sus variaciones)</label><label class="flex gap-2 items-center"><input id="my-confirm" type="checkbox"> Confirmo fechas reales, mismo pliego y UE, y alcance completo de los reportes elegidos.</label><div class="flex flex-wrap gap-2"><button id="my-analyze" class="'+primary+'">Analizar ejercicios</button><button id="my-xlsx" data-export-action="true" class="'+btn+'" disabled>Exportar Excel</button><button id="my-print" data-export-action="true" class="'+btn+'" disabled>Informe / PDF</button></div><p id="my-status" role="status" class="text-slate-600"></p><div id="my-result" class="space-y-3"></div>';
+          const message=x=>{by('my-status').textContent=x;},invalidate=(uncheck=true)=>{model=null;by('my-result').innerHTML='';by('my-xlsx').disabled=true;by('my-print').disabled=true;if(uncheck)by('my-confirm').checked=false;message('');};
+          const on=(id,event,f)=>by(id)?.addEventListener(event,f),catcher=f=>()=>{try{f();}catch(e){message(e.message);}};
+          const applicable=items.filter(c=>c.entity===entity),years=[...new Set(applicable.map(c=>Number(c.info.anio)))].sort((a,b)=>a-b);
+          by('my-selection').innerHTML='<p class="text-slate-500">'+years.length+' ejercicios con reportes disponibles. Si existen varias revisiones de un año, elija la que corresponde. La fecha sugerida debe verificarse.</p>'+years.map(y=>{
+            const cs=applicable.filter(c=>Number(c.info.anio)===y),fiscals=cs.filter(c=>c.fiscal);
+            const chosen=fiscals.length===1?fiscals[0]:cs.length===1?cs[0]:null;
+            return '<div class="grid md:grid-cols-[105px_minmax(0,1fr)_170px] gap-2 items-end border-b pb-2"><span class="font-semibold">Ejercicio '+y+'</span><label>Corte disponible<select id="my-cut-'+y+'" class="'+input+'"><option value="">No incluir</option>'+cs.map(c=>'<option value="'+h(c.id)+'" '+(chosen?.id===c.id?'selected':'')+'>'+h((c.fiscal?(c.fiscal.kind==='cierre'?'Cierre anual interno':'Precierre'):'Corte '+c.info.corte)+' · '+(c.fiscal?.cutDate||c.date||'Fecha por confirmar')+' · '+c.label+' · '+c.source+' · '+(c.created||'sesión activa'))+'</option>').join('')+'</select></label><label>Fecha real<input id="my-date-'+y+'" class="'+input+'" type="date" value="'+h(chosen?.date||'')+'" '+(chosen?.fiscal?'readonly':'')+' '+(!chosen?'disabled':'')+'></label></div>';
+          }).join('');
+          for(const y of years){
+            on('my-cut-'+y,'change',()=>{const c=applicable.find(x=>x.id===by('my-cut-'+y).value),d=by('my-date-'+y);d.value=c?.date||'';d.readOnly=!!c?.fiscal;d.disabled=!c;invalidate();});
+            on('my-date-'+y,'input',()=>invalidate());
+          }
+          on('my-entity','change',()=>{entity=by('my-entity').value;render(true);});
+          on('my-reference','change',()=>invalidate());on('my-confirm','change',()=>invalidate(false));
+          const collect=()=>years.map(y=>({id:by('my-cut-'+y).value,date:by('my-date-'+y).value})).filter(x=>x.id);
+          const current=()=>JSON.stringify([collect(),by('my-confirm').checked,by('my-reference').checked]);
+          let selectionSignature='';
+          on('my-analyze','click',catcher(()=>{invalidate(false);const v=analyze(applicable,collect(),by('my-confirm').checked,by('my-reference').checked);model=v;selectionSignature=current();by('my-result').innerHTML=report(v);by('my-xlsx').disabled=locked();by('my-print').disabled=locked();message(v.years.length+' ejercicios analizados.');}));
+          const checked=()=>{if(locked())throw Error('Active edición local y espere a que finalice la operación.');if(!model||current()!==selectionSignature||rr!==s.rawRows||ss!==s.snapshots||ds!==s.diagnostics)throw Error('Cambió la selección o el reporte. Analice nuevamente.');return model;};
+          on('my-xlsx','click',catcher(()=>{const v=checked(),a=v.years[0],b=v.years.at(-1);window.SIAF_EXCEL.save(workbook(v),'Analisis_multianual_'+a.year+'_'+b.year+'.xlsx',{entity:a.c.info.pliego+' / '+a.c.info.ue,period:v.years.map(y=>dateLabel(y.date)).join(' | '),source:'Archivos reales identificados en Alcance',note:criteria});}));
+          on('my-print','click',catcher(()=>{const v=checked(),win=window.open('','_blank');if(!win)throw Error('Permita la ventana emergente de impresión.');win.opener=null;win.document.open();win.document.write(printDocument(v));win.document.close();win.document.getElementById('my-print-now').addEventListener('click',()=>win.print());}));
+        }catch(e){p.innerHTML='<p class="text-rose-700">'+h(e.message)+'</p>';}
+      }
+      function emptyKpis(setText){
+        for(const id of ['kpi-pia','kpi-pim','kpi-var-pia','kpi-certificado','kpi-pct-cert','kpi-saldo-cert','kpi-comp-anual','kpi-pct-comp','kpi-comp-mens','kpi-devengado','kpi-pct-dev','kpi-saldo-dev','kpi-riesgo-ro','kpi-pct-ro','kpi-deuda-flotante'])setText(id,'N/D');
+        setText('ctx-avance-top','Sin datos');setText('ctx-brecha-top','Brecha: Sin datos');
+      }
+      return {analyze,availability,workbook,report,printDocument,monthValue,monthStatus,equivalent,render,emptyKpis};
     })();
 
     window.SIAF_BACKUP = (() => {
@@ -4807,7 +4982,7 @@
         try { localStorage.setItem(SECURITY_KEY, JSON.stringify({ readonly: window.state.readonly })); } catch (_) {}
         window.SIAF_MANAGEMENT?.render();
         if(window.state.activeTab==='tab-investments')window.SIAF_INVESTMENTS?.render();
-        if(window.state.activeTab==='tab-analytics'){window.SIAF_HISTORY?.render();window.SIAF_ACTION_PLAN?.render();window.SIAF_PROGRAMMING?.render();window.SIAF_FISCAL?.render();}
+        if(window.state.activeTab==='tab-analytics'){window.SIAF_HISTORY?.render();window.SIAF_ACTION_PLAN?.render();window.SIAF_PROGRAMMING?.render();window.SIAF_FISCAL?.render();window.SIAF_MULTIYEAR?.render();}
         window.SIAF_REPORT_AUTOMATION?.sync();
       }
 
@@ -5070,6 +5245,7 @@
         try {
           const snaps = await window.SIAF_STORAGE.listSnapshots();
           window.state.snapshots = snaps;
+          if(window.state.activeTab==='tab-analytics')window.SIAF_MULTIYEAR?.render();
           const baseSnap = snaps.find(s => s.id === window.state.baseSnapshotId);
           if (baseLabel) baseLabel.textContent = baseSnap ? baseSnap.title : 'Ninguno';
           if (!snaps.length) { tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Aún no hay cortes archivados en el repositorio local IndexedDB.</td></tr>`; return; }
@@ -5077,7 +5253,7 @@
             const t = window.SIAF_ANALYTICS.computeTotals(s.rows || []), av = t.pim > 0 ? ((t.devengado / t.pim) * 100).toFixed(1) : '0.0', isBase = s.id === window.state.baseSnapshotId;
             return `<tr class="hover:bg-slate-50"><td class="px-3 py-2 font-semibold text-slate-900">${escapeHtml(s.title || 'Corte SIAF')}${s.fiscalClose?'<div class="text-xs text-teal-700">Fecha de corte declarada: '+escapeHtml(s.fiscalClose.cutDate)+'</div>':''}</td><td class="px-3 py-2 text-slate-600">${escapeHtml(s.pliego || '—')}</td><td class="px-3 py-2 text-slate-600">${new Date(s.createdAt).toLocaleDateString('es-PE')} · ${escapeHtml(s.anio || '2026')}</td><td class="px-3 py-2 num-col font-semibold">${formatCurrency(t.pim)}</td><td class="px-3 py-2 num-col text-emerald-700 font-semibold">${formatCurrency(t.devengado)}</td><td class="px-3 py-2 num-col font-bold">${av}%</td><td class="px-3 py-2 text-right whitespace-nowrap"><div class="inline-flex gap-1"><button type="button" data-load-snap="${escapeHtml(s.id)}" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">Abrir</button><button type="button" data-base-snap="${escapeHtml(s.id)}" class="px-2 py-1 rounded border ${isBase ? 'bg-violet-100 border-violet-300 text-violet-900 font-semibold' : 'bg-white text-slate-700'}">${isBase ? 'Base' : 'Usar Base'}</button><button type="button" data-del-snap="${escapeHtml(s.id)}" data-write-action="true" class="px-2 py-1 rounded border bg-white text-rose-600">Borrar</button></div></td></tr>`;
           }).join('');
-        } catch (_) { window.state.snapshots=[]; tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-4 text-center text-amber-700">IndexedDB no disponible.</td></tr>'; }
+        } catch (_) { window.state.snapshots=[]; if(window.state.activeTab==='tab-analytics')window.SIAF_MULTIYEAR?.render(); tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-4 text-center text-amber-700">IndexedDB no disponible.</td></tr>'; }
       }
 
       function renderAnomalies(rows) {
@@ -5167,12 +5343,16 @@
         const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         const pctCert = t.pim > 0 ? (t.certificado / t.pim) * 100 : 0, pctComp = t.pim > 0 ? (t.compromisoAnual / t.pim) * 100 : 0, pctDev = t.pim > 0 ? (t.devengado / t.pim) * 100 : 0, pctRO = t.pim > 0 ? (t.pimRO / t.pim) * 100 : 0, varPia = t.pia > 0 ? ((t.pim - t.pia) / t.pia) * 100 : 0, brecha = pctDev - metaGoal;
 
-        setText('kpi-pia', formatCurrency(t.pia)); setText('kpi-pim', formatCurrency(t.pim)); setText('kpi-var-pia', `${varPia >= 0 ? '+' : ''}${varPia.toFixed(1)}%`);
-        setText('kpi-certificado', formatCurrency(t.certificado)); setText('kpi-pct-cert', `${pctCert.toFixed(1)}%`); setText('kpi-saldo-cert', formatCurrency(t.pim - t.certificado));
-        setText('kpi-comp-anual', formatCurrency(t.compromisoAnual)); setText('kpi-pct-comp', `${pctComp.toFixed(1)}%`); setText('kpi-comp-mens', window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(rows,'compromiso'),formatCurrency));
-        setText('kpi-devengado', formatCurrency(t.devengado)); setText('kpi-pct-dev', `${pctDev.toFixed(1)}%`); setText('kpi-saldo-dev', formatCurrency(t.pim - t.devengado));
-        setText('kpi-riesgo-ro', window.SIAF_ANALYTICS.formatRiskRO(t)); setText('kpi-pct-ro', `${pctRO.toFixed(1)}% PIM RO`); setText('kpi-deuda-flotante', window.SIAF_ANALYTICS.formatFloatingDebt(t));
-        setText('ctx-avance-top', `${pctDev.toFixed(1)}%`); setText('ctx-brecha-top', `Brecha: ${brecha >= 0 ? '+' : ''}${brecha.toFixed(1)}%`);
+        if(!rows.length){
+          window.SIAF_MULTIYEAR.emptyKpis(setText);
+        }else{
+          setText('kpi-pia', formatCurrency(t.pia)); setText('kpi-pim', formatCurrency(t.pim)); setText('kpi-var-pia', `${varPia >= 0 ? '+' : ''}${varPia.toFixed(1)}%`);
+          setText('kpi-certificado', formatCurrency(t.certificado)); setText('kpi-pct-cert', `${pctCert.toFixed(1)}%`); setText('kpi-saldo-cert', formatCurrency(t.pim - t.certificado));
+          setText('kpi-comp-anual', formatCurrency(t.compromisoAnual)); setText('kpi-pct-comp', `${pctComp.toFixed(1)}%`); setText('kpi-comp-mens', window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(rows,'compromiso'),formatCurrency));
+          setText('kpi-devengado', formatCurrency(t.devengado)); setText('kpi-pct-dev', `${pctDev.toFixed(1)}%`); setText('kpi-saldo-dev', formatCurrency(t.pim - t.devengado));
+          setText('kpi-riesgo-ro', window.SIAF_ANALYTICS.formatRiskRO(t)); setText('kpi-pct-ro', `${pctRO.toFixed(1)}% PIM RO`); setText('kpi-deuda-flotante', window.SIAF_ANALYTICS.formatFloatingDebt(t));
+          setText('ctx-avance-top', `${pctDev.toFixed(1)}%`); setText('ctx-brecha-top', `Brecha: ${brecha >= 0 ? '+' : ''}${brecha.toFixed(1)}%`);
+        }
 
         try { renderDiagnosticsPanel(); renderActiveSessionTable(rows); } catch (e) { console.error(e); }
         try { window.SIAF_PIVOT.renderExecutive13ColTable('fuente-summary-container', rows, 'fuente', 'label_asc', 'FTE FTO'); } catch (e) { console.error(e); }
@@ -5208,7 +5388,7 @@
         try { window.SIAF_RECONCILE.renderReconciliation('reconciliation-container'); } catch (e) { console.error(e); }
         try { window.SIAF_ALERTS.render('alerts-engine-container'); } catch (e) { console.error(e); }
         try { window.SIAF_MANAGEMENT.render(); } catch (e) { console.error(e); }
-        if(window.state.activeTab==='tab-analytics')try { window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render(); } catch(e) { console.error(e); }
+        if(window.state.activeTab==='tab-analytics')try { window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render();window.SIAF_MULTIYEAR.render(); } catch(e) { console.error(e); }
         try { renderAnomalies(rows); } catch (e) { console.error(e); }
         try { window.SIAF_REPORT_AUTOMATION.sync(); } catch (e) { console.error(e); }
 
@@ -5233,7 +5413,7 @@
         window.state.activeTab = tabId;
         if(tabId==='tab-report')window.SIAF_REPORT_AUTOMATION.sync();
         if(tabId==='tab-investments')window.SIAF_INVESTMENTS.render();
-        if(tabId==='tab-analytics'){window.SIAF_MANAGEMENT.render();window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render();}
+        if(tabId==='tab-analytics'){window.SIAF_MANAGEMENT.render();window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render();window.SIAF_MULTIYEAR.render();}
         document.querySelectorAll('[data-tab-panel]').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
         document.querySelectorAll('[data-tab-btn]').forEach(b => {
           const active = b.dataset.tabBtn === tabId;
@@ -5269,6 +5449,7 @@
         if (!files.length||window.state.readonly||window.state.backupBusy) return;
         const epoch=++uploadEpoch;closeUploadValidationModal();
         try {
+          if(files.some(f=>/^reporte[\s_-]*ingresos?/i.test(String(f.name||''))))throw Error('El archivo identificado como ReporteIngreso no pertenece al importador de gastos. Conserve el reporte por separado hasta validar el formato de ingresos.');
           const results = [];
           for (const f of files) {results.push(await window.SIAF_PARSERS.parseFile(f));if(epoch!==uploadEpoch||window.state.readonly||window.state.backupBusy)return;}
           const payload=window.SIAF_PARSERS.combineImports(results,window.state.rawRows||[]);
@@ -5313,7 +5494,7 @@
           const repCfg={};REPORT_FIELDS.forEach(id=>repCfg[id]=backupEl(id)?.value||'');
           const now=new Date().toISOString(),s=window.state;
           const snapshots=history?await window.SIAF_STORAGE.listSnapshots():[];
-          const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-19',exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage)};
+          const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-20',exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage)};
           const envelope=await window.SIAF_BACKUP.encode(payload,password);
           if(window.state.readonly)throw Error('El modo local cambió; no se exportó el respaldo.');
           downloadJsonFile(envelope,'Respaldo_SIAF_'+s.entityInfo.anio+'_'+now.slice(0,10)+(encrypted?'_CIFRADO':'_INTEGRIDAD')+'.json');
@@ -5435,6 +5616,8 @@
         document.getElementById('btn-quick-management')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('management-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-history')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('history-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-fiscal')?.addEventListener('click',()=>{switchTab('tab-analytics');document.getElementById('fiscal-card')?.scrollIntoView({behavior:'smooth',block:'start'});});
+        document.getElementById('btn-quick-multiyear')?.addEventListener('click',()=>{switchTab('tab-analytics');document.getElementById('multiyear-card')?.scrollIntoView({behavior:'smooth',block:'start'});});
+        document.getElementById('btn-quick-siaf-source')?.addEventListener('click',()=>{switchTab('tab-upload');document.getElementById('siaf-source-card')?.scrollIntoView({behavior:'smooth',block:'start'});});
         document.getElementById('btn-quick-programming')?.addEventListener('click',()=>{switchTab('tab-analytics');document.getElementById('programming-card')?.scrollIntoView({behavior:'smooth',block:'start'});});
         document.getElementById('btn-quick-plan')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('action-plan-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-closure')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('projection-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });

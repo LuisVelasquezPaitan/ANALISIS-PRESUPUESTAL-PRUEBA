@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## v4.9.9.3-r20 — Candidata para Fase 21
+
+- Panel multianual de gastos de dos o más ejercicios disponibles, selección por pliego y UE, fecha real, cobertura y clasificación. Vista referencial opcional para fechas distintas sin variaciones improcedentes.
+- Gráfico monetario, ocho fases, avance, variación nominal/relativa, mensual, rubros y genéricas; exportación Excel de siete hojas e informe interno imprimible.
+- Ajuste tras prueba de escritorio 2024–2026: ejercicios numéricos, fechas Excel nativas dd/mm/aaaa, porcentajes a dos decimales, encabezados legibles, criterios no repetidos por fila y cortes no equivalentes marcados N/D (celdas de variación vacías). PDF A4 horizontal más compacto, variaciones cortas juntas, matriz por semestres e instrucciones de impresión. Sin cambios de cálculo. Prueba OOXML y lectura de las siete hojas sintéticas con openpyxl; paginación visual del PDF aún por confirmar en el navegador del usuario.
+- KPIs superiores sin filas: N/D y avance/brecha Sin datos. Se conserva el motor para vistas con filas.
+- Acceso asistido a portal oficial SIAF e instrucciones para Gasto e Ingreso. No acceso a credenciales, cookies, ni descarga automática; ReporteIngreso no se admite como gasto. Se requiere muestra de ingresos y formatos históricos para validación futura. Añade ReporteIngreso a .gitignore.
+- No cambia esquema de almacenamiento ni datos existentes. 13 suites sintéticas y prueba DOM simulada; pendiente prueba visual en equipo del usuario, Excel/PDF de escritorio, importación de formatos históricos más antiguos y verificación del portal autenticado. No publicar sin aprobación.
+
 ## v4.9.9.3-r19 — Candidata para Fase 20
 
 - Precierre y cierre interno de diciembre con fecha real confirmada (31/12 no futura para cierre), sustento y fotografía de filas/diagnóstico en IndexedDB. Vista e informe A4 y anexo XLSX de cinco hojas, sin simulación ni filtros globales.
