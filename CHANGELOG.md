@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## v4.9.9.3-r17 — Candidata para Fase 18
+
+- Cartera financiera sin filtros ni simulaciones, solo tipo proyecto informado, incluida preinversión, con grupos de proyectos sin código separados. Se excluyen los demás gastos 2.6 de todo el módulo 3, también de la vista de 13 columnas y su detalle. Se mantiene el alcance general de otros módulos. Código reportado, sin validación externa.
+- Ranking, fichas de fases y rubros, detalle de partidas, conciliación mensual y señales financieras orientativas.
+- Comparación histórica por código con fechas y ámbito confirmados, variaciones netas y códigos exclusivos.
+- Exportación local de cartera y fichas en XLSX de ocho hojas; bloqueo en solo lectura y confirmación por reporte.
+- Ajuste de Excel tras prueba de escritorio: título compacto de ficha, denominación íntegra en contexto, alturas de encabezado combinadas por palabras y fuente. Sin cambios en montos ni análisis.
+- Corrección del formulario de comparación: edición de fecha sin reconstruir los controles, límites del mes fiscal y limpieza de comparaciones/exportaciones históricas al cambiar fechas hasta una nueva confirmación.
+- Décima suite sintética, preservación de las nueve suites anteriores y del módulo de inversiones legado. Pendientes: prueba visual en navegador y Excel de escritorio, cotejo con dos reportes independientes y autorización de publicación.
+
 ## v4.9.9.3-r16 — Candidata para Fase 17
 
 - Nuevo tipo Informe gerencial integral en el generador existente: resumen, diagnóstico de brechas, ranking de centros, proyectos/gasto 2.6, alertas, conclusiones y recomendaciones reproducibles.

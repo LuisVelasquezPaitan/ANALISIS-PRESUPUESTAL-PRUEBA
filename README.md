@@ -1,6 +1,6 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. Esta versión candidata corresponde a la revisión 16 (v4.9.9.3-r16), Fase 17: generación inteligente de informes gerenciales presupuestales. Se basa en la revisión 15 publicada en GitHub Pages (fusión 829fe56). Mantener esa versión publicada hasta aprobar la nueva candidata.
+Herramienta local de análisis y seguimiento del presupuesto público. Esta versión candidata corresponde a la revisión 17 (v4.9.9.3-r17), Fase 18: seguimiento presupuestal de inversiones y proyectos por CUI. Se basa en la revisión 16 publicada en GitHub Pages (fusión b61d5ea). Mantener esa versión publicada hasta aprobar la nueva candidata.
 
 ## Uso
 Abrir `index.html` en un navegador moderno con JavaScript. Cargar manualmente un reporte SIAF compatible, revisar la validación de carga y confirmar la entidad, el año y el periodo. El sistema trabaja con el reporte importado por el usuario; no es una conexión en tiempo real con el MEF ni sustituye los sistemas oficiales.
@@ -12,6 +12,26 @@ Desde **Carga & Cortes → Estado técnico y compatibilidad** compruebe las APIs
 No subir reportes SIAF, bases, copias de seguridad, credenciales ni informes generados. Este repositorio debe contener solamente código y documentación técnica. El bloqueo local es preventivo; no autentica usuarios. Los respaldos cifrados no cifran automáticamente la información durante su uso. Verificar antes de trasladar información privada y limitar el acceso según las políticas de la entidad.
 
 Los datos de navegador dependen del origen (dominio y protocolo). La versión publicada, una vista previa y una copia abierta desde el disco pueden tener historiales separados. Preparar copias de respaldo antes de cualquier migración y no borrar los datos del navegador sin verificarlas.
+
+## Seguimiento presupuestal de inversiones y proyectos por CUI (Fase 18)
+
+Acceso: **3. Proyectos / CUI → Cartera y seguimiento financiero por código de proyecto (CUI)**. La vista anterior del módulo se conserva y mantiene sus filtros y simulaciones.
+
+- La cartera nueva utiliza todas las filas reales del reporte activo validado, sin filtros globales ni notas simuladas. Selecciona exclusivamente el tipo proyecto (2) informado en el reporte, incluidos estudios de preinversión, con todas sus partidas sin importar genérica. Excluye actividades, productos y tipos no acreditados aun si registran gasto 2.6. Distingue proyectos con código de siete dígitos y proyectos sin código acreditado. El mismo criterio rige la vista de 13 columnas, su detalle, indicadores y exportaciones del módulo 3; los demás módulos conservan su alcance general. No deduce códigos de las descripciones ni valida códigos en Invierte.pe.
+- Indicadores de proyectos identificados, de todos los proyectos y de proyectos sin código; importes en soles. Los datos faltantes se distinguen de los ceros. Los proyectos son parte del total institucional, no debe sumarse nuevamente.
+- Ranking por saldo, PIM, devengado o avance; búsqueda por código/denominación y ficha por grupo. Fases financieras con cobertura, rubros, detalle de partidas, devengado mensual y concordancia con el acumulado. No mide avance físico ni costo total ni estado oficial de la inversión.
+- Señales orientativas por proyecto identificado: brechas positivas entre fases, ejecución inferior a la referencia editable (inicialmente lineal por mes), devengado cero, cobertura, denominaciones distintas e inconsistencias. No acredita causas ni incumplimientos; los importes pueden superponerse.
+- Comparación de un corte archivado con el activo del mismo ámbito y ejercicio. Confirmar ambas fechas exactas y alcance; los nombres de archivo solo sugieren fechas. Se presentan diferencias netas por código y cambios en puntos porcentuales; códigos exclusivos de un corte no se imputan como cero. No reconstruye transacciones. Los campos de fecha admiten digitación por segmentos sin reconstruir el formulario y el calendario limita el mes declarado; al editar se exige reconfirmar.
+- Excel local de ocho hojas (Resumen, Proyectos, Detalle, Rubros, Mensual, Alertas, Historico, Criterios): cartera completa o ficha seleccionada, importes numéricos, identificadores textuales; el histórico se incluye solo después de confirmar la comparación. Requiere confirmar alcance activo, y se bloquea en solo lectura. No altera el reporte, cortes ni esquema de respaldo. El título de la ficha es compacto y su denominación completa se conserva en el contexto y en Proyectos; la altura de los encabezados se calcula según palabras y tamaño de fuente.
+
+### Prueba manual Fase 18 antes de publicar
+
+1. Conservar respaldo de la revisión 16. Abrir la candidata local, cargar y validar un reporte SIAF real.
+2. Entrar al módulo 3 y comprobar que las filas tipo proyecto y sus importes corresponden al archivo fuente (preinversión incluida, productos y actividades excluidos); distinguir código acreditado y grupos sin código. Probar ranking y búsqueda.
+3. Abrir una ficha, contrastar las ocho fases y rubros, revisar meses faltantes, conciliación mensual y señales. Aplicar una referencia orientativa diferente.
+4. Confirmar alcance, exportar la cartera y una ficha. Abrir ambos libros en Excel y verificar las ocho hojas, importes y códigos.
+5. Archivar un reporte anterior independiente, cargar el final, confirmar ámbito y fechas y comparar. Revisar variaciones y códigos exclusivos. Cambiar una fecha y comprobar que se invalida el histórico. Probar solo lectura y recarga.
+6. Mantener la versión publicada hasta la aprobación expresa. Para la rama de mejoras subir solo los archivos modificados: index.html, README.md, CHANGELOG.md, tests/test_inversiones_cui.cjs y tests/validar-publicacion.cjs. Nunca publicar reportes reales ni salidas privadas.
 
 ## Informe gerencial integral (Fase 17)
 
