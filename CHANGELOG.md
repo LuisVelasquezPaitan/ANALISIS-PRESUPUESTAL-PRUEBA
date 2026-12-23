@@ -1,5 +1,15 @@
 # Historial de cambios
 
+## v4.9.9.3-r19 — Candidata para Fase 20
+
+- Precierre y cierre interno de diciembre con fecha real confirmada (31/12 no futura para cierre), sustento y fotografía de filas/diagnóstico en IndexedDB. Vista e informe A4 y anexo XLSX de cinco hojas, sin simulación ni filtros globales.
+- Directorio local por pliego/UE, selección de ámbito/año/mes y preparación de año siguiente con archivado previo; denominaciones recuperadas juntas, sin arrastre de importes ni configuraciones.
+- Comparativo interanual entre reportes reales del mismo ámbito y cortes equivalentes. Importes nominales, cobertura, avance en pp, rubros y genéricas por código, N/D para faltantes o grupos exclusivos, XLSX.
+- Ajuste de presentación solicitado durante la prueba 2024–2025: años dinámicos en encabezados y fechas de la interfaz, en las cuatro hojas de Excel y en títulos del comparativo. Variación porcentual adicional con N/D para denominadores no positivos o comparaciones no disponibles. Sin cambios en motor, ámbitos o almacenamiento histórico.
+- Catálogo referencial editable por ámbito fiscal con fuente declarada, validación y búsqueda; no se presume catálogo oficial 2027 ni se modifica motor.
+- Respaldo con nuevas claves y metadatos de cierre; fechas de actualización de programación mostradas en horario Lima.
+- Doce suites sintéticas aprobadas y recorrido DOM simulado con reporte privado 2026 y prueba sintética comparativa. Pendiente validación visual, exportaciones de escritorio, reporte anual final y datos reales 2027/otras entidades; mantener publicada Revisión 18 hasta aprobación.
+
 ## v4.9.9.3-r18 — Candidata para Fase 19
 
 - Programación mensual de devengado, preparación institucional sin reporte, cuatro dimensiones independientes, seguimiento de metas y brechas, semáforo interno y Excel de tres hojas.
