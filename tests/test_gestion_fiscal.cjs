@@ -1,0 +1,104 @@
+'use strict';
+// Solo datos sintéticos. No requiere conexión, npm ni reportes de entidades reales.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const w={SIAF_CONFIG:{MONTH_NAMES:[],MONTH_META:{}},state:{},SIAF_CC:{getName:k=>k,getPoi:()=>'',getAll:()=>({})}};
+const ctx=vm.createContext({window:w,TextEncoder,TextDecoder,crypto:require('node:crypto').webcrypto,btoa,atob,document:{getElementById:()=>null},console,alert:()=>{}});
+function part(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert(i>=0&&j>i,a);vm.runInContext(html.slice(i,j),ctx);}
+part('window.SIAF_RELEASE = (() => {','window.SIAF_CONFIG = {');
+part('window.SIAF_EXCEL = (() => {','window.SIAF_CC = (() => {');
+part('window.SIAF_UTILS = {','function getCutKey()');
+part('window.SIAF_PARSERS = (() => {','window.SIAF_ANALYTICS = (() => {');
+part('window.SIAF_ANALYTICS = (() => {','window.SIAF_PIVOT = (() => {');
+part('window.SIAF_PIVOT = (() => {','window.SIAF_SIMULATOR = (() => {');
+part('window.SIAF_CLOSURE = (() => {','window.SIAF_REPORTS = (() => {');
+part('window.SIAF_REPORT_AUTOMATION = (() => {','window.SIAF_BACKUP = (() => {');
+part('window.SIAF_BACKUP = (() => {','    (function () {');
+const F=w.SIAF_FISCAL,B=w.SIAF_BACKUP;
+const info=y=>({pliego:'999. ENTIDAD SINTETICA',ue:'001. UE PRUEBA',anio:String(y),corte:'12'});
+const row=(id,y,extra={})=>({id,sourceRef:{pliego:'999',ue:'001',anio:String(y)},metaKind:'sec_func',metaCode:'0001',actividadObra:'Centro prueba',fuente:'00. RO',rubroDisponible:true,partida:'2.3.2.7.1.1',generica:'2.3 BIENES',pia:1000,pim:1200,certificado:1000,compromisoAnual:900,compromiso:800,devengado:700,girado:600,pagado:500,...extra});
+const aRows=[row('a',2026),row('b',2026,{fuente:'09. RDR',metaCode:'0002',partida:'2.6.1.1.1.1',generica:'2.6 CAPITAL'})];
+const bRows=[row('c',2027,{devengado:850}),row('d',2027,{fuente:'18. CANON',metaCode:'0002',devengado:450,pagadoDisponible:false})];
+const diag=(y,d='31')=>({lastFileName:'Sintetico-'+y+'-12-'+d+'.xls',lastFileType:'XLS',errors:[],warnings:[]});
+const build=(rows,i,d)=>F.catalog({rawRows:rows,entityInfo:i,diagnostics:d,snapshots:[]})[0];
+const a=build(aRows,info(2026),diag(2026)),b=build(bRows,info(2027),diag(2027));
+assert.equal(F.scope(a.info),'999_1_2026');assert.equal(F.entity(a.info),'999_1');
+const before=JSON.stringify(aRows),end='2028-01-01T12:00:00Z';
+const snap=F.prepareClose(a,{cutDate:'2026-12-31',note:'Revisión <b>local</b>',confirmed:true,today:'2028-01-01'},end);
+assert.equal(snap.fiscalClose.kind,'cierre');assert.equal(snap.fiscalClose.scope,'999_1_2026');
+const pre=F.prepareClose(a,{cutDate:'2026-12-23',note:'Precierre',confirmed:true,today:'2026-12-23'},'2026-12-23T21:00:00Z');
+assert.equal(pre.fiscalClose.kind,'precierre');assert.equal(JSON.stringify(aRows),before);assert.notEqual(snap.rows,aRows);
+assert.throws(()=>F.prepareClose(a,{cutDate:'2026-12-31',note:'Futuro',confirmed:true,today:'2026-12-23'},end),/futura/);
+assert.throws(()=>F.prepareClose(a,{cutDate:'2026-12-31',note:'',confirmed:true,today:'2028-01-01'},end));
+assert.throws(()=>F.prepareClose(a,{cutDate:'2026-12-31',note:'No confirmado',confirmed:false,today:'2028-01-01'},end));
+assert.throws(()=>F.validateClose({...pre.fiscalClose,kind:'cierre'},info(2026)));
+assert.throws(()=>F.validateClose({...snap.fiscalClose,confirmedAt:'2026-12-31T02:00:00Z'},info(2026)),/cierre/);
+assert.equal(build(aRows,info(2027),diag(2026)),undefined);
+assert.equal(build(aRows,info(2026),{lastFileType:'DEMO'}),undefined);
+const rec={...snap,id:'snap_test',createdAt:end};
+const stored=F.catalog({rawRows:[],snapshots:[rec]})[0],sum=F.fiscalSummary(stored);
+assert.equal(sum.t.pim,240000);assert.equal(sum.t.devengado,140000);assert.equal(sum.balances.find(x=>x.label==='PIM − devengado').value,100000);
+assert.equal(sum.rubros.length,2);assert.match(F.annualHTML(stored),/&lt;b&gt;local&lt;\/b&gt;/);assert(!F.annualHTML(stored).includes('<b>local</b>'));
+const comp=F.compare(stored,b,'2026-12-31','2027-12-31',true,'2028-01-01');
+assert.equal(comp.phases.find(x=>x.label==='Devengado').delta,-10000);
+assert.equal(comp.phases.find(x=>x.label==='Pagado').b,null);
+assert.equal(comp.rubros.find(g=>g.code==='00').devDelta,15000);
+assert.equal(comp.rubros.find(g=>g.code==='09').state,'Solo base');assert.equal(comp.rubros.find(g=>g.code==='09').devDelta,null);
+assert.equal(comp.rubros.find(g=>g.code==='18').state,'Solo final');assert.equal(comp.rubros.find(g=>g.code==='18').a,null);
+// Presentación interanual: etiquetas derivadas de los cortes, importes sin cambios,
+// variaciones relativas solo cuando el denominador es positivo y la diferencia comparable.
+const wb=F.comparativeWorkbook(comp),sheet=name=>wb.find(s=>s.name===name);
+const dev=sheet('Comparativo').rows.find(r=>r.Indicador==='Devengado');
+assert.equal(dev['Ejercicio 2026'],1400);assert.equal(dev['Ejercicio 2027'],1300);assert.equal(dev['Variación (S/)'],-100);
+assert(Math.abs(dev['Variación (%)']-(-100/1400*100))<1e-9);
+assert.equal(dev['Cobertura 2026'],'2/2');assert.equal(dev['Cobertura 2027'],'2/2');
+assert.equal(sheet('Comparativo').rows.find(r=>r.Indicador==='Pagado')['Variación (%)'],null);
+const absent=sheet('Rubros').rows.find(r=>r.Código==='09');
+assert.equal(absent.Estado,'Solo ejercicio 2026');assert.equal(absent['PIM 2027'],null);assert.equal(absent['Variación PIM (%)'],null);
+assert.equal(sheet('Rubros').rows.find(r=>r.Código==='18').Estado,'Solo ejercicio 2027');
+assert.equal(sheet('Rubros').rows.find(r=>r.Código==='18')['Variación devengado (%)'],null);
+assert.equal(sheet('Alcance').rows[0]['Corte 2026'],'2026-12-31');
+assert.equal(sheet('Alcance').rows[0]['Corte 2027'],'2027-12-31');
+for(const x of wb){
+ assert.match(x.title,/2026 vs. 2027/);
+ for(const r of x.rows){assert(!Object.keys(r).some(k=>/base|final/i.test(k)));}
+}
+const earlier=build([row('z1',2024,{pia:0,devengado:0})],info(2024),diag(2024));
+const later=build([row('z2',2025,{pia:50,devengado:100,pim:1500})],info(2025),diag(2025));
+const oldComp=F.compare(earlier,later,'2024-12-31','2025-12-31',true,'2026-12-23');
+const oldWB=F.comparativeWorkbook(oldComp),oldPhases=oldWB[1].rows;
+assert(oldWB.every(x=>x.title.includes('2024 vs. 2025')));
+assert.equal(oldPhases[0]['Ejercicio 2024'],0);assert.equal(oldPhases[0]['Ejercicio 2025'],50);
+assert.equal(oldPhases[0]['Variación (%)'],null);assert.equal(oldPhases[0]['Variación (S/)'],50);
+assert.equal(oldPhases.find(p=>p.Indicador==='PIM')['Variación (%)'],25);
+const zipText=Buffer.from(w.SIAF_EXCEL.build(oldWB,{entity:'Sintética',period:'2024 / 2025',source:'Prueba',note:'Local'}));
+assert(zipText.includes(Buffer.from('Ejercicio 2024')));assert(zipText.includes(Buffer.from('Ejercicio 2025')));
+assert(zipText.includes(Buffer.from('Variación (%)')));assert(zipText.includes(Buffer.from('PIM 2024')));
+assert(!zipText.includes(Buffer.from('Cobertura_base')));
+
+assert.throws(()=>F.compare(stored,b,'2026-12-30','2027-12-31',true,'2028-01-01'),/modificar/);
+assert.throws(()=>F.compare(a,b,'2026-12-30','2027-12-31',true,'2028-01-01'),/equivalentes/);
+assert.throws(()=>F.compare(b,a,'2027-12-31','2026-12-31',true,'2028-01-01'),/anterior/);
+assert.throws(()=>F.compare(a,{...b,entity:'998_1'},'2026-12-31','2027-12-31',true,'2028-01-01'),/diferentes/);
+assert.throws(()=>F.compare(a,b,'2026-12-31','2027-12-31',false,'2028-01-01'),/Confirme/);
+const dir={schema:1,entries:[{key:'999_1',pliego:'999. ENTIDAD SINTETICA',ue:'001. UE PRUEBA',at:end}]};F.validDirectory(dir);
+assert.throws(()=>F.validDirectory({...dir,entries:[{...dir.entries[0],key:'998_1'}]}));
+assert.throws(()=>F.validDirectory({...dir,entries:[{...dir.entries[0],ue:'001'}]}));
+assert.throws(()=>F.validDirectory({...dir,entries:[dir.entries[0],dir.entries[0]]}));
+const k=F.catalogKey(info(2027)),old=F.catalogKey(info(2026)),other=F.catalogKey({...info(2027),pliego:'998'});
+assert.notEqual(k,old);assert.notEqual(k,other);
+const cat=F.parseCatalog('2.1\tPERSONAL\n2.3.2.7.1.1\tSERVICIO','Referencia sintética',k,end);
+assert.equal(cat.entries.length,2);assert.throws(()=>F.validateCatalog(cat,old));assert.throws(()=>F.parseCatalog('2.1\tA\n2.01\tB','Prueba',k,end));assert.throws(()=>F.parseCatalog('foo\tA','Prueba',k,end));assert.throws(()=>F.parseCatalog('2.1\tA','',k,end));
+for(const [wb,n] of [[F.annualWorkbook(stored),5],[F.comparativeWorkbook(comp),4]]){assert.equal(wb.length,n);const zip=Buffer.from(w.SIAF_EXCEL.build(wb,{entity:'Sintética',period:'2026 / 2027',source:'Prueba',note:'Local'}));assert.equal(zip.readUInt32LE(),0x04034b50);}
+const data={ [F.DIR]:JSON.stringify(dir),[k]:JSON.stringify(cat) };
+const storage=new Map(Object.entries(data)),ls={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),get length(){return storage.size},key:i=>[...storage.keys()][i],removeItem:k=>storage.delete(k)};
+assert.deepEqual(Object.keys(B.collectStorage(ls)).sort(),Object.keys(data).sort());
+const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-19',exportedAt:end,entityInfo:info(2027),activeRows:bRows,diagnostics:diag(2027),costCenters:{},reportConfig:{},incomeData:{},simulatorNotes:[],snapshots:[rec],historyIncluded:true,storage:data};
+assert.equal(B.validate(payload).snapshots[0].fiscalClose.kind,'cierre');
+assert.throws(()=>B.validate({...payload,snapshots:[{...rec,fiscalClose:{...rec.fiscalClose,scope:'998_1_2026'}}]}));
+assert.throws(()=>B.validate({...payload,storage:{[old]:JSON.stringify(cat)}}));
+assert.throws(()=>B.validate({...payload,snapshots:[{...rec,diagnostics:{lastFileType:'DEMO'}}]}));
+(async()=>{const enc=await B.encode(payload,'Frase sintetica de cierre fase 20'),decoded=await B.decodeEnvelope(enc,'Frase sintetica de cierre fase 20');const snaps=[];ls.removeItem(F.DIR);ls.removeItem(k);
+ await B.apply(decoded.payload,ls,{listSnapshots:async()=>snaps,addSnapshotsAtomic:async x=>snaps.push(...x)});assert.equal(JSON.parse(ls.getItem(k)).entries.length,2);assert.equal(JSON.parse(ls.getItem(F.DIR)).entries.length,1);assert.equal(snaps[0].fiscalClose.cutDate,'2026-12-31');
+ console.log('OK — Cierre y precierre, fecha Lima y no futura, alcance, fotografía inmutable en el módulo, comparativo interanual nominal equivalente, grupos exclusivos y N/D, directorio por códigos, referencias por año, informe escapado, XLSX y respaldo cifrado.');
+})().catch(e=>{console.error(e);process.exitCode=1;});
