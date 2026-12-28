@@ -1,6 +1,6 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. Candidata v4.9.9.3-r22, Fase 23: bandeja de reportes SIAF descargados y revisión asistida. Parte de la Revisión 21 (Fase 22) y su ajuste de presentación, publicados en GitHub Pages (PR #11, despliegue #13 según la captura de confirmación del usuario). Mantener esa versión publicada hasta aprobar la nueva candidata.
+Herramienta local de análisis y seguimiento del presupuesto público. Candidata v4.9.9.3-r23, Fase 24: análisis integrado de ingresos y gastos. Parte de la Revisión 22 (Fase 23) publicada en GitHub Pages (PR #12, despliegue #14 según captura del usuario). Mantener la versión publicada hasta aprobar la candidata.
 
 ## Uso
 Abrir `index.html` en un navegador moderno con JavaScript. Cargar manualmente un reporte SIAF compatible, revisar la validación de carga y confirmar la entidad, el año y el periodo. El sistema trabaja con el reporte importado por el usuario; no es una conexión en tiempo real con el MEF ni sustituye los sistemas oficiales.
@@ -12,6 +12,26 @@ Desde **Carga & Cortes → Estado técnico y compatibilidad** compruebe las APIs
 No subir reportes SIAF, bases, copias de seguridad, credenciales ni informes generados. Este repositorio debe contener solamente código y documentación técnica. El bloqueo local es preventivo; no autentica usuarios. Los respaldos cifrados no cifran automáticamente la información durante su uso. Verificar antes de trasladar información privada y limitar el acceso según las políticas de la entidad.
 
 Los datos de navegador dependen del origen (dominio y protocolo). La versión publicada, una vista previa y una copia abierta desde el disco pueden tener historiales separados. Preparar copias de respaldo antes de cualquier migración y no borrar los datos del navegador sin verificarlas.
+
+## Fase 24 — Análisis integrado de ingresos y gastos
+
+En el menú de accesos rápidos, pulsar **Ingresos y gastos** (también en 4. Analítica & Cierre).
+
+1. Cargar y confirmar el ReporteGasto real desde Carga & Cortes / Obtener reportes SIAF. Archivar cortes si se desea conservarlos. Cargar el ReporteIngreso correspondiente y confirmar la fecha real en 6. Ingresos.
+2. Seleccionar explícitamente el corte de ingresos archivado y el corte de gasto activo o archivado compatible. Coinciden los códigos de pliego, UE, secuencia ejecutora y ejercicio, acreditados en todas las filas del gasto. Los cortes antiguos que carecen de identidad completa no se cruzan.
+3. Declarar la fecha real del gasto, no la de descarga. Los cortes fiscales ya confirmados conservan su fecha bloqueada. Para calcular diferencias ambas fechas deben ser idénticas (incluido el día). Si son distintas, marcar la vista referencial; no habrá diferencias ingreso-gasto. Confirmar fechas, ámbito y alcance íntegro.
+4. Analizar. Se presentan totales independientes, PIA/PIM, recaudación, 1.9 Saldos de balance y partidas distintas de 1.9, devengado, girado y pagado; ratios sobre el PIM de cada reporte. Por fuente y combinación fuente-rubro se calculan PIA I − G, PIM I − G, recaudación − devengado/girado/pagado únicamente donde el grupo sea comparable. Sin diferencias en totales de universos distintos. Una fuente con rubros distintos entre reportes se muestra sin diferencias, aun si algunos rubros individuales son comparables. Un rubro con fuentes discrepantes o clasificación incompleta impide diferencias en los grupos afectados.
+5. Revisar las observaciones y cobertura. N/D no es cero; grupo no informado se conserva como ausente (por ejemplo RO). No se imputan importes ni se equiparan genéricas de gasto e ingreso. Los saldos de balance se separan sin deducir disponibilidad financiera; una subcategoría sin filas se muestra N/D (0/0). Los movimientos negativos conservan su signo; la tasa no se calcula si PIM es cero, negativo o no informado.
+6. Exportar Excel (Alcance, Resumen, Fuentes, Rubros, Cobertura y Observaciones) o abrir Informe / PDF (A4 horizontal, borrador no oficial; pulsar Imprimir / Guardar PDF). El Excel conserva códigos como texto, fechas nativas, porcentajes y celdas N/D en blanco. Las diferencias no son saldo de caja, déficit/superávit ni autorización de gasto o incorporación. Se mantienen las restricciones de exportación en solo lectura y respaldo.
+
+No se crean nuevas claves de almacenamiento ni se alteran cortes, importadores, filtros, simulación o respaldos existentes. Un cambio de selección, fechas, confirmación o reportes invalida el resultado o requiere analizar nuevamente antes de exportar. No se establece una relación entre todos los ingresos y todos los gastos de la entidad por simple resta de totales.
+
+### Pruebas manuales antes de publicar
+
+- A: usar un par de archivos con la misma fecha real (no confundir descarga con corte). Verificar importes independientes, diferencias por códigos comunes y ausencia de RO en el reporte de ingresos si corresponde. Revisar cobertura y 1.9.
+- B: usar precierres de fechas reales diferentes. Sin marcar referencia debe rechazarse el análisis; con referencia, todos los campos de diferencia deben mostrar N/D y permanecer en blanco al exportar.
+- C: seleccionar un ingreso de otro año o UE: solo deben ofrecerse gastos compatibles. Probar cambio de corte, confirmación, retorno a gastos e ingresos, y comprobar que no se modificaron los reportes.
+- D: abrir las seis hojas Excel y la vista de impresión. Verificar importes, formatos, denominaciones largas, paginación y bloqueo de exportación en solo lectura.
 
 ## Fase 23 — Bandeja de reportes SIAF
 

@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## v4.9.9.3-r23 — Candidata para Fase 24
+
+- Nuevo panel integrado en Analítica & Cierre y acceso rápido Ingresos y gastos. Selección de ingreso archivado y gasto activo/archivado compatible; exige pliego, UE, sec_ejec y año acreditados por el archivo, confirmación de alcance y fecha real idéntica para diferencias.
+- Totales independientes; agrupación por fuente y fuente-rubro; PIA/PIM, recaudación, 1.9 y otros ingresos, devengado, girado, pagado, ratios y diferencias nominales. N/D, cobertura incompleta, clasificaciones no identificadas o discrepantes y ausencia de registros no se transforman en ceros. Fuente con distinto conjunto de rubros sin diferencias; vista referencial para fechas distintas, sin diferencias. Observaciones descriptivas, no inferencias de caja.
+- Seis hojas XLSX, PDF imprimible A4 horizontal, trazabilidad y controles de exportación. No altera almacenamiento ni reportes de las fases anteriores. Sin comunicaciones adicionales.
+- 16 suites sintéticas, cruce privado de reportes reales de fechas distintas y recorrido DOM simulado (sin incluir datos reales). Pendiente prueba visual de la candidata y paginación en navegador de usuario. No publicar hasta aprobar.
+
 ## v4.9.9.3-r22 — Candidata para Fase 23
 
 - Bandeja única de Excel descargados de SIAF: selección explícita de hasta 20 archivos, clasificación por estructura, validación con importadores existentes, vista por ejercicio y entidad, registros, PIM y advertencias. Separación por archivo y ámbito; no consolida ni guarda automáticamente.
