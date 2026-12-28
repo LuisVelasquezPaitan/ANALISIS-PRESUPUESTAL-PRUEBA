@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## v4.9.9.3-r22 — Candidata para Fase 23
+
+- Bandeja única de Excel descargados de SIAF: selección explícita de hasta 20 archivos, clasificación por estructura, validación con importadores existentes, vista por ejercicio y entidad, registros, PIM y advertencias. Separación por archivo y ámbito; no consolida ni guarda automáticamente.
+- Envío individual al importador original de gastos o ingresos con nueva validación. Mes de gasto y fecha real de ingreso deben confirmarse, no se deducen desde la bandeja. Se preserva la gestión histórica y no cambia el esquema de almacenamiento.
+- Limpieza y cancelación en solo lectura y respaldo; no accede a carpetas, sesiones, credenciales ni portal autenticado. La descarga permanece manual. Evaluación documentada de límites técnicos y necesidad de autorización institucional para un posible piloto.
+- 15 suites sintéticas aprobadas y recorrido DOM simulado con reportes reales privados de ambos tipos (no incluidos). Pendiente prueba visual en navegador del usuario, formatos históricos y eventual autorización oficial de integración. No se inició Chromium en el entorno, no se comprobó el portal autenticado.
+
 ## v4.9.9.3-r21 — Candidata para Fase 22
 
 - Nueva pestaña 6. Ingresos: importador separado de ReporteIngreso XLS/XLSX, ámbito real detectado, validación de 27 columnas y fecha confirmada. Lector XLS BIFF8 probado con archivo privado real; bloqueo del formato de ingresos en el importador de gastos incluso si se renombra.

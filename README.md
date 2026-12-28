@@ -1,6 +1,6 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. Esta versión candidata corresponde a la revisión 21 (v4.9.9.3-r21), Fase 22: ejecución presupuestal de ingresos. Parte de la Revisión 20 de Fase 21 publicada en GitHub Pages (PR #10, despliegue #12 según confirmación del usuario). Mantener la versión publicada hasta aprobar esta candidata. Incluye el ajuste de presentación de la Revisión 21 posterior a la primera prueba visual y de exportación del usuario; no altera cálculo, almacenamiento ni cortes archivados.
+Herramienta local de análisis y seguimiento del presupuesto público. Candidata v4.9.9.3-r22, Fase 23: bandeja de reportes SIAF descargados y revisión asistida. Parte de la Revisión 21 (Fase 22) y su ajuste de presentación, publicados en GitHub Pages (PR #11, despliegue #13 según la captura de confirmación del usuario). Mantener esa versión publicada hasta aprobar la nueva candidata.
 
 ## Uso
 Abrir `index.html` en un navegador moderno con JavaScript. Cargar manualmente un reporte SIAF compatible, revisar la validación de carga y confirmar la entidad, el año y el periodo. El sistema trabaja con el reporte importado por el usuario; no es una conexión en tiempo real con el MEF ni sustituye los sistemas oficiales.
@@ -12,6 +12,30 @@ Desde **Carga & Cortes → Estado técnico y compatibilidad** compruebe las APIs
 No subir reportes SIAF, bases, copias de seguridad, credenciales ni informes generados. Este repositorio debe contener solamente código y documentación técnica. El bloqueo local es preventivo; no autentica usuarios. Los respaldos cifrados no cifran automáticamente la información durante su uso. Verificar antes de trasladar información privada y limitar el acceso según las políticas de la entidad.
 
 Los datos de navegador dependen del origen (dominio y protocolo). La versión publicada, una vista previa y una copia abierta desde el disco pueden tener historiales separados. Preparar copias de respaldo antes de cualquier migración y no borrar los datos del navegador sin verificarlas.
+
+## Fase 23 — Bandeja de reportes SIAF
+
+**Obtener reportes SIAF → Bandeja de reportes descargados**.
+
+1. Abrir el portal oficial del MEF en otra pestaña e iniciar sesión allí con una cuenta autorizada. Abrir la exportación de información presupuestaria y elegir año, entidad y tipo Gasto o Ingreso. Pulsar Imprimir y completar la descarga manual que ofrece el portal.
+2. Seleccionar juntos los Excel descargados (.xls o .xlsx, máximo 20 archivos, 16 MiB individual y 64 MiB en total). Cada nueva selección válida reemplaza la bandeja previa, no los datos archivados. No se concede acceso a la carpeta de Descargas ni se vigila su contenido.
+3. Revisar tipo, ejercicio, pliego, UE, secuencia de ejecución cuando exista, registros, PIM, alertas y cobertura de la selección. El tipo se valida por estructura; un nombre que contradice el contenido se rechaza. Los archivos incompletos, sin ámbito verificable o inválidos no se envían a revisión; conservar original y usar la ruta manual si corresponde. No se suman ejercicios ni se consolidan reportes desde la bandeja.
+4. Pulsar Revisar gasto o Revisar ingreso. Se vuelve a validar el archivo por las rutas originales. En gasto, confirmar ámbito y mes de corte sin sugerencia automática del nombre; para otro ámbito/ejercicio archivar primero el actual con Nuevo ámbito / ejercicio. Si se desea conservar el corte activo del mismo ámbito, archivarlo previamente. En ingreso, declarar fecha real y alcance completo; se conserva la regla de duplicados del módulo. La revisión individual es obligatoria; la bandeja no pretende saber si se completó o canceló.
+5. Limpiar la bandeja al finalizar. Los archivos seleccionados y sus diagnósticos no se persisten ni incluyen en respaldo; se descartan al limpiar, recargar, pasar a solo lectura o iniciar respaldo. Los cortes que sí se confirmaron conservan el almacenamiento y respaldo de las fases previas. No se alteran los cálculos ni los esquemas.
+
+### Evaluación de automatización de descarga
+
+- La documentación del MEF muestra permisos de consulta específicos de exportación presupuestaria. No se ha confirmado una API oficial autorizada para estas descargas de SIAF Operaciones en Línea. Verificar con MEF y administración/OTI si existe una interfaz aprobada para el rol de usuario.
+- GitHub Pages y el portal MEF son orígenes distintos. La política de mismo origen limita la lectura y el control de otra pestaña; una página no puede asumir acceso a su sesión, credenciales ni a su carpeta de descargas. No se utiliza un proxy, scripts externos sobre el dominio MEF, cookies, tokens, endpoints privados inferidos, extensiones ni simulación de autenticación.
+- La bandeja usa la selección de archivos local del navegador. No agrega comunicaciones de red ni cambia las dependencias CDN de la aplicación. Si la entidad y el MEF permiten una integración de lectura, debe evaluarse un piloto local acotado, con inicio de sesión manual, confirmación del ámbito, límites, registro local, detención ante errores y sin credenciales persistidas; no está implementado ni validado en esta fase.
+- Referencias: MEF, [Manuales del SIAF-SP](https://www.mef.gob.pe/es/documentacion-sp-17925/412-siaf/3580-manuales-del-siaf-sp); [roles y permisos de exportación presupuestaria](https://www.mef.gob.pe/contenidos/ogie/capacitacion/AJUSTES_MODULO_PRESUPUESTAL_ART._13_DU_014_2019.pdf); MDN, [política de mismo origen](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy) y [selección local de archivos](https://developer.mozilla.org/en-US/docs/Web/API/File_API/Using_files_from_web_applications).
+
+### Pruebas antes de publicar
+
+- Respaldo cifrado con histórico de la versión publicada; abrir la candidata local en el navegador. Seleccionar dos o más reportes, de distintos años si dispone de ellos, y revisar diagnóstico. Probar un reporte con nombre cambiado y otro incompatible. No subir los originales al repositorio.
+- Confirmar el gasto únicamente cuando corresponda, archivar cortes antes de reemplazar; regresar a la bandeja, revisar ingreso, declarar fecha real y guardar. Verificar que ambos módulos siguen separados y el histórico permanece intacto. Probar selección nueva, limpieza, solo lectura, recarga y respaldo. Para saber qué se archivó revisar los históricos, no el contador de la bandeja.
+- Validación local: 15 suites sintéticas, prueba DOM simulada de la aplicación completa con archivos privados reales de gasto/ingreso y un inválido. Se verificó la carga independiente del ingreso tras confirmar fecha. No se logró iniciar Chromium en el entorno de pruebas; pendiente validación visual en el navegador del usuario y formatos históricos adicionales. No se ha accedido al portal autenticado.
+- Tras aprobación explícita, subir solo index.html, README.md, CHANGELOG.md, tests/test_report_inbox.cjs y tests/validar-publicacion.cjs a mejoras-sistema. Comprobar Actions, PR a main y despliegue GitHub Pages. No subir reportes, respaldos, archivos privados ni salidas de prueba.
 
 ## Fase 22 — Ejecución presupuestal de ingresos
 
