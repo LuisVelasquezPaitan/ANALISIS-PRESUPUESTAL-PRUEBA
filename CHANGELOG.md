@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## v4.9.9.3-r24 — Candidata para Fase 25A
+
+- H01: detección de contenido normalizado coincidente y huella SHA-256 cuando disponible; confirmación de coincidencia entre fechas, sustento y rectificación/consolidación con antecedentes conservados; trazabilidad de ingreso en Alcance.
+- H02/H03: claves de configuración por códigos y año, recuperación no destructiva de alias inequívocos, verificación de escritura, conflictos y cambios no guardados visibles, contingencia privada y rollback de catálogo/simulador.
+- H04/H05: códigos de meta sin truncamiento, validación POI local y confirmación de actualización; perfil desconocido explícito y referencia local etiquetada. Diciembre deja de etiquetarse como cierre anual por defecto.
+- H06: aislamiento lógico de ingresos ilegibles/cadenas inválidas; copia parcial autorizada y restauración con validación de cadenas, sin borrar datos. Se conserva respaldo schema 2 compatible con registros anteriores.
+- 17 suites sintéticas, controles de publicación y dos recorridos DOM simulados aprobados. Pendientes pruebas de usuario, 25B–25E y publicación; no cambia cálculos financieros ni rediseña navegación.
+
 ## v4.9.9.3-r23 — Candidata para Fase 24
 
 - Nuevo panel integrado en Analítica & Cierre y acceso rápido Ingresos y gastos. Selección de ingreso archivado y gasto activo/archivado compatible; exige pliego, UE, sec_ejec y año acreditados por el archivo, confirmación de alcance y fecha real idéntica para diferencias.
