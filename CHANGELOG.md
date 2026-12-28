@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## v4.9.9.3-r21 — Candidata para Fase 22
+
+- Nueva pestaña 6. Ingresos: importador separado de ReporteIngreso XLS/XLSX, ámbito real detectado, validación de 27 columnas y fecha confirmada. Lector XLS BIFF8 probado con archivo privado real; bloqueo del formato de ingresos en el importador de gastos incluso si se renombra.
+- Cálculo en céntimos, N/D con cobertura, signos negativos, mes parcial, PIA/PIM, recaudación, diferencia nominal y porcentaje sin tope. Saldos de balance 1.9 separados de otras partidas; sin inferir liquidez. Fuente, rubro, genérica, serie mensual y partidas filtrables.
+- Cortes locales independientes por ámbito y año, detección de duplicados, comparativo de dos ejercicios con cortes equivalentes o referencia sin variación. Siete hojas XLSX (ocho con comparativo) y borrador PDF A4 horizontal.
+- Nuevas claves de archivo de ingresos en respaldo schema 2; validación y rechazo ante colisión discrepante. No modifica históricos de gastos, capturas manuales ni motor previo.
+- Ajuste posterior a la prueba visual: elimina la repetición de códigos en fuentes, rubros, genéricas y detalle visible; Excel mantiene el código separado de la denominación en hojas agrupadas y los valores de origen en Detalle. Anchos monetarios y cifras sin salto en PDF. No cambia el motor ni los cortes. Pendiente comprobar nuevamente el ajuste visual del PDF en el navegador.
+- 14 suites sintéticas y verificación independiente de cálculo e integridad XLSX con muestra privada real, sin incluir archivos ni valores institucionales en el paquete. Pendientes prueba visual en navegador y formatos históricos distintos. No publica ni automatiza la descarga SIAF.
+
 ## v4.9.9.3-r20 — Candidata para Fase 21
 
 - Panel multianual de gastos de dos o más ejercicios disponibles, selección por pliego y UE, fecha real, cobertura y clasificación. Vista referencial opcional para fechas distintas sin variaciones improcedentes.
