@@ -35,3 +35,8 @@ assert.match(s,/orientation="landscape"/);
 assert.throws(()=>e.build([{name:'A',rows:[{X:Infinity}]}],ctx),/no finito/);assert.throws(()=>e.build([{name:'A',rows:[]},{name:'a',rows:[]}],ctx),/repetido/);
 w.state.readonly=true;assert.equal(e.save(specs,'prueba.xlsx',ctx),false);assert.deepEqual(errors,[]);
 console.log('OK — Excel profesional: ZIP y CRC, hojas, importes, negativos, porcentajes, blancos, identificadores, texto seguro, filtros, totales, semáforo e impresión.');
+
+// Ancho mínimo de encabezado: no reduce un importe largo ni altera el valor.
+const extra=Buffer.from(e.build([{name:'Anchos',rows:[{'AVANCE DEVENG. (%)':85.72,PIM:1234567890.12}],minColumnWidths:{'AVANCE DEVENG. (%)':25,PIM:18}}],ctx));
+const extraXml=extra.toString('utf8');assert.match(extraXml,/<col min="1" max="1" width="25" customWidth="1"\/>/);assert(extraXml.includes('<v>1234567890.12</v>'));
+console.log('OK — Encabezados con anchura mínima configurable sin pérdida de importes.');

@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## v4.9.9.3-r27 — Candidata final para Fase 25D
+- Ajustes posteriores a las capturas de aceptación: ancho completo del reporte, etiquetas largas en varias líneas, encabezados Excel con holgura, separación y línea de firma opcional en Word y avisos idénticos simultáneos no acumulados.
+- Capturas: restauración cifrada del reporte activo de 819 filas y bloqueo de operaciones de edición; no incluye históricos ni ingresos. Pendiente revisión visual de los ajustes y publicación explícitamente aprobada.
+- Rediseño visual propio, navegación agrupada y adaptabilidad a pantalla; conserva los seis módulos y sus acciones.
+- Alcance y número de registros explícitos en KPIs; indicación de filtros, simulación y datos ficticios. Estado de controles accesible y salida F9 visible.
+- Orden natural numérico de agrupaciones y filtros; primera columna de Excel de resumen adaptada. Tabla con desplazamiento y foco.
+- Encabezado institucional, oficina y espacio de firma opcionales en informe técnico/gerencial; pie de página DOCX y numeración CSS de impresión compatible.
+- 20 suites sintéticas, sin cambios de fórmulas, esquema IndexedDB, respaldos ni dependencias. Pendiente aceptación visual y publicación.
+
 ## v4.9.9.3-r26 — Candidata para Fase 25C
 - Límites preventivos de archivos, selección, libros, rangos y metadatos ZIP; PDF acotado con limpieza de tarea.
 - Validación de JSON y protección frente a cambios de sesión al importar notas. Reutilización de lectura de Excel en bandeja.

@@ -1,6 +1,40 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r26, Fase 25C: seguridad, arquitectura y rendimiento.** Base: Revisión 25, Fase 25B (validación #48, PR #15 y despliegue Pages #17 confirmados en las capturas del usuario). Mantener la versión publicada hasta aprobar la candidata.
+Herramienta local de análisis y seguimiento del presupuesto público. **Candidata final v4.9.9.3-r27, Fase 25D: diseño profesional, experiencia de usuario y usabilidad (ajustes posteriores a la aceptación local).** Base: Revisión 26, Fase 25C (validación #50 y comprobaciones de usuario en capturas; publicación de 25C no verificada independientemente). Mantener la versión publicada hasta aprobar la candidata.
+
+## Fase 25D — Diseño profesional y usabilidad
+
+- Identidad visual propia, menú principal de seis módulos y herramientas agrupadas en Gestión y seguimiento, Control y simulación, Datos y catálogos, Respaldo y sesión. Acceso directo al tablero, alertas, informes y presentación F9. Se conservan las funciones y controles de edición local.
+- Contexto de gasto y número de registros visibles: reporte real, filtrado, escenario hipotético o demostración. Los paneles que trabajan con la base real completa mantienen sus propios avisos de alcance. El encabezado de institución tiene texto completo disponible en el título de sus campos.
+- KPIs adaptables, tabla financiera de 13 columnas con encabezados y primera columna fijos durante el desplazamiento, colores de avance conservados, controles de filtro y navegación con foco visible. Las metas y clasificaciones se ordenan numéricamente por sus códigos; la exportación Excel de 13 columnas y las hojas de agrupación del Libro Gerencial adoptan un ancho definido en la primera columna.
+- Informe gerencial y técnico: encabezado institucional y oficina opcionales; espacio opcional para firma sin simular aprobación. Página automática en DOCX; numeración PDF mediante cajas de margen CSS en navegadores compatibles. Mantiene marca de borrador no oficial y tablas con importes numéricos.
+- Se conservan las fórmulas, límites de lectura, claves de almacenamiento, identidad de reportes, esquema de respaldo 2 y dependencias de la Revisión 26. No se añaden bibliotecas ni servicios externos.
+
+### Ajuste final posterior a las pruebas de usuario (29/12/2026)
+
+- La tabla dinámica utiliza el ancho completo del contenedor, con desplazamiento horizontal cuando el ancho mínimo no cabe; las etiquetas largas se ajustan a varias líneas y conservan el texto completo y las acciones existentes. No se cambia la jerarquía de agrupaciones.
+- En Excel de 13 columnas y Libro Gerencial los encabezados largos tienen anchos mínimos; la longitud de los importes puede aumentar esos anchos. La primera columna mantiene 50 caracteres de ancho.
+- En Word se añade separación antes de los encabezados y una línea con espacio de firma cuando se selecciona; no se registra ninguna firma. No se modifica el contenido financiero ni el pie de página.
+- Los avisos idénticos simultáneos se muestran una sola vez hasta que desaparezcan; los mensajes distintos y posteriores se conservan. Se mantienen los bloqueos y la protección local de la revisión previa.
+
+Evidencia en las capturas del usuario de la candidata anterior al ajuste: 819 filas cargadas; reporte dinámico y filtro RDR (149 filas); coincidencia interna de ocho indicadores y seis dimensiones; nota simulada de S/ 1 000 con impacto neto cero y retirada; Excel de 13 columnas, Libro Gerencial y tablero ejecutivo visibles en Excel; informe en Word y PDF con encabezado institucional; respaldo de reporte activo con cifrado autenticado verificado, luego recuperación de 819 filas y bloqueo de operaciones mostrado en Solo Lectura. No acredita restauración de cortes históricos/ingresos (la copia mostraba cero), pausa y reactivación sin retirada, pie de página/espacio de firma en documentos reales ni una conciliación oficial. No se ha verificado el despliegue de r27 en Pages.
+
+Comprobación final: descargar el HTML final, abrirlo en una sesión de prueba, verificar ancho y etiquetas del reporte dinámico, los encabezados del Excel, el DOCX y la no acumulación de avisos. Comparar con el mismo corte de 819 registros. Mantener copia cifrada y originales. Solo después de aprobación del usuario, ejecutar la validación GitHub Actions y completar el PR a la rama publicada.
+
+### Aceptación local antes de publicar
+
+1. Conservar respaldo cifrado y archivo original de la revisión publicada. Abrir la candidata HTML en Chrome o Edge y cargar el mismo reporte de gastos de la prueba anterior.
+2. Confirmar que el motor real, KPIs y totales de cada agrupación mantengan las cifras a céntimos. Probar filtros, limpiar, una nota simulada y su pausa: verificar alcance y contador; revisar el control del motor real.
+3. Revisar las seis pestañas y los cuatro grupos de herramientas, navegación teclado/Escape, restauración de respaldo, solo lectura, tema oscuro, F9 con salida visible y tamaños de ventana (escritorio y ventana estrecha).
+4. En reporte dinámico, agrupar por meta y comprobar el orden 1, 2, 3,…, 10, 11,…; expandir, contraer y desplazar la tabla. Abrir Excel de 13 columnas y Libro Gerencial; confirmar orden, cifras, anchos y conservación de encabezados y filtros.
+5. Generar informe con y sin encabezado opcional, espacio de firma, imprimir/guardar PDF y abrir DOCX en Word: revisar paginación, continuidad de tablas y carácter no oficial. La paginación CSS depende del navegador; confirmar visualmente.
+6. La validación automática incluye ahora 20 suites sintéticas. No sustituye la aceptación en Chrome/Edge, Excel ni Word reales. Publicar solamente después de aprobación y validación CI verde.
+
+### Archivos para actualizar en la rama de prueba
+
+- `index.html`, `README.md`, `CHANGELOG.md`, `tests/validar-publicacion.cjs`, `tests/test_excel_profesional.cjs` (reemplazar).
+- `tests/test_usabilidad_fase25d.cjs` (añadir).
+- Los restantes archivos del ZIP son los de la base; no contienen reportes institucionales activos. El ZIP no debe subirse como un archivo único al repositorio donde se publica `index.html`.
 
 ## Fase 25C — Seguridad, arquitectura y rendimiento
 
@@ -393,6 +427,6 @@ El flujo opcional `.github/workflows/validacion.yml` ejecuta estas comprobacione
 3. En una rama de prueba que no sea la de producción, cargar los archivos revisados. Si `mejoras-sistema` es producción, usar otra rama y ajustar la validación si procede.
 4. Abrir una solicitud de cambios hacia la rama de producción, sin fusionarla todavía. Revisar los archivos, resultados de las pruebas y el comportamiento en una vista previa o copia local.
 5. Tras aprobación explícita, fusionar y verificar el despliegue. Si falla, recuperar la versión anterior mediante un nuevo commit de reversión del cambio o restaurar el despliegue previo con la plataforma; no sobrescribir historia con un push forzado. Verificar después el sistema y sus datos.
-6. Conservar changelog y, tras aprobar la publicación, crear una etiqueta de versión que apunte al commit correcto: propuesta `v4.9.9.3-r16`.
+6. Conservar changelog y, tras aprobar la publicación, crear una etiqueta de versión que apunte al commit correcto: propuesta `v4.9.9.3-r27`.
 
 Los cambios de esta fase preparan el candidato y la validación. No implican que el sistema haya sido desplegado o certificado.
