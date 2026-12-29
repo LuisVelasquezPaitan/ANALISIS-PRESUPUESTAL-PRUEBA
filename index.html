@@ -6,7 +6,7 @@
   <!-- Contención parcial: no equivale a aislamiento de scripts CDN ni autenticación. -->
   <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src 'self' data: blob:; frame-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 26 (Fase 25C) · Seguridad, arquitectura y rendimiento</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 27 (Fase 25D) · Diseño profesional y usabilidad · Ajuste final</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -57,7 +57,7 @@
     body.dark-mode .siaf-exec-table tbody tr.lvl-2 { background-color: #172033 !important; color: #93c5fd !important; }
     body.dark-mode .siaf-exec-table tbody tr.lvl-3 { background-color: #0f172a !important; color: #cbd5e1 !important; }
 
-    #toast-container { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none; }
+    #toast-container { position: fixed; bottom: 1.25rem; right: 1.25rem; max-width:calc(100vw - 2.5rem); z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none; }
     .siaf-toast { pointer-events: auto; display: flex; align-items: center; gap: 0.6rem; padding: 0.65rem 1rem; border-radius: 0.75rem; font-size: 0.75rem; font-weight: 600; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25); animation: slideInToast 0.25s ease-out; transition: opacity 0.25s ease; }
     @keyframes slideInToast { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     body.dark-mode { --bg-app: #0f172a; --ink-app: #f1f5f9; background-color: #0f172a; color: #f1f5f9; }
@@ -109,6 +109,130 @@
     body.readonly-mode label:has(#input-sim-import-json),
     body.readonly-mode label:has(#ref-file-input) { pointer-events: none !important; opacity: 0.45 !important; cursor: not-allowed !important; }
   body.income-view #expense-kpis{display:none!important} body.income-view #release-context-warning{display:none!important}
+
+    /* 25D · Interfaz de trabajo. Reglas locales, sin dependencia visual nueva. */
+    :root{--bg-app:#f0f3f8;--ux-line:#dce4ee;--ux-muted:#52647a;--ux-panel:#fff;--ux-accent:#087f72;--ux-navy:#101e34}
+    *{box-sizing:border-box}
+    body{margin:0}
+    .app-shell{width:100%;max-width:1920px;margin-inline:auto;min-width:0}
+    #app-header{background:#101e34;color:#fff;padding:12px clamp(12px,2vw,30px);border-bottom:1px solid #32435a}
+    .app-masthead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 16px;align-items:center}
+    .app-masthead>div:first-child{grid-column:1;min-width:0;display:flex;gap:12px;align-items:center}
+    .brand-symbol{display:flex;align-items:flex-end;justify-content:center;gap:4px;background:#087f72;width:43px;height:43px;border-radius:12px;padding:10px;flex:none}
+    .brand-symbol span{display:block;width:5px;border-radius:2px;background:#d2ffef;height:9px}
+    .brand-symbol span:nth-child(2){height:15px}.brand-symbol span:nth-child(3){height:23px}
+    #app-header h1{font-size:20px;line-height:1.2;color:#fff;margin:0;font-weight:800;letter-spacing:-.035em}
+    #app-header h1 span{color:#62e5c4}
+    #app-header p{font-size:11px;color:#bac9db;line-height:1.5;margin-top:4px}
+    .release-tag{font-size:10px;color:#b8cce5;background:#243953;border:1px solid #3a5371;padding:3px 8px;border-radius:5px;line-height:1.5}
+    #db-status-badge{font-size:10px}
+    .header-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;grid-column:2;grid-row:1;font-size:11px}
+    .module-nav{grid-column:1/-1;grid-row:2;display:flex;gap:4px;align-items:stretch;flex-wrap:wrap;border-top:1px solid #314256;padding-top:9px}
+    .module-nav button{display:flex;align-items:center;gap:5px;min-height:37px;padding:8px 14px;border:1px solid transparent;border-radius:7px;color:#d3e0f0;background:transparent;font-size:12px;font-weight:600;text-align:left}
+    .module-nav button:hover{background:#253b55}
+    .module-nav button[aria-current=page],.module-nav button.bg-emerald-600,.module-nav button.bg-blue-600{background:#087f72;color:white;border-color:#36a69b;box-shadow:0 2px 7px #05101a44}
+    #context-bar{position:relative;z-index:30;background:#f9fbfd;color:#1b3049;border-bottom:1px solid var(--ux-line);padding:9px clamp(12px,2vw,30px)}
+    .context-shell{display:grid;gap:9px}
+    .context-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .tool-nav{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;font-size:12px}
+    .tool-nav>button,.tool-group summary{background:#fff;color:#284158;border:1px solid #c9d6e5;border-radius:7px;padding:7px 10px;font-weight:650;min-height:34px;line-height:1.4;cursor:pointer}
+    .tool-nav>button:hover,.tool-group summary:hover,.tool-group[open] summary{background:#e7f4f2;color:#075e54;border-color:#79b9af}
+    #btn-quick-alerts{color:#8a4d09;background:#fff7e8;border-color:#efd09b}
+    #btn-quick-alerts-count{background:#f5dfbb;border-radius:4px;padding:1px 5px}
+    .tool-group{position:relative}.tool-group summary{list-style:none;display:flex;align-items:center;gap:9px}
+    .tool-group summary::-webkit-details-marker{display:none}
+    .tool-group summary::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-bottom:3px}
+    .tool-group[open] summary::after{transform:rotate(225deg);margin-bottom:-3px}
+    .tool-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:50;min-width:245px;max-width:calc(100vw - 32px);background:#fff;border:1px solid #d5deea;border-radius:10px;box-shadow:0 14px 30px #152a4233;padding:6px}
+    @media(min-width:1101px){.tool-group:last-of-type .tool-menu{left:auto;right:0}}
+    @media(max-width:1100px){.tool-menu{position:static;min-width:0;width:100%;box-shadow:none;margin-top:5px}.tool-group[open]{width:100%}}
+    .tool-group:not([open])>.tool-menu{display:none}
+    .tool-menu button{display:block;width:100%;border:0;background:transparent;color:#263f57;border-radius:5px;text-align:left;font-size:12px;font-weight:550;min-height:35px;padding:8px 10px}
+    .tool-menu button:hover{background:#e7f4f2;color:#075e54}
+    .tool-menu #btn-reset-all{color:#aa2545;border-top:1px solid var(--ux-line);margin-top:4px}
+    .tool-menu #btn-reset-all:hover{background:#fff1f3}
+    .context-tools>div:last-child{font-size:11px;display:flex;flex-wrap:wrap;gap:6px}
+    .context-tools>div:last-child>span{background:#eaf0f6;border-color:#d6e0ec;color:#354e65}
+    #meta-lineal-label{color:#183752}
+    .context-tools>div:last-child>div{background:#e7eef5;border-color:#ccd8e5}
+    .context-tools [data-scale-btn]{color:#3c536c}
+    .context-tools [data-scale-btn][aria-pressed=true],.context-tools [data-scale-btn].bg-emerald-500{background:#087f72;color:#fff}
+    .scope-grid{display:grid;grid-template-columns:minmax(180px,1.35fr) minmax(180px,1.35fr) minmax(100px,.55fr) minmax(160px,1fr) minmax(175px,.95fr);gap:7px;min-width:0}
+    .scope-grid>div{min-width:0;background:#fff;color:#1f3550;border:1px solid #d4dfeb;border-radius:7px;padding:7px 9px;display:flex;align-items:center;gap:6px;min-height:38px;font-size:11px}
+    .scope-grid>div>span:first-child{color:#596a80;flex-shrink:0}
+    .scope-grid input,.scope-grid select{background:transparent;color:#173d53;min-width:0;max-width:100%;font-size:11px;font-weight:650}
+    .scope-grid input:disabled,.scope-grid select:disabled{opacity:1;color:#384f66}
+    .scope-grid input{overflow:hidden;text-overflow:ellipsis}
+    #ctx-avance-top{color:#087f72}#ctx-brecha-top{color:#52647a}
+    .expense-scope,.workspace-title{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 0 9px;min-width:0;flex-wrap:wrap}
+    .expense-scope h2,.workspace-title h2{font-size:16px;font-weight:750;letter-spacing:-.02em;margin:0}
+    .expense-scope p,.workspace-title p{font-size:11.5px;color:var(--ux-muted);overflow-wrap:anywhere;margin:3px 0 0}
+    .scope-count{color:#075e54;background:#e0f2ee;border:1px solid #bddfd7;padding:5px 9px;border-radius:5px;font-size:11px;font-weight:650}
+    .kpi-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+    .kpi-grid>div{min-width:0;padding:13px 14px;background:var(--ux-panel);border:1px solid var(--ux-line);border-top:3px solid #51738c;border-radius:10px;box-shadow:0 2px 6px #18375209}
+    .kpi-grid>div:nth-child(2){border-top-color:#3978ce}.kpi-grid>div:nth-child(3){border-top-color:#7562b7}.kpi-grid>div:nth-child(4){border-top-color:#0b927e}.kpi-grid>div:nth-child(5){border-top-color:#ca4d72}
+    .kpi-grid>div>div:first-child,.kpi-grid>div>div:last-child{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;line-height:1.45;font-size:11px}
+    .kpi-grid>div>div:nth-child(2){font-size:clamp(16px,1.35vw,24px);letter-spacing:-.035em;font-variant-numeric:tabular-nums;font-weight:750;text-align:left;margin-top:9px;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+    .kpi-grid>div>div:last-child .num-col{white-space:normal;overflow-wrap:anywhere}
+    #expense-kpis,main{padding-inline:clamp(12px,2vw,30px)}
+    .main-shell{min-width:0}
+    .workspace-title{margin:0}
+    .workspace-title h2{font-size:20px}
+    #tab-pivot>div:nth-child(2){border-radius:10px;padding:12px}
+    .pivot-modes{display:flex;flex-wrap:wrap;gap:4px;padding-bottom:1px;align-items:stretch}
+    .pivot-modes button{font-size:11.5px;padding:7px 10px;min-height:33px;border:1px solid transparent;border-radius:6px}
+    .pivot-modes button[aria-pressed=true]{color:#fff;background:#193953;border-color:#193953}
+    .pivot-filters{display:grid;grid-template-columns:minmax(150px,1.2fr) repeat(5,minmax(100px,1fr)) minmax(158px,1.2fr);gap:6px;font-size:12px;padding-top:10px;border-top:1px solid var(--ux-line)}
+    .pivot-filters select,.pivot-filters input{min-width:0;width:100%;min-height:35px;font-size:11.5px}
+    .pivot-filters>div{min-width:0;display:flex;gap:5px}
+    .pivot-filters>div select{flex:1}
+    [data-audit-filter][aria-pressed=true]{outline:2px solid #1e516d;outline-offset:1px;font-weight:750}
+    #pivot-table-container{padding:8px}
+    #pivot-table-container>.overflow-x-auto{width:100%;box-sizing:border-box;overflow:auto;max-height:clamp(290px,61vh,860px);border-radius:8px}
+    #pivot-table-container .siaf-exec-table{width:100%;min-width:1160px;font-size:11.5px;border-collapse:separate;border-spacing:0}
+    #pivot-table-container .siaf-exec-table th{font-size:10.5px;background:#e3ecf7;border-color:#cfdaea;color:#263f57}
+    #pivot-table-container .siaf-exec-table th:first-child{background:#e3ecf7;width:26%;min-width:260px;max-width:460px}
+    #pivot-table-container .siaf-exec-table tbody tr.lvl-0{background:#f1f6fb!important;border-top:0;color:#193953;font-weight:700}
+    #pivot-table-container .siaf-exec-table tbody tr.lvl-1{background:#f8fafc!important}
+    #pivot-table-container .siaf-exec-table td{padding-block:9px;border-color:#dce5ef}
+    #pivot-table-container .siaf-exec-table tbody tr:hover td{background:#e7f4f2}
+    #pivot-table-container .siaf-exec-table tbody td:first-child{max-width:460px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle;line-height:1.4}
+    #pivot-table-container .siaf-exec-table td:not(:first-child){vertical-align:middle}
+    #pivot-table-container .siaf-exec-table tfoot td:first-child{white-space:normal;overflow-wrap:anywhere}
+    #pivot-table-container .siaf-exec-table tbody tr.lvl-0 td:first-child{border-left:3px solid #80b9b2}
+    #pivot-table-container .siaf-exec-table tfoot td{background:#193953;padding-block:10px}
+    #pivot-table-container [data-toggle-group]{min-width:21px;min-height:21px}
+    #management-card,#motor-audit-card,#auto-report-card,#investment-portfolio-card{border-radius:10px}
+    #auto-report-form input:not([type=checkbox]),#auto-report-form select{min-height:39px}
+    #auto-report-preview .report-doc{margin:18px auto;background:white;color:#142033;box-shadow:0 6px 22px #172a4530}
+    #auto-report-preview .report-doc .doc-institution{text-align:center;font-weight:700;font-size:11pt}
+    #auto-report-preview .report-doc .doc-office{text-align:center;color:#475569;font-size:10pt}
+    #auto-report-preview .report-doc .doc-signature{margin:24mm auto 0;text-align:center;border-top:1px solid #64748b;max-width:95mm;padding-top:3mm}
+    #exit-presentation{display:none}
+    body.presentation-mode #exit-presentation{display:block;position:fixed;right:15px;bottom:15px;z-index:60;border:1px solid #80b9b2;border-radius:7px;background:#193953;color:white;padding:9px 14px;font:600 12px Inter,sans-serif}
+    button:not(:disabled):focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #0ea5a3!important;outline-offset:2px}
+    button:disabled{cursor:not-allowed}
+    body.dark-mode{--ux-panel:#1e293b;--ux-line:#35465b;--ux-muted:#b9c9db}
+    body.dark-mode #context-bar{background:#172033;border-color:#334155}
+    body.dark-mode .tool-menu,body.dark-mode .tool-nav>button,body.dark-mode .tool-group summary,body.dark-mode .scope-grid>div{background:#24334a;color:#d9e6f7;border-color:#475569}
+    body.dark-mode .tool-menu button{color:#d9e6f7}
+    body.dark-mode .tool-menu button:hover,body.dark-mode .tool-nav>button:hover,body.dark-mode .tool-group summary:hover{background:#35516a;color:white}
+    body.dark-mode .tool-menu #btn-reset-all{color:#fda4af}
+    body.dark-mode .scope-grid>div>span:first-child,body.dark-mode #ctx-brecha-top{color:#b9c9db}
+    body.dark-mode #ctx-avance-top{color:#6ee7b7}
+    body.dark-mode .kpi-grid .num-col{color:#eaf4ff}
+    body.dark-mode .kpi-grid>div:nth-child(4)>div:nth-child(2){color:#6ee7b7}
+    body.dark-mode .kpi-grid>div:nth-child(5)>div:nth-child(2){color:#fda4af}
+    body.dark-mode #pivot-table-container .siaf-exec-table tbody tr.lvl-0{background:#233a54!important;color:#f1f5f9}
+    body.dark-mode #pivot-table-container .siaf-exec-table tbody tr.lvl-1{background:#1e293b!important}
+    body.dark-mode #pivot-table-container .siaf-exec-table tbody tr:hover td{background:#314966}
+    body.dark-mode #auto-report-preview .report-doc{background:white;color:#142033}
+    @media(max-width:1350px){.app-masthead{grid-template-columns:minmax(0,1fr)}.header-tools{grid-column:1;grid-row:2;justify-content:flex-start}.module-nav{grid-row:3}.scope-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.scope-grid>div:nth-child(1),.scope-grid>div:nth-child(2){grid-column:span 3}.scope-grid>div:nth-child(3),.scope-grid>div:nth-child(4),.scope-grid>div:nth-child(5){grid-column:span 2}.kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pivot-filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
+    @media(max-width:860px){.scope-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.scope-grid>div:nth-child(n){grid-column:auto}.scope-grid>div:nth-child(5){grid-column:span 2}.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pivot-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-menu{position:static;min-width:0;width:100%;box-shadow:none;margin-top:5px}.tool-group[open]{width:100%}.module-nav button{padding:7px 10px}.kpi-grid>div>div:nth-child(2){font-size:20px}}
+    @media(max-width:520px){.brand-symbol{width:37px;height:37px;padding:9px}.app-masthead{gap:8px}.module-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.module-nav button{font-size:11px}.scope-grid{grid-template-columns:1fr}.scope-grid>div:nth-child(n){grid-column:auto}.kpi-grid{grid-template-columns:1fr}.pivot-filters{grid-template-columns:1fr}.pivot-filters>div{min-width:0}.tool-nav>button,.tool-group summary{font-size:11px}.tool-menu button{font-size:12px}#pivot-table-container .siaf-exec-table th:first-child{min-width:180px;width:180px}#pivot-table-container .siaf-exec-table tbody td:first-child{max-width:200px}#pivot-table-container .siaf-exec-table{min-width:1050px}.scope-count{font-size:10.5px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+    @media print{#exit-presentation,.workspace-title{display:none!important}#pivot-table-container>.overflow-x-auto{max-height:none!important;overflow:visible!important}#pivot-table-container .siaf-exec-table{min-width:0;font-size:8pt}#pivot-table-container .siaf-exec-table th{position:static!important}#pivot-table-container .siaf-exec-table td{position:static!important;padding:3px!important}#pivot-table-container .siaf-exec-table th:first-child{min-width:0!important;width:22%}#pivot-table-container .siaf-exec-table tbody td:first-child{max-width:none}}
+
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -119,61 +243,62 @@
 
   <noscript><p style="padding:12px;background:#fff7ed;color:#9a3412">Este sistema necesita JavaScript habilitado. No se ha procesado ningún reporte.</p></noscript>
   <!-- CABECERA PRINCIPAL -->
-  <header class="bg-slate-950 text-white border-b border-slate-800 px-4 lg:px-6 py-3 no-print">
-    <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-3">
+  <header id="app-header" class="bg-slate-950 text-white border-b border-slate-800 px-4 lg:px-6 py-3 no-print">
+    <div class="app-shell app-masthead">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-blue-600/25 border border-blue-400/40 flex items-center justify-center text-blue-300 font-bold text-sm">SIAF</div>
+        <div class="brand-symbol" aria-hidden="true"><span></span><span></span><span></span></div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 26 (Fase 25C) · Seguridad, arquitectura y rendimiento</span>
+            <span class="release-tag">v4.9.9.3 · Revisión 27 (Fase 25D) · Diseño profesional y usabilidad · Ajuste final</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
           <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Multi-entidad y multi-ejercicio</p>
         </div>
       </div>
 
-      <nav class="flex flex-wrap items-center gap-1 text-xs">
-        <button type="button" data-tab-btn="tab-upload" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">1. Carga &amp; Cortes <span id="badge-count-upload" class="ml-1 px-1.5 py-0.2 rounded bg-slate-900 text-[10px]">0</span></button>
-        <button type="button" data-tab-btn="tab-pivot" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold shadow-xs">2. Reporte Dinámico SIAF</button>
-        <button type="button" data-tab-btn="tab-investments" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">3. Proyectos / CUI <span id="badge-count-inv" class="ml-1 px-1.5 py-0.2 rounded bg-slate-900 text-[10px]">0</span></button>
-        <button type="button" data-tab-btn="tab-analytics" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">4. Analítica &amp; Cierre</button>
-        <button type="button" data-tab-btn="tab-report" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">5. Informe Técnico / A4</button>
-        <button type="button" data-tab-btn="tab-income" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">6. Ingresos</button>
+      <nav class="module-nav" aria-label="Módulos principales">
+        <button type="button" data-tab-btn="tab-upload" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Carga y cortes <span id="badge-count-upload" class="ml-1 px-1.5 py-0.2 rounded bg-slate-900 text-[10px]">0</span></button>
+        <button type="button" data-tab-btn="tab-pivot" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold shadow-xs">Reporte dinámico</button>
+        <button type="button" data-tab-btn="tab-investments" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Proyectos / CUI <span id="badge-count-inv" class="ml-1 px-1.5 py-0.2 rounded bg-slate-900 text-[10px]">0</span></button>
+        <button type="button" data-tab-btn="tab-analytics" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Analítica y cierre</button>
+        <button type="button" data-tab-btn="tab-report" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Informes técnicos</button>
+        <button type="button" data-tab-btn="tab-income" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Ingresos</button>
+        </nav>
+      <div class="header-tools" aria-label="Configuración local">
         <span id="role-status-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-semibold">Edición local</span>
         <button id="btn-security-toggle-ro" type="button" class="px-2.5 py-1.5 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-400/30 font-medium">Pasar a Solo Lectura</button>
         <button id="btn-security-auth" type="button" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold">Protección local</button>
         <button id="btn-theme-toggle" type="button" title="Alternar modo oscuro/claro" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-amber-300 hover:bg-slate-700 border border-slate-700 font-medium">Tema</button>
-      </nav>
+      </div>
     </div>
   </header>
 
   <!-- BARRA DE CONTEXTO -->
   <section id="context-bar" class="bg-slate-900 text-slate-200 border-b border-slate-800 px-4 lg:px-6 py-2.5 no-print">
-    <div class="max-w-[1640px] mx-auto space-y-2">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button id="btn-presentation" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium">Presentación (F9)</button>
-          <button id="btn-quick-report" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 border border-blue-400/30 font-medium">Informes técnicos y gerenciales</button>
-          <button id="btn-quick-management" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/30 font-medium">Tablero ejecutivo</button>
-          <button id="btn-quick-history" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-400/30 font-medium">Seguimiento histórico</button>
-          <button id="btn-quick-fiscal" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Gestión del ejercicio fiscal</button>
-          <button id="btn-quick-multiyear" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/30 font-medium">Análisis multianual</button>
-          <button id="btn-quick-integrated" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Ingresos y gastos</button>
-          <button id="btn-quick-siaf-source" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-400/30 font-medium">Obtener reportes SIAF</button>
-          <button id="btn-quick-programming" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Programación de metas</button>
-          <button id="btn-quick-plan" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Plan de acción</button>
-          <button id="btn-quick-closure" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Proyección y cierre</button>
-          <button id="btn-quick-alerts" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-400/30 font-medium">Alertas <span id="btn-quick-alerts-count" class="font-bold">0</span></button>
-          <button id="btn-quick-reconcile" type="button" class="px-2.5 py-1 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border border-violet-400/30 font-medium">Conciliación SIAF vs MEF</button>
-          <button id="btn-quick-sim" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 border border-blue-400/30 font-medium">Simulador Tipo 003</button>
-          <button id="btn-new-scope" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-800 text-white border border-slate-600 font-medium">Nuevo ámbito / ejercicio</button>
-          <button id="btn-reset-all" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-rose-200 border border-slate-700 font-medium">Restaurar</button>
-          <button id="btn-open-clasificador" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-400/30 font-medium">Clasificador MEF</button>
-          <button id="btn-open-centros" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/30 font-medium">Centros de Costo (sec_func) <span id="badge-metas-count" class="ml-1 px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 font-bold">0</span></button>
-          <button id="btn-backup-export" data-export-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-400/30 font-medium">Respaldar datos</button>
-          <label class="px-2.5 py-1 rounded-lg bg-cyan-900/40 hover:bg-cyan-800/60 text-cyan-200 border border-cyan-500/30 font-medium cursor-pointer">Restaurar respaldo<input id="input-backup-import" type="file" accept=".json" class="hidden" /></label>
-        </div>
+    <div class="app-shell context-shell">
+      <div class="context-tools">
+        <nav class="tool-nav" id="tool-navigation" aria-label="Herramientas de trabajo">
+<button id="btn-quick-management" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/30 font-medium">Tablero ejecutivo</button>
+<button id="btn-quick-alerts" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-400/30 font-medium">Alertas <span id="btn-quick-alerts-count" class="font-bold">0</span></button>
+<button id="btn-quick-report" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 border border-blue-400/30 font-medium">Informes técnicos y gerenciales</button>
+<details class="tool-group"><summary>Gestión y seguimiento</summary><div class="tool-menu"><button id="btn-quick-history" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-400/30 font-medium">Seguimiento histórico</button>
+<button id="btn-quick-fiscal" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Gestión del ejercicio fiscal</button>
+<button id="btn-quick-multiyear" type="button" class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/30 font-medium">Análisis multianual</button>
+<button id="btn-quick-integrated" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Ingresos y gastos</button>
+<button id="btn-quick-programming" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Programación de metas</button>
+<button id="btn-quick-plan" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Plan de acción</button>
+<button id="btn-quick-closure" type="button" class="px-2.5 py-1 rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-200 border border-teal-400/30 font-medium">Proyección y cierre</button></div></details>
+<details class="tool-group"><summary>Control y simulación</summary><div class="tool-menu"><button id="btn-quick-reconcile" type="button" class="px-2.5 py-1 rounded-lg bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border border-violet-400/30 font-medium">Conciliación SIAF vs MEF</button>
+<button id="btn-quick-sim" type="button" class="px-2.5 py-1 rounded-lg bg-blue-600/25 hover:bg-blue-600/40 text-blue-200 border border-blue-400/30 font-medium">Simulador Tipo 003</button></div></details>
+<details class="tool-group"><summary>Datos y catálogos</summary><div class="tool-menu"><button id="btn-quick-siaf-source" type="button" class="px-2.5 py-1 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 text-sky-200 border border-sky-400/30 font-medium">Obtener reportes SIAF</button>
+<button id="btn-new-scope" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-blue-800 text-white border border-slate-600 font-medium">Nuevo ámbito / ejercicio</button>
+<button id="btn-open-clasificador" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600/25 hover:bg-amber-600/40 text-amber-200 border border-amber-400/30 font-medium">Clasificador MEF</button>
+<button id="btn-open-centros" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-400/30 font-medium">Centros de Costo (sec_func) <span id="badge-metas-count" class="ml-1 px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 font-bold">0</span></button></div></details>
+<details class="tool-group"><summary>Respaldo y sesión</summary><div class="tool-menu"><button id="btn-backup-export" data-export-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-400/30 font-medium">Respaldar datos</button>
+<button id="btn-reset-all" data-write-action="true" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-rose-200 border border-slate-700 font-medium">Restaurar / reiniciar sesión</button><button id="btn-restore-backup-ui" data-write-action="true" type="button">Restaurar respaldo</button><input id="input-backup-import" type="file" accept=".json" class="hidden" /></div></details>
+<button id="btn-presentation" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-medium">Presentación (F9)</button>
+</nav>
 
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">Meta Lineal Corte: <strong id="meta-lineal-label" class="text-white">100.0%</strong></span>
@@ -185,18 +310,18 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs pt-1 border-t border-slate-800/80">
+      <div class="scope-grid">
         <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
-          <span class="text-slate-400 shrink-0">Pliego / UE:</span>
-          <input id="ctx-pliego" type="text" placeholder="Se autocompleta al cargar" class="bg-transparent text-white font-semibold w-full focus:outline-none placeholder-slate-500" />
+          <span class="text-slate-400 shrink-0">Pliego:</span>
+          <input id="ctx-pliego" aria-label="Pliego" type="text" placeholder="Se autocompleta al cargar" class="bg-transparent text-white font-semibold w-full focus:outline-none placeholder-slate-500" />
         </div>
         <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
           <span class="text-slate-400 shrink-0">UE:</span>
-          <input id="ctx-ue" type="text" placeholder="Unidad Ejecutora" class="bg-transparent text-emerald-300 font-semibold w-full focus:outline-none placeholder-slate-500" />
+          <input id="ctx-ue" aria-label="Unidad ejecutora" type="text" placeholder="Unidad Ejecutora" class="bg-transparent text-emerald-300 font-semibold w-full focus:outline-none placeholder-slate-500" />
         </div>
         <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
           <span class="text-slate-400 shrink-0">Año:</span>
-          <select id="ctx-anio" class="bg-slate-800 text-white font-semibold w-full focus:outline-none">
+          <select id="ctx-anio" aria-label="Ejercicio fiscal" class="bg-slate-800 text-white font-semibold w-full focus:outline-none">
             <option value="2100">2100</option>
             <option value="2099">2099</option>
             <option value="2098">2098</option>
@@ -302,7 +427,7 @@
         </div>
         <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
           <span class="text-slate-400 shrink-0">Corte:</span>
-          <select id="ctx-corte" class="bg-slate-800 text-white font-semibold w-full focus:outline-none">
+          <select id="ctx-corte" aria-label="Mes de corte" class="bg-slate-800 text-white font-semibold w-full focus:outline-none">
             <option value="01">Enero (Meta 8.3%)</option>
             <option value="02">Febrero (Meta 16.7%)</option>
             <option value="03">Marzo (Meta 25.0%)</option>
@@ -326,6 +451,7 @@
     </div>
   </section>
 
+  <button id="exit-presentation" type="button" aria-label="Salir del modo presentación">Salir de presentación (F9)</button>
   <!-- BANNER SIMULACIÓN ACTIVA -->
   <div id="sim-active-banner" class="hidden px-4 lg:px-6 pt-3 no-print">
     <div class="max-w-[1640px] mx-auto px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs flex flex-wrap items-center justify-between gap-2">
@@ -336,7 +462,12 @@
 
   <!-- KPIs -->
   <section id="expense-kpis" class="px-4 lg:px-6 pt-4 no-print">
-    <div class="max-w-[1640px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    <div class="app-shell">
+      <div class="expense-scope" aria-live="polite">
+        <div><h2>Resumen de ejecución del gasto</h2><p id="ux-scope-status">Sin reporte de gastos cargado.</p></div>
+        <span id="ux-scope-count" class="scope-count">0 registros</span>
+      </div>
+      <div class="kpi-grid">
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
         <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500"><span>PIM VIGENTE (MODIFICADO)</span><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">PIA: <span id="kpi-pia">N/D</span></span></div>
         <div id="kpi-pim" class="text-lg font-bold text-slate-900 num-col mt-2">N/D</div>
@@ -362,14 +493,14 @@
         <div id="kpi-riesgo-ro" class="text-lg font-bold text-rose-700 num-col mt-2">N/D</div>
         <div class="flex items-center justify-between text-[11px] text-slate-500 mt-2"><span title="Suma de diferencias positivas Devengado menos Girado de partidas con datos de giro. Si faltan, el indicador es parcial o no disponible.">Deuda Flotante (Dev-Gir):</span><span id="kpi-deuda-flotante" class="font-semibold text-rose-700 num-col">N/D</span></div>
       </div>
-    </div>
+    </div></div>
   </section>
 
   <div id="settings-storage-status" class="hidden mx-4 lg:mx-6 mt-3 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold" role="status" aria-live="polite"><span id="settings-storage-message"></span> <button id="settings-storage-recovery" class="hidden underline ml-2" data-export-action="true">Descargar cambios no guardados (JSON privado)</button></div>
   <div id="release-context-warning" class="hidden mx-4 lg:mx-6 mt-3 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold" role="status" aria-live="polite"></div>
   <!-- CONTENIDO PRINCIPAL -->
   <main class="flex-1 px-4 lg:px-6 py-4">
-    <div class="max-w-[1640px] mx-auto space-y-5">
+    <div class="app-shell main-shell space-y-5">
 
       <!-- PESTAÑA 1 -->
       <div id="tab-upload" data-tab-panel class="hidden space-y-6">
@@ -476,8 +607,9 @@
 
       <!-- PESTAÑA 2 -->
       <div id="tab-pivot" data-tab-panel class="space-y-4">
+        <div class="workspace-title"><div><h2>Reporte dinámico SIAF</h2><p id="ux-filter-status" aria-live="polite">Sin filtros activos.</p></div><button id="ux-go-load" type="button" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold">Cargar reporte</button></div>
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
-          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <div class="pivot-modes" role="group" aria-label="Agrupar o cambiar vista">
             <button type="button" data-pivot-mode="generica" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold">Por Genérica</button>
             <button type="button" data-pivot-mode="fuente" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Por Fuente Financiamiento</button>
             <button type="button" data-pivot-mode="programa" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Por Programa Presupuestal</button>
@@ -499,8 +631,8 @@
             </div>
             <div class="flex items-center gap-1.5">
               <span class="text-slate-500">Ordenar:</span>
-              <select id="pivot-sort-by" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 font-medium">
-                <option value="label_asc" selected>Código / Alfabético</option>
+              <select id="pivot-sort-by" aria-label="Orden de resultados" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 font-medium">
+                <option value="label_asc" selected>Código / nombre (orden natural)</option>
                 <option value="pim_desc">Mayor PIM</option>
                 <option value="dev_desc">Mayor Devengado</option>
                 <option value="avance_asc">Menor % Avance</option>
@@ -509,15 +641,15 @@
               </select>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2 text-xs pt-2 border-t border-slate-100">
-            <input id="filter-search" type="text" placeholder="Buscar partidas (2.1.1.13, 2.3.2.9)..." class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
-            <select id="filter-fuente" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Fuente: TODAS</option></select>
-            <select id="filter-programa" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Prog. Pptal: TODOS</option></select>
-            <select id="filter-generica" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Genérica: TODAS</option></select>
-            <select id="filter-organo" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Órgano / Dirección: TODOS</option></select>
-            <select id="filter-meta" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Meta / Área: TODAS</option></select>
+          <div class="pivot-filters">
+            <input id="filter-search" aria-label="Buscar partida o meta" type="text" placeholder="Buscar partidas (2.1.1.13, 2.3.2.9)..." class="border border-slate-300 rounded-lg px-2.5 py-1.5" />
+            <select id="filter-fuente" aria-label="Fuente de financiamiento" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Fuente: TODAS</option></select>
+            <select id="filter-programa" aria-label="Programa presupuestal" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Prog. Pptal: TODOS</option></select>
+            <select id="filter-generica" aria-label="Genérica de gasto" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Genérica: TODAS</option></select>
+            <select id="filter-organo" aria-label="Órgano o dirección" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Órgano / Dirección: TODOS</option></select>
+            <select id="filter-meta" aria-label="Meta o área" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Meta / Área: TODAS</option></select>
             <div class="flex gap-1.5">
-              <select id="filter-semaforo" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 w-full"><option value="ALL">Semáforo: Todos</option><option value="GREEN">Verde (&ge; 65%)</option><option value="AMBER">Ámbar (40% - 64.9%)</option><option value="RED">Rojo (&lt; 40%)</option><option value="ND">N/D (sin base válida)</option></select>
+              <select id="filter-semaforo" aria-label="Semáforo de ejecución" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 w-full"><option value="ALL">Semáforo: Todos</option><option value="GREEN">Verde (&ge; 65%)</option><option value="AMBER">Ámbar (40% - 64.9%)</option><option value="RED">Rojo (&lt; 40%)</option><option value="ND">N/D (sin base válida)</option></select>
               <button id="btn-reset-filters" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-semibold text-slate-700 shrink-0">Limpiar</button>
             </div>
           </div>
@@ -684,6 +816,14 @@
               <label class="space-y-1 block text-slate-700 font-medium lg:col-span-2">Asunto (opcional, se propone según el tipo de informe)<input name="subject" maxlength="300" class="block w-full border border-slate-300 rounded-lg p-2"></label>
               <label class="space-y-1 block text-slate-700 font-medium lg:col-span-3 sm:col-span-2">Referencia documental o normativa verificada<textarea name="reference" rows="2" maxlength="2000" class="block w-full border border-slate-300 rounded-lg p-2" placeholder="Consigne documentos o normas aplicables previamente verificados."></textarea></label>
             </div>
+            <details class="border border-slate-200 rounded-lg p-3">
+              <summary class="cursor-pointer font-semibold text-slate-700">Encabezado institucional y espacio para firma (opcional)</summary>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                <label class="block text-slate-700">Denominación institucional<input name="institution" maxlength="240" class="mt-1 block w-full border border-slate-300 rounded-lg p-2" placeholder="Nombre que desea consignar"></label>
+                <label class="block text-slate-700">Oficina o unidad orgánica<input name="office" maxlength="180" class="mt-1 block w-full border border-slate-300 rounded-lg p-2" placeholder="Ej. Oficina de Planeamiento y Presupuesto"></label>
+                <label class="flex gap-2 items-center sm:col-span-2"><input type="checkbox" name="signature"> Reservar espacio para firma y revisión del responsable (no firma ni sella el informe).</label>
+              </div>
+            </details>
             <details class="border border-slate-200 rounded-lg p-3">
               <summary class="cursor-pointer font-semibold text-slate-700">Antecedentes, conclusiones y recomendaciones adicionales</summary>
               <div class="grid gap-2 mt-3">
@@ -971,7 +1111,7 @@
         const widths=keys.map(k=>{let len=Math.max(12,k.length+2),numeric=false,hasText=false;
           for(const r of records){const v=r[k];if(typeof v==='number'&&Number.isFinite(v)){numeric=true;len=Math.max(len,columnType(k)==='money'?Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).length+5:15);}
             else if(v!==null&&v!==undefined&&v!==''){hasText=true;len=Math.max(len,Math.min(72,txt(v).length+3));}}
-          return spec.columnWidths?.[k]??(hasText?Math.min(72,Math.max(16,len)):numeric?Math.min(28,Math.max(15,len)):Math.min(42,len));
+          return spec.columnWidths?.[k]??Math.max(spec.minColumnWidths?.[k]??0,hasText?Math.min(72,Math.max(16,len)):numeric?Math.min(28,Math.max(15,len)):Math.min(42,len));
         });
         const allWidth=widths.reduce((a,b)=>a+b,0);
         const headingRows=[spec.title||spec.name,[spec.subtitle,ctx.entity].filter(Boolean).join('\n'),ctx.period,ctx.source,spec.note??ctx.note];
@@ -2097,6 +2237,52 @@
       return { getAuditFlags, computeTotals, detectAnomalies, renderMonthlyChart, isRO, positiveBalance, formatFloatingDebt, formatRiskRO, computeProjection, phaseSummary, formatCoverage, exportPhase, monthlyCoverage, treasurySummary };
     })();
 
+    // Fase 25D: contexto de la vista, sin modificar datos ni fórmulas.
+    window.SIAF_UX = (() => {
+      const filters={fuente:'Fuente',programa:'Programa',generica:'Genérica',organo:'Órgano',meta:'Meta',semSemaphore:'Semáforo',search:'Búsqueda'};
+      const audit={ZERO_DEV:'0% avance',CUELLO_LOG:'Cuello logístico',CUELLO_CONT:'Cuello contractual',CUELLO_CONF:'Cuello conformidad',DEUDA_FLOT:'Deuda flotante',INCONS:'Inconsistencias'};
+      function describe(state,rows,simulated=false){
+        const active=Object.entries(filters).filter(([k])=>String(state.filters?.[k]??'').trim()&&(k==='search'||state.filters[k]!=='ALL')).map(([k,name])=>name+': '+String(state.filters[k]).trim());
+        if(state.auditFilter&&state.auditFilter!=='ALL')active.push('Auditoría: '+(audit[state.auditFilter]||state.auditFilter));
+        const base=state.rawRows?.length||0,shown=rows?.length||0,demo=state.diagnostics?.lastFileType==='DEMO'||state.rawRows?.some(r=>String(r.id||'').startsWith('demo_'));
+        const scope=!base?'Sin reporte de gastos cargado':(demo?'Demostración (datos ficticios)':simulated?'Escenario hipotético (simulación activa)':'Reporte real')+' · '+(active.length?'vista filtrada':'reporte completo');
+        return {scope,count:shown+' de '+base+' registros',filters:active.length?'Filtros: '+active.join(' · '):'Sin filtros activos',active:active.length};
+      }
+      function sync(state,rows,simulated){
+        const d=describe(state,rows,simulated);
+        const put=(id,value)=>{const e=document.getElementById(id);if(e)e.textContent=value;};
+        put('ux-scope-status',d.scope);
+        for(const [id,key] of [['ctx-pliego','pliego'],['ctx-ue','ue']]){const e=document.getElementById(id);if(e)e.title=String(state.entityInfo?.[key]||'');}
+        document.querySelectorAll('[data-pivot-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pivotMode===(state.pivotMode||'generica'))));put('ux-scope-count',d.count);put('ux-filter-status',d.filters+' · '+d.count);
+        const load=document.getElementById('ux-go-load');if(load)load.classList.toggle('hidden',Boolean(state.rawRows?.length));
+        document.querySelectorAll('[data-tab-btn]').forEach(b=>b.setAttribute('aria-current',b.dataset.tabBtn===state.activeTab?'page':'false'));
+        document.querySelectorAll('[data-audit-filter]').forEach(b=>{const on=b.dataset.auditFilter===(state.auditFilter||'ALL');b.setAttribute('aria-pressed',String(on));});
+        document.querySelectorAll('[data-scale-btn]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.scaleBtn)===(state.scaleFactor||1))));
+      }
+      function makeNotifier(getContainer,createElement,schedule){
+        const pending=new Set();
+        const colors={success:'bg-emerald-600 text-white',error:'bg-rose-600 text-white',warning:'bg-amber-500 text-slate-950',info:'bg-slate-900 text-white border border-slate-700'};
+        return (msg,type='info')=>{
+          const cont=getContainer();if(!cont)return;
+          const key=JSON.stringify([type,String(msg)]);if(pending.has(key))return;
+          const t=createElement('div');t.className='siaf-toast '+(colors[type]||colors.info);t.textContent=String(msg);
+          cont.appendChild(t);pending.add(key);
+          schedule(()=>{t.style.opacity='0';schedule(()=>{t.remove();pending.delete(key);},260);},2800);
+        };
+      }
+      function bind(){
+        const menu=()=>Array.from(document.querySelectorAll('.tool-group'));
+        function close(except){menu().forEach(m=>{if(m!==except)m.open=false;});}
+        menu().forEach(m=>m.addEventListener('toggle',()=>{if(m.open)close(m);}));
+        document.addEventListener('click',e=>{const group=e.target.closest?.('.tool-group');if(!group||e.target.closest?.('button'))close();});
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'){const open=menu().find(m=>m.open);if(open){close();open.querySelector('summary')?.focus();}}});
+        document.getElementById('btn-restore-backup-ui')?.addEventListener('click',()=>{if(!window.state.readonly&&!window.state.backupBusy)document.getElementById('input-backup-import')?.click();});
+        document.getElementById('exit-presentation')?.addEventListener('click',()=>document.body.classList.remove('presentation-mode'));
+        document.getElementById('ux-go-load')?.addEventListener('click',()=>document.querySelector('[data-tab-btn="tab-upload"]')?.click());
+      }
+      return {describe,sync,bind,makeNotifier};
+    })();
+
     window.SIAF_PIVOT = (() => {
       const { parseNum, formatMoney, getSemaphoreHtml, escapeHtml } = window.SIAF_UTILS;
       const { MONTH_NAMES } = window.SIAF_CONFIG;
@@ -2158,8 +2344,8 @@
           }
         }
         const sortNodes = (arr, isRoot = false) => {
-          if (!isRoot) return arr.sort((a, b) => String(a.label).localeCompare(String(b.label)));
-          if (sortBy === 'label_asc') arr.sort((a, b) => String(a.label).localeCompare(String(b.label)));
+          if (!isRoot) return arr.sort((a, b) => String(a.label).localeCompare(String(b.label),"es",{numeric:true,sensitivity:"base"}));
+          if (sortBy === 'label_asc') arr.sort((a, b) => String(a.label).localeCompare(String(b.label),"es",{numeric:true,sensitivity:"base"}));
           else if (sortBy === 'pim_desc') arr.sort((a, b) => b.pim - a.pim);
           else if (sortBy === 'dev_desc') arr.sort((a, b) => b.devengado - a.devengado);
           else if (sortBy === 'avance_asc') arr.sort((a, b) => (a.avDev===null)-(b.avDev===null)||a.avDev-b.avDev);
@@ -2204,13 +2390,13 @@
         const isExp = expandedSet.has(node.key);
         const indentPx = 10 + lvl * 18;
         const arrow = expandable && hasChildren
-          ? `<button type="button" data-toggle-group="${encodeURIComponent(node.key)}" class="mr-1.5 inline-flex items-center justify-center w-4 h-4 rounded ${lvl === 0 ? 'bg-slate-800 text-white hover:bg-blue-700' : 'bg-white border border-slate-300 hover:bg-blue-100 text-slate-700'} font-bold text-[10px]">${isExp ? '▾' : '▸'}</button>`
+          ? `<button type="button" data-toggle-group="${encodeURIComponent(node.key)}" aria-expanded="${isExp}" aria-label="${isExp?'Contraer':'Expandir'} ${escapeHtml(node.label)}" class="mr-1.5 inline-flex items-center justify-center w-4 h-4 rounded ${lvl === 0 ? 'bg-slate-800 text-white hover:bg-blue-700' : 'bg-white border border-slate-300 hover:bg-blue-100 text-slate-700'} font-bold text-[10px]">${isExp ? '▾' : '▸'}</button>`
           : (lvl > 0 ? '<span class="mr-1.5 text-slate-400 font-normal">↳</span>' : '');
         const rowStyleClass = `lvl-${Math.min(lvl, 3)} hover:bg-blue-50/70`;
         const detailTargetKey = lvl === 0 ? node.key : (node.metaCode || node.key);
         const detailTargetGroup = lvl === 0 ? groupBy : 'meta';
         const labelContent = `<span class="cursor-pointer hover:text-blue-700 hover:underline" data-open-detail="${encodeURIComponent(detailTargetKey)}" data-detail-group="${detailTargetGroup}">${escapeHtml(node.label)}</span>${hasChildren || lvl === 0 ? ` <span class="text-slate-400 font-normal">(${node.count})</span>` : ''}`;
-        const rowHtml = `<tr class="${rowStyleClass}"><td class="pr-3 py-1.5 max-w-[440px] truncate" style="padding-left:${indentPx}px" title="${escapeHtml(node.label)}">${arrow}${labelContent}</td><td class="px-2 py-1.5 num-col">${formatMoney(node.pia)}</td><td class="px-2 py-1.5 num-col ${lvl <= 2 ? 'font-semibold' : ''}">${formatMoney(node.pim)}</td><td class="px-2 py-1.5 num-col text-blue-700">${formatMoney(node.certificado)}</td><td class="px-2 py-1.5 num-col text-indigo-700">${formatMoney(node.compromisoAnual)}</td><td class="px-2 py-1.5 num-col">${window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(node.rawItems||[],'compromiso'))}</td><td class="px-2 py-1.5 num-col text-emerald-700 font-semibold">${formatMoney(node.devengado)}</td><td class="px-2 py-1.5 num-col text-amber-700">${formatMoney(node.pimSinCert)}</td><td class="px-2 py-1.5 num-col text-rose-700">${formatMoney(node.pimPorEjec)}</td><td class="px-2 py-1.5 num-col">${getSemaphoreHtml(node.avCert, false)}</td><td class="px-2 py-1.5 num-col">${getSemaphoreHtml(node.avCanual, false)}</td><td class="px-2 py-1.5 num-col">${getSemaphoreHtml(node.avDev, lvl === 0)}</td><td class="px-2 py-1.5 num-col text-blue-700 ${node.certMenosCanual < 0 ? '!text-rose-700 font-bold' : ''}">${formatMoney(node.certMenosCanual)}</td><td class="px-2 py-1.5 num-col text-purple-800">${formatMoney(node.canualMenosDev)}</td></tr>`;
+        const rowHtml = `<tr class="${rowStyleClass}"><td class="pr-3 py-1.5 pivot-label-cell" style="padding-left:${indentPx}px" title="${escapeHtml(node.label)}">${arrow}${labelContent}</td><td class="px-2 py-1.5 num-col">${formatMoney(node.pia)}</td><td class="px-2 py-1.5 num-col ${lvl <= 2 ? 'font-semibold' : ''}">${formatMoney(node.pim)}</td><td class="px-2 py-1.5 num-col text-blue-700">${formatMoney(node.certificado)}</td><td class="px-2 py-1.5 num-col text-indigo-700">${formatMoney(node.compromisoAnual)}</td><td class="px-2 py-1.5 num-col">${window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(node.rawItems||[],'compromiso'))}</td><td class="px-2 py-1.5 num-col text-emerald-700 font-semibold">${formatMoney(node.devengado)}</td><td class="px-2 py-1.5 num-col text-amber-700">${formatMoney(node.pimSinCert)}</td><td class="px-2 py-1.5 num-col text-rose-700">${formatMoney(node.pimPorEjec)}</td><td class="px-2 py-1.5 num-col">${getSemaphoreHtml(node.avCert, false)}</td><td class="px-2 py-1.5 num-col">${getSemaphoreHtml(node.avCanual, false)}</td><td class="px-2 py-1.5 num-col">${getSemaphoreHtml(node.avDev, lvl === 0)}</td><td class="px-2 py-1.5 num-col text-blue-700 ${node.certMenosCanual < 0 ? '!text-rose-700 font-bold' : ''}">${formatMoney(node.certMenosCanual)}</td><td class="px-2 py-1.5 num-col text-purple-800">${formatMoney(node.canualMenosDev)}</td></tr>`;
         return rowHtml + ((expandable && isExp && hasChildren) ? node.children.map((ch, cIdx) => renderTreeNodeRows(ch, cIdx, expandable, expandedSet, groupBy)).join('') : '');
       }
       function renderExecutive13ColTable(containerId, rows = [], groupBy = 'generica', sortBy = 'label_asc', firstColLabel = 'Clasificador / Agrupación', opts = {}) {
@@ -2218,7 +2404,7 @@
         const grouped = groupRows(rows, groupBy, sortBy, Boolean(opts.consolidarEspecifica));
         if (!grouped.length) { el.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 border border-slate-200 rounded-xl bg-slate-50">Sin datos para mostrar con los filtros seleccionados.</div>`; return; }
         const t=window.SIAF_ANALYTICS.computeTotals(rows),tot=Object.fromEntries(Object.entries(t.coverage).map(([k,c])=>[k,c.value]));
-        el.innerHTML = `<div class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left min-w-[250px]">${firstColLabel}</th><th class="px-2 py-2 text-right">PIA</th><th class="px-2 py-2 text-right">PIM</th><th class="px-2 py-2 text-right">CERTIFICADO</th><th class="px-2 py-2 text-right">COMP.<br/>ANUAL</th><th class="px-2 py-2 text-right">COMPROMISO</th><th class="px-2 py-2 text-right">DEVENGADO</th><th class="px-2 py-2 text-right">PIM - Cert.</th><th class="px-2 py-2 text-right">PIM - Dev.</th><th class="px-2 py-2 text-right">AVANCE<br/>CERT.</th><th class="px-2 py-2 text-right">AVANCE<br/>C.ANUAL</th><th class="px-2 py-2 text-right">AVANCE<br/>DEVENG.</th><th class="px-2 py-2 text-right">CERTIF.-<br/>C.ANUAL</th><th class="px-2 py-2 text-right">C.ANUAL-<br/>DEVENG</th></tr></thead><tbody>${grouped.map((g, idx) => renderTreeNodeRows(g, idx, Boolean(opts.expandable), window.state.expandedKeys || new Set(), groupBy)).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL VISTA FILTRADA (${rows.length} partidas)</td><td class="px-2 py-2 num-col">${formatMoney(tot.pia)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.pim)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.certificado)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.compromisoAnual)}</td><td class="px-2 py-2 num-col">${window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(rows,'compromiso'))}</td><td class="px-2 py-2 num-col text-emerald-300">${formatMoney(tot.devengado)}</td><td class="px-2 py-2 num-col text-amber-300">${formatMoney(U.moneyDiff(tot.pim,tot.certificado))}</td><td class="px-2 py-2 num-col text-rose-300">${formatMoney(U.moneyDiff(tot.pim,tot.devengado))}</td><td class="px-2 py-2 num-col">${U.pct(U.ratio(tot.certificado,tot.pim))}</td><td class="px-2 py-2 num-col">${U.pct(U.ratio(tot.compromisoAnual,tot.pim))}</td><td class="px-2 py-2 num-col text-emerald-300">${U.pct(U.ratio(tot.devengado,tot.pim))}</td><td class="px-2 py-2 num-col">${formatMoney(U.moneyDiff(tot.certificado,tot.compromisoAnual))}</td><td class="px-2 py-2 num-col">${formatMoney(U.moneyDiff(tot.compromisoAnual,tot.devengado))}</td></tr></tfoot></table></div>`;
+        el.innerHTML = `<div tabindex="0" role="region" aria-label="Tabla de ejecución presupuestal desplazable" class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left min-w-[250px]">${firstColLabel}</th><th class="px-2 py-2 text-right">PIA</th><th class="px-2 py-2 text-right">PIM</th><th class="px-2 py-2 text-right">CERTIFICADO</th><th class="px-2 py-2 text-right">COMP.<br/>ANUAL</th><th class="px-2 py-2 text-right">COMPROMISO</th><th class="px-2 py-2 text-right">DEVENGADO</th><th class="px-2 py-2 text-right">PIM - Cert.</th><th class="px-2 py-2 text-right">PIM - Dev.</th><th class="px-2 py-2 text-right">AVANCE<br/>CERT.</th><th class="px-2 py-2 text-right">AVANCE<br/>C.ANUAL</th><th class="px-2 py-2 text-right">AVANCE<br/>DEVENG.</th><th class="px-2 py-2 text-right">CERTIF.-<br/>C.ANUAL</th><th class="px-2 py-2 text-right">C.ANUAL-<br/>DEVENG</th></tr></thead><tbody>${grouped.map((g, idx) => renderTreeNodeRows(g, idx, Boolean(opts.expandable), window.state.expandedKeys || new Set(), groupBy)).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL VISTA FILTRADA (${rows.length} partidas)</td><td class="px-2 py-2 num-col">${formatMoney(tot.pia)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.pim)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.certificado)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.compromisoAnual)}</td><td class="px-2 py-2 num-col">${window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(rows,'compromiso'))}</td><td class="px-2 py-2 num-col text-emerald-300">${formatMoney(tot.devengado)}</td><td class="px-2 py-2 num-col text-amber-300">${formatMoney(U.moneyDiff(tot.pim,tot.certificado))}</td><td class="px-2 py-2 num-col text-rose-300">${formatMoney(U.moneyDiff(tot.pim,tot.devengado))}</td><td class="px-2 py-2 num-col">${U.pct(U.ratio(tot.certificado,tot.pim))}</td><td class="px-2 py-2 num-col">${U.pct(U.ratio(tot.compromisoAnual,tot.pim))}</td><td class="px-2 py-2 num-col text-emerald-300">${U.pct(U.ratio(tot.devengado,tot.pim))}</td><td class="px-2 py-2 num-col">${formatMoney(U.moneyDiff(tot.certificado,tot.compromisoAnual))}</td><td class="px-2 py-2 num-col">${formatMoney(U.moneyDiff(tot.compromisoAnual,tot.devengado))}</td></tr></tfoot></table></div>`;
       }
       function renderTreasuryTable(containerId, rows = [], sortBy = 'label_asc') {
         const el = document.getElementById(containerId); if (!el) return;
@@ -2226,7 +2412,7 @@
         if (!grouped.length) { el.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Sin datos.</div>`; return; }
         const analytics=window.SIAF_ANALYTICS,tot=analytics.computeTotals(rows);
         const totalTreasury=analytics.treasurySummary(rows),fmt=analytics.formatCoverage;
-        el.innerHTML = `<div class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left">GENÉRICA / AGRUPACIÓN</th><th class="px-2 py-2 text-right">PIM</th><th class="px-2 py-2 text-right">DEVENGADO</th><th class="px-2 py-2 text-right">GIRADO</th><th class="px-2 py-2 text-right">PAGADO</th><th class="px-2 py-2 text-right">DEUDA FLOTANTE</th><th class="px-2 py-2 text-right">POR PAGAR</th><th class="px-2 py-2 text-right">% GIRO</th></tr></thead><tbody>${grouped.map(g => { const measures=analytics.treasurySummary(g.rawItems||[]); return `<tr class="hover:bg-blue-50/50"><td class="px-3 py-1.5 font-semibold text-slate-900 cursor-pointer hover:text-blue-700 hover:underline" data-open-detail="${encodeURIComponent(g.key)}" data-detail-group="generica">${escapeHtml(g.label)}</td><td class="px-2 py-1.5 num-col">${formatMoney(g.pim)}</td><td class="px-2 py-1.5 num-col text-emerald-700 font-semibold">${formatMoney(g.devengado)}</td><td class="px-2 py-1.5 num-col text-blue-700 font-semibold">${fmt(measures.girado)}</td><td class="px-2 py-1.5 num-col">${fmt(measures.pagado)}</td><td class="px-2 py-1.5 num-col ${measures.deuda.amount > 0 ? 'text-rose-700 font-bold' : ''}">${fmt(measures.deuda)}</td><td class="px-2 py-1.5 num-col">${fmt(measures.pendiente)}</td><td class="px-2 py-1.5 num-col">${measures.giro}</td></tr>`; }).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL GENERAL (${rows.length} partidas)</td><td class="px-2 py-2 num-col">${formatMoney(tot.pim)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.devengado)}</td><td class="px-2 py-2 num-col">${fmt(totalTreasury.girado)}</td><td class="px-2 py-2 num-col">${fmt(totalTreasury.pagado)}</td><td class="px-2 py-2 num-col text-rose-300">${fmt(totalTreasury.deuda)}</td><td class="px-2 py-2 num-col">${fmt(totalTreasury.pendiente)}</td><td class="px-2 py-2 num-col">${totalTreasury.giro}</td></tr></tfoot></table></div>`;
+        el.innerHTML = `<div tabindex="0" role="region" aria-label="Tabla de ejecución presupuestal desplazable" class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left">GENÉRICA / AGRUPACIÓN</th><th class="px-2 py-2 text-right">PIM</th><th class="px-2 py-2 text-right">DEVENGADO</th><th class="px-2 py-2 text-right">GIRADO</th><th class="px-2 py-2 text-right">PAGADO</th><th class="px-2 py-2 text-right">DEUDA FLOTANTE</th><th class="px-2 py-2 text-right">POR PAGAR</th><th class="px-2 py-2 text-right">% GIRO</th></tr></thead><tbody>${grouped.map(g => { const measures=analytics.treasurySummary(g.rawItems||[]); return `<tr class="hover:bg-blue-50/50"><td class="px-3 py-1.5 font-semibold text-slate-900 cursor-pointer hover:text-blue-700 hover:underline" data-open-detail="${encodeURIComponent(g.key)}" data-detail-group="generica">${escapeHtml(g.label)}</td><td class="px-2 py-1.5 num-col">${formatMoney(g.pim)}</td><td class="px-2 py-1.5 num-col text-emerald-700 font-semibold">${formatMoney(g.devengado)}</td><td class="px-2 py-1.5 num-col text-blue-700 font-semibold">${fmt(measures.girado)}</td><td class="px-2 py-1.5 num-col">${fmt(measures.pagado)}</td><td class="px-2 py-1.5 num-col ${measures.deuda.amount > 0 ? 'text-rose-700 font-bold' : ''}">${fmt(measures.deuda)}</td><td class="px-2 py-1.5 num-col">${fmt(measures.pendiente)}</td><td class="px-2 py-1.5 num-col">${measures.giro}</td></tr>`; }).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL GENERAL (${rows.length} partidas)</td><td class="px-2 py-2 num-col">${formatMoney(tot.pim)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.devengado)}</td><td class="px-2 py-2 num-col">${fmt(totalTreasury.girado)}</td><td class="px-2 py-2 num-col">${fmt(totalTreasury.pagado)}</td><td class="px-2 py-2 num-col text-rose-300">${fmt(totalTreasury.deuda)}</td><td class="px-2 py-2 num-col">${fmt(totalTreasury.pendiente)}</td><td class="px-2 py-2 num-col">${totalTreasury.giro}</td></tr></tfoot></table></div>`;
       }
       function renderMonthlyMatrixTable(containerId, rows = [], sortBy = 'label_asc') {
         const el = document.getElementById(containerId); if (!el) return;
@@ -2235,7 +2421,7 @@
         const analytics=window.SIAF_ANALYTICS,coverage=analytics.monthlyCoverage(rows),total=analytics.computeTotals(rows);
         const cut=Number(window.state.entityInfo?.corte)||12;
         const monthlyCell=(c,i)=>i>=cut?'No aplica':c.counts[i]===0?'—':formatMoney(c.totals[i])+(c.counts[i]<c.rows?' *':'');
-        el.innerHTML = `<div class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left min-w-[220px]">GENÉRICA</th>${MONTH_NAMES.map(m => `<th class="px-2 py-2 text-right">${m}</th>`).join('')}<th class="px-2 py-2 text-right">DEV. ACUM.</th></tr></thead><tbody>${grouped.map(g => {const c=analytics.monthlyCoverage(g.rawItems||[]);return `<tr class="hover:bg-blue-50/50"><td class="px-3 py-1.5 font-semibold text-slate-900 cursor-pointer hover:text-blue-700 hover:underline" data-open-detail="${encodeURIComponent(g.key)}" data-detail-group="generica">${escapeHtml(g.label)}</td>${c.totals.map((_,i)=>`<td class="px-2 py-1.5 num-col">${monthlyCell(c,i)}</td>`).join('')}<td class="px-2 py-1.5 num-col font-bold text-emerald-700">${formatMoney(g.devengado)}</td></tr>`;}).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL MENSUAL DEVENGADO</td>${coverage.totals.map((_,i)=>`<td class="px-2 py-2 num-col">${monthlyCell(coverage,i)}</td>`).join('')}<td class="px-2 py-2 num-col text-emerald-300">${formatMoney(total.devengado)}</td></tr></tfoot></table></div><p class="text-[10px] text-slate-500 mt-1">— Sin dato mensual. * Cobertura parcial. No aplica: mes posterior al corte. DEV. ACUM. corresponde al acumulado informado.</p>`;
+        el.innerHTML = `<div tabindex="0" role="region" aria-label="Tabla de ejecución presupuestal desplazable" class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left min-w-[220px]">GENÉRICA</th>${MONTH_NAMES.map(m => `<th class="px-2 py-2 text-right">${m}</th>`).join('')}<th class="px-2 py-2 text-right">DEV. ACUM.</th></tr></thead><tbody>${grouped.map(g => {const c=analytics.monthlyCoverage(g.rawItems||[]);return `<tr class="hover:bg-blue-50/50"><td class="px-3 py-1.5 font-semibold text-slate-900 cursor-pointer hover:text-blue-700 hover:underline" data-open-detail="${encodeURIComponent(g.key)}" data-detail-group="generica">${escapeHtml(g.label)}</td>${c.totals.map((_,i)=>`<td class="px-2 py-1.5 num-col">${monthlyCell(c,i)}</td>`).join('')}<td class="px-2 py-1.5 num-col font-bold text-emerald-700">${formatMoney(g.devengado)}</td></tr>`;}).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL MENSUAL DEVENGADO</td>${coverage.totals.map((_,i)=>`<td class="px-2 py-2 num-col">${monthlyCell(coverage,i)}</td>`).join('')}<td class="px-2 py-2 num-col text-emerald-300">${formatMoney(total.devengado)}</td></tr></tfoot></table></div><p class="text-[10px] text-slate-500 mt-1">— Sin dato mensual. * Cobertura parcial. No aplica: mes posterior al corte. DEV. ACUM. corresponde al acumulado informado.</p>`;
       }
       function renderInvestments26(containerId, rows = [], summaryId = 'investments-summary-cards') {
         const invRows = rows.filter(window.SIAF_INVESTMENTS.isProject);
@@ -3169,6 +3355,7 @@
         const blob = new Blob(['\ufeff', `<html><head><meta charset="utf-8"><style>body{font-family:Inter,Arial,sans-serif;font-size:11pt;color:#0f172a}table{border-collapse:collapse;width:100%;margin:6pt 0}th,td{border:1px solid #94a3b8;padding:4px 6px;font-size:9.5pt}th{background:#1e293b;color:#fff}.num-col{text-align:right}</style></head><body>${clone.innerHTML}</body></html>`], { type: 'application/msword' });
         const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
       }
+      const summaryHeaderWidths={'CERTIFICADO':18,'COMP. ANUAL':19,'AVANCE CERT. (%)':23,'AVANCE C.ANUAL (%)':25,'AVANCE DEVENG. (%)':25,'CERTIF. - C.ANUAL':24,'C.ANUAL - DEVENG':24};
       const groupLabels={generica:'Por genérica',fuente:'Por fuente de financiamiento',meta:'Por centro de costo (meta)',programa:'Por programa presupuestal',organo:'Por órgano o dirección',proyecto:'Por proyecto / CUI',plana:'Detalle plano',partida:'Por partida'};
       function summary13(rows,groupBy,sort='label_asc',consolidar=false){
         const a=window.SIAF_ANALYTICS,u=window.SIAF_UTILS,groups=window.SIAF_PIVOT.groupRows(rows,groupBy,sort,consolidar);
@@ -3197,7 +3384,7 @@
         if(!rows.length)return alert('No hay registros para exportar con los filtros actuales.');
         let mode=groupBy;const extra=['tesoreria','mensual'].includes(mode),sort=filename.startsWith('Reporte_FTE_FTO')?'label_asc':document.getElementById('pivot-sort-by')?.value||'label_asc';
         if(extra)mode='generica';if(!groupLabels[mode])mode='partida';
-        const specs=[{name:'Resumen_13_Cols',title:'Ejecución presupuestal — '+groupLabels[mode],rows:summary13(rows,mode,sort,window.state.consolidarEspecifica),totalLast:true}];
+        const specs=[{name:'Resumen_13_Cols',title:'Ejecución presupuestal — '+groupLabels[mode],rows:summary13(rows,mode,sort,window.state.consolidarEspecifica),columnWidths:{'CLASIFICADOR / AGRUPACION':50},minColumnWidths:summaryHeaderWidths,totalLast:true}];
         if(groupBy==='tesoreria')specs.push({name:'Tesoreria',title:'Fases de tesorería — importes informados y cobertura',rows:treasuryData(rows,sort),totalLast:true});
         if(groupBy==='mensual')specs.push({name:'Matriz_Mensual',title:'Matriz mensual de devengado — cobertura por mes',rows:monthlyData(rows,sort),totalLast:true});
         window.SIAF_EXCEL.save(specs,filename,window.SIAF_EXCEL.filteredContext(rows,'Reporte filtrado · '+groupLabels[mode]+(extra?' y vista '+groupBy:'')));
@@ -3206,7 +3393,7 @@
         if(!rows.length)return alert('No hay registros para exportar con los filtros actuales.');
         // Las hojas son vistas del mismo conjunto. No se suman unas con otras.
         const groups=[['Por_Generica','generica'],['Por_FTE_FTO','fuente'],['Por_Meta','meta'],['Por_Programa','programa'],['Por_Organo','organo']];
-        const specs=groups.map(([name,mode])=>({name,title:'Libro gerencial — '+groupLabels[mode],rows:summary13(rows,mode),totalLast:true}));
+        const specs=groups.map(([name,mode])=>({name,title:'Libro gerencial — '+groupLabels[mode],rows:summary13(rows,mode),columnWidths:{'CLASIFICADOR / AGRUPACION':50},minColumnWidths:summaryHeaderWidths,totalLast:true}));
         const inv=rows.filter(window.SIAF_UTILS.isProjectRow);
         specs.push({name:'Inversiones_CUI',title:'Inversiones / CUI — criterio del módulo de inversiones ('+inv.length+' registros)',rows:inv.length?summary13(inv,'proyecto','pim_desc'):[],totalLast:inv.length>0});
         specs.push({name:'Detalle',title:'Detalle de partidas presupuestales',rows:detailRows(rows)});
@@ -3435,6 +3622,8 @@
         const kind=kinds[cfg.kind]||kinds.execution;
         const docTitle=(cfg.kind==='managerial'?'INFORME GERENCIAL PRESUPUESTAL':'INFORME TÉCNICO')+(str(cfg.number)?' N.° '+str(cfg.number):' (numeración pendiente)');
         const ro=a.rubros.find(g=>g.key==='00'),top=(cfg.kind==='managerial'?(extras.managerial?.centers||[]):a.metas).filter(g=>g.key!=='?'&&g.remaining!==null&&g.remaining>0).sort((x,y)=>y.remaining-x.remaining).slice(0,8);
+        if(str(cfg.institution))add('institution',str(cfg.institution).slice(0,240));
+        if(str(cfg.office))add('office',str(cfg.office).slice(0,180));
         add('title',docTitle);add('notice',a.demo?'BORRADOR PARA REVISIÓN · DATOS DE DEMOSTRACIÓN · NO OFICIAL':'BORRADOR PARA REVISIÓN · NO OFICIAL');
         table(['Campo','Información'],[['A',str(cfg.to)||'Pendiente de consignar'],['DE',str(cfg.from)||'Pendiente de consignar'],['ASUNTO',str(cfg.subject)||kind],['REFERENCIA',str(cfg.reference)||'Pendiente de consignar y verificar'],['FECHA DE EMISIÓN',[str(cfg.city),a.issued?.text||'Fecha pendiente de consignar'].filter(Boolean).join(', ')]]);
         if(cfg.kind==='managerial'){
@@ -3514,6 +3703,7 @@
         if(a.demo)notes.unshift('Datos de demostración: no utilizar como información institucional.');
         notes.forEach(x=>p('• '+x));
         p('Documento para revisión y validación del responsable antes de su emisión.');
+        if(cfg.signature===true)add('signature','Espacio para firma y revisión del responsable — sin firma registrada'+(str(cfg.from)?'\n'+str(cfg.from):''));
         const romans=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];let n=0;
         for(const b of blocks)if(b.type==='h')b.text=romans[n++]+'. '+b.text.replace(/^[IVX]+\.\s*/, '');
         return {title:docTitle,blocks,analysis:a,config:cfg,extras,included,conclusions,recommendations};
@@ -3537,12 +3727,13 @@
         });
         return {widths,numeric,sizes};
       }
-      const css='*{box-sizing:border-box}body{margin:0;color:#142033;font:11pt Arial,sans-serif;background:white}.report-doc{max-width:900px;margin:0 auto;padding:25px;line-height:1.45}.report-doc h1{font-size:15pt;text-align:center;margin:0 0 8px}.report-doc h2{font-size:11pt;margin:20px 0 7px;color:#163b56;border-bottom:1px solid #b7c7d4;padding-bottom:4px;break-after:avoid;page-break-after:avoid}.report-doc p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;orphans:2;widows:2}.report-doc .table-lead{break-after:avoid;page-break-after:avoid}.report-doc .draft-notice{font-size:10pt;text-align:center;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;padding:7px;font-weight:bold}.report-doc table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt;margin:8px 0 12px}.report-doc th,.report-doc td{border:1px solid #cbd5e1;padding:5px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}.report-doc th{background:#e7eff6;color:#142033;font-weight:bold;overflow-wrap:normal;word-break:normal}.report-doc td.report-number{white-space:nowrap;overflow-wrap:normal;word-break:normal;text-align:right;font-variant-numeric:tabular-nums}.report-doc th.report-number{text-align:right}.report-doc tr{break-inside:avoid;page-break-inside:avoid}.report-doc thead{display:table-header-group;break-after:avoid;page-break-after:avoid}@page{size:A4;margin:16mm}@media print{.report-doc{padding:0;max-width:none;min-width:0}.print-tools{display:none!important}}';
+      const css='*{box-sizing:border-box}body{margin:0;color:#142033;font:11pt Arial,sans-serif;background:white}.report-doc{max-width:900px;margin:0 auto;padding:25px;line-height:1.45}.report-doc h1{font-size:15pt;text-align:center;margin:0 0 8px}.report-doc h2{font-size:11pt;margin:20px 0 7px;color:#163b56;border-bottom:1px solid #b7c7d4;padding-bottom:4px;break-after:avoid;page-break-after:avoid}.report-doc p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;orphans:2;widows:2}.report-doc .table-lead{break-after:avoid;page-break-after:avoid}.report-doc .draft-notice{font-size:10pt;text-align:center;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;padding:7px;font-weight:bold}.report-doc table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt;margin:8px 0 12px}.report-doc th,.report-doc td{border:1px solid #cbd5e1;padding:5px;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left}.report-doc th{background:#e7eff6;color:#142033;font-weight:bold;overflow-wrap:normal;word-break:normal}.report-doc td.report-number{white-space:nowrap;overflow-wrap:normal;word-break:normal;text-align:right;font-variant-numeric:tabular-nums}.report-doc th.report-number{text-align:right}.report-doc tr{break-inside:avoid;page-break-inside:avoid}.report-doc thead{display:table-header-group;break-after:avoid;page-break-after:avoid}@page{size:A4;margin:17mm 16mm 18mm;@bottom-right{content:"Borrador · Página " counter(page);font:9pt Arial;color:#475569}}.doc-institution{text-align:center;font-size:11pt;font-weight:bold;break-after:avoid}.doc-office{text-align:center;font-size:10pt;color:#475569;break-after:avoid}.doc-signature{border-top:1px solid #64748b;max-width:95mm;text-align:center;margin:24mm auto 0!important;padding-top:3mm;break-inside:avoid;page-break-inside:avoid}.report-doc{line-height:1.42}@media print{.report-doc{padding:0;max-width:none;min-width:0}.print-tools{display:none!important}}';
       function renderHtml(doc){return '<article class="report-doc" style="'+styles+'">'+doc.blocks.map((b,index)=>{
         if(b.type==='table'){
           const l=tableLayout(b),cls=i=>l.numeric[i]?' class="report-number"':'';
           return '<table><colgroup>'+l.widths.map(w=>'<col style="width:'+w+'%">').join('')+'</colgroup><thead><tr>'+b.headers.map((x,i)=>'<th'+cls(i)+'>'+h(x)+'</th>').join('')+'</tr></thead><tbody>'+b.rows.map(r=>'<tr>'+r.map((x,i)=>'<td'+cls(i)+(l.numeric[i]?' style="font-size:'+l.sizes[i]+'pt"':'')+'>'+h(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
         }
+        if(['institution','office','signature'].includes(b.type))return '<p class="doc-'+b.type+'">'+h(b.text)+'</p>';
         if(b.type==='title')return '<h1>'+h(b.text)+'</h1>';if(b.type==='h')return '<h2>'+h(b.text)+'</h2>';return '<p'+(b.type==='notice'?' class="draft-notice"':doc.blocks[index+1]?.type==='table'?' class="table-lead"':'')+'>'+h(b.text)+'</p>';
       }).join('')+'</article>';}
       // Actual DOCX: a minimal, uncompressed Open Packaging Conventions ZIP. No external service or library required.
@@ -3561,8 +3752,8 @@
       function docxBytes(doc){
         const ns='http://schemas.openxmlformats.org/wordprocessingml/2006/main',decl='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
         const para=(txt,type='p',numeric=false,cellSize=9.5,keepNext=false)=>{
-          const bold=['title','h','notice','th'].includes(type),size=type==='title'?30:type==='h'?23:type==='td'?Math.round(cellSize*2):type==='th'?19:22;
-          const pp=(type==='h'||type==='title'||keepNext?'<w:keepNext/>':'')+'<w:spacing w:after="'+(['td','th'].includes(type)?30:100)+'"/>'+(type==='title'||type==='notice'?'<w:jc w:val="center"/>':numeric?'<w:jc w:val="right"/>':'');
+          const bold=['title','h','notice','th','institution'].includes(type),size=type==='title'?30:type==='h'?23:type==='td'?Math.round(cellSize*2):type==='th'?19:22;
+          const pp=(['h','title','institution','office'].includes(type)||keepNext?'<w:keepNext/>':'')+(type==='signature'?'<w:keepLines/><w:pBdr><w:top w:val="single" w:sz="4" w:space="7" w:color="64748B"/></w:pBdr>':'')+'<w:spacing w:after="'+(['td','th'].includes(type)?30:type==='h'?120:100)+'"'+(type==='signature'?' w:before="1200"':type==='h'?' w:before="240"':'')+'/>'+(type==='signature'?'<w:ind w:left="2200" w:right="2200"/>':'')+(['title','notice','institution','office','signature'].includes(type)?'<w:jc w:val="center"/>':numeric?'<w:jc w:val="right"/>':'');
           return '<w:p><w:pPr>'+pp+'</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/>'+(bold?'<w:b/>':'')+'<w:color w:val="'+(type==='notice'?'9A3412':'142033')+'"/><w:sz w:val="'+size+'"/></w:rPr>'+String(txt??'').split(/\r?\n/).map((x,i)=>(i?'<w:br/>':'')+'<w:t xml:space="preserve">'+xml(x)+'</w:t>').join('')+'</w:r></w:p>';
         };
         const tbl=b=>{const l=tableLayout(b),widths=l.widths.map(w=>Math.round(w*100));const border=['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:color="CBD5E1"/>').join('');
@@ -3571,9 +3762,11 @@
         };
         const body=doc.blocks.map((b,i)=>b.type==='table'?tbl(b):para(b.text,b.type,false,9.5,doc.blocks[i+1]?.type==='table')).join('');
         return zipStore({
-          '[Content_Types].xml':decl+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+          '[Content_Types].xml':decl+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>',
           '_rels/.rels':decl+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
-          'word/document.xml':decl+'<w:document xmlns:w="'+ns+'"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="907" w:right="907" w:bottom="907" w:left="907" w:header="450" w:footer="450" w:gutter="0"/></w:sectPr></w:body></w:document>'
+          'word/_rels/document.xml.rels':decl+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdFooter" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>',
+          'word/footer1.xml':decl+'<w:ftr xmlns:w="'+ns+'"><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:t xml:space="preserve">Borrador · Página </w:t></w:r><w:fldSimple w:instr="PAGE"><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>',
+          'word/document.xml':decl+'<w:document xmlns:w="'+ns+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'+body+'<w:sectPr><w:footerReference w:type="default" r:id="rIdFooter"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="907" w:right="907" w:bottom="907" w:left="907" w:header="450" w:footer="450" w:gutter="0"/></w:sectPr></w:body></w:document>'
         });
       }
       function workbookData(doc){
@@ -3596,7 +3789,7 @@
       const ctxKey=({info,diag})=>JSON.stringify([info.pliego,info.ue,info.anio,info.corte,diag.lastFileName,diag.lastFileType]);
       function configFromForm(){
         const form=el('auto-report-form'),d=new FormData(form);
-        const cfg=Object.fromEntries(d);for(const k of ['confirmed','alerts','closure','reconciliation','history','plan'])cfg[k]=d.has(k);
+        const cfg=Object.fromEntries(d);for(const k of ['confirmed','alerts','closure','reconciliation','history','plan','signature'])cfg[k]=d.has(k);
         return cfg;
       }
       function setStatus(msg){const s=el('auto-report-status');if(s)s.textContent=msg;}
@@ -6029,7 +6222,7 @@
         const rows = window.state.rawRows || [];
         const fill = (id, vals, label) => {
           const sel = document.getElementById(id); if (!sel) return;
-          const key=id.replace('filter-',''),prev = window.state.filters[key]||sel.value, uniq = Array.from(new Set(vals.filter(Boolean))).sort();
+          const key=id.replace('filter-',''),prev = window.state.filters[key]||sel.value, uniq = Array.from(new Set(vals.filter(Boolean))).sort((a,b)=>String(a).localeCompare(String(b),"es",{numeric:true,sensitivity:"base"}));
           sel.innerHTML = `<option value="ALL">${label} (${uniq.length})</option>` + uniq.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
           if (uniq.includes(prev)) sel.value = prev;else {sel.value='ALL';window.state.filters[key]='ALL';}
         };
@@ -6104,6 +6297,7 @@
         const m = mode || 'generica'; window.state.pivotMode = m;
         document.querySelectorAll('[data-pivot-mode]').forEach(b => {
           const active = b.dataset.pivotMode === m;
+          b.setAttribute("aria-pressed",String(active));
           b.classList.toggle('bg-slate-900', active); b.classList.toggle('text-white', active); b.classList.toggle('font-semibold', active); b.classList.toggle('bg-slate-100', !active); b.classList.toggle('text-slate-700', !active);
         });
       }
@@ -6159,6 +6353,7 @@
         const sim=window.SIAF_SIMULATOR,hasNotes=Boolean(window.state.simulator.notes?.length);
         const scenario=hasNotes||analytics?sim.evaluate():null;
         const rows=getEffectiveRows(scenario);window.state.filteredRows=rows;
+        window.SIAF_UX.sync(window.state,rows,Boolean(scenario&&scenario.applied>0&&!sim.isPaused()));
         const t = window.SIAF_ANALYTICS.computeTotals(rows);
         const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         const u=window.SIAF_UTILS,v=k=>t.coverage[k].value;
@@ -6241,6 +6436,7 @@
         document.querySelectorAll('[data-tab-panel]').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
         document.querySelectorAll('[data-tab-btn]').forEach(b => {
           const active = b.dataset.tabBtn === tabId;
+          b.setAttribute("aria-current",active?"page":"false");
           b.classList.toggle('bg-emerald-600', active && tabId === 'tab-pivot');
           b.classList.toggle('bg-blue-600', active && tabId !== 'tab-pivot');
           b.classList.toggle('text-white', active);
@@ -6394,13 +6590,9 @@
         const initial=window.SIAF_ACTION_PLAN.today().split('-');
         document.getElementById('ctx-anio').value=initial[0];document.getElementById('ctx-corte').value=initial[1];
         window.state.entityInfo.anio=initial[0];window.state.entityInfo.corte=initial[1];
-        window.SIAF_TOAST = (msg, type = 'info') => {
-          const cont = document.getElementById('toast-container'); if (!cont) return;
-          const colors = { success: 'bg-emerald-600 text-white', error: 'bg-rose-600 text-white', warning: 'bg-amber-500 text-slate-950', info: 'bg-slate-900 text-white border border-slate-700' };
-          const t = document.createElement('div'); t.className = `siaf-toast ${colors[type] || colors.info}`; t.textContent = msg; cont.appendChild(t);
-          setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 260); }, 2800);
-        };
+        window.SIAF_TOAST=window.SIAF_UX.makeNotifier(()=>document.getElementById('toast-container'),tag=>document.createElement(tag),(fn,ms)=>setTimeout(fn,ms));
 
+        window.SIAF_UX.bind();
         document.getElementById('btn-runtime-check')?.addEventListener('click',()=>window.SIAF_RELEASE.checkRuntime());
         document.querySelectorAll('[data-tab-btn]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tabBtn)));
         document.querySelectorAll('[data-pivot-mode]').forEach(btn => btn.addEventListener('click', () => { window.state.pivotMode = btn.dataset.pivotMode; window.state.expandedKeys = new Set(); applyPivotModeUi(btn.dataset.pivotMode); refreshAllModules(); }));
@@ -7017,6 +7209,6 @@
     </aside>
   </div>
 
-  <div id="toast-container"></div>
+  <div id="toast-container" role="status" aria-live="polite" aria-atomic="false"></div>
 </body>
 </html>
