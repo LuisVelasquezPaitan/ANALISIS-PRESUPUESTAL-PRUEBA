@@ -88,7 +88,7 @@ w.state.scaleFactor=1;w.SIAF_PIVOT.renderInvestments26('legacy',example,'summary
 assert.equal(get('badge-count-inv').textContent,'1');
 assert.match(get('legacy').innerHTML,/ESTUDIOS DE PRE-INVERSION/);
 assert.doesNotMatch(get('legacy').innerHTML,/ACCIONES COMUNES|SIN PRODUCTO|INFRAESTRUCTURA Y EQUIPAMIENTO/);
-assert.match(get('legacy').innerHTML,/TOTAL GENERAL CONSOLIDADO \(1 partidas\)/);
+assert.match(get('legacy').innerHTML,/TOTAL VISTA FILTRADA \(1 partidas\)/);
 w.SIAF_PIVOT.renderInvestments26('legacy',example.slice(1),'summary');
 assert.equal(get('badge-count-inv').textContent,'0');assert.match(get('legacy').innerHTML,/Sin datos/);
 

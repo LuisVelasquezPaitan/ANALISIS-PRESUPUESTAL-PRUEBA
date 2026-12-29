@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 24 (Fase 25A) · Integridad y recuperación</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 25 (Fase 25B) · Motor presupuestal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -124,7 +124,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 24 (Fase 25A) · Integridad y recuperación</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 25 (Fase 25B) · Motor presupuestal</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
           <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Multi-entidad y multi-ejercicio</p>
@@ -515,7 +515,7 @@
             <select id="filter-organo" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Órgano / Dirección: TODOS</option></select>
             <select id="filter-meta" class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50"><option value="ALL">Meta / Área: TODAS</option></select>
             <div class="flex gap-1.5">
-              <select id="filter-semaforo" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 w-full"><option value="ALL">Semáforo: Todos</option><option value="GREEN">Verde (&ge; 65%)</option><option value="AMBER">Ámbar (40% - 64.9%)</option><option value="RED">Rojo (&lt; 40%)</option></select>
+              <select id="filter-semaforo" class="border border-slate-300 rounded-lg px-2 py-1.5 bg-slate-50 w-full"><option value="ALL">Semáforo: Todos</option><option value="GREEN">Verde (&ge; 65%)</option><option value="AMBER">Ámbar (40% - 64.9%)</option><option value="RED">Rojo (&lt; 40%)</option><option value="ND">N/D (sin base válida)</option></select>
               <button id="btn-reset-filters" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 font-semibold text-slate-700 shrink-0">Limpiar</button>
             </div>
           </div>
@@ -572,6 +572,10 @@
         <div id="management-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-bold text-slate-900">Tablero ejecutivo de gestión presupuestal</h3>
           <div id="management-panel" class="text-xs"></div>
+        </div>
+        <div id="motor-audit-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2"><h3 class="text-sm font-bold text-slate-900">Control del motor presupuestal</h3><button id="motor-audit-export" type="button" data-export-action="true" disabled class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold disabled:opacity-40">Excel de control real</button></div>
+          <div id="motor-audit-panel" class="text-xs space-y-3" role="status"></div>
         </div>
         <div id="history-card" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
           <h3 class="text-sm font-bold text-slate-900">Seguimiento histórico y comparación presupuestal</h3>
@@ -824,6 +828,10 @@
         const month=Number(info.corte);
         if(!Number.isInteger(month)||month<1||month>12)errors.push('Mes de corte inválido.');
         else if(month<12&&rows.some(r=>['monthlyComp','monthlyDev','monthlyGir','monthlyPag'].some(k=>Array.isArray(r[k])&&r[k].slice(month).some(v=>v!=null&&Number.isFinite(Number(v))&&Math.round(Number(v)*100)!==0))))errors.push('Hay movimientos posteriores al mes de corte seleccionado.');
+        if(month>=1&&month<=12){
+          const derivedIncomplete=rows.filter(r=>[['compromiso','monthlyCompMask'],['devengado','monthlyDevMask'],['girado','monthlyGirMask'],['pagado','monthlyPagMask']].some(([k,m])=>r.phaseOrigins?.[k]==='mensual'&&(!Array.isArray(r[m])||r[m].slice(0,month).filter(v=>v===true).length!==month))).length;
+          if(derivedIncomplete)errors.push('Acumulados provisionales: '+derivedIncomplete+' filas derivadas de meses con cobertura incompleta al corte. Verifique el original o cargue un acumulado informado antes de archivar/exportar.');
+        }
         return {errors,warnings,demo,blocked:errors.length>0};
       }
       function render(){
@@ -929,7 +937,7 @@
         if(s.consolidarEspecifica)f.push('consolidar por específica');
         if(s.mostrarTodasMetas)f.push('incluir catálogo de metas');
         const c=context(scope,rows.length);
-        c.note='Filtros activos: '+(f.join(' | ')||'ninguno')+'. Totales fijos del conjunto exportado (no cambian al filtrar Excel). Semáforo: ≥65% verde, ≥40% ámbar, <40% rojo; avance 0 si PIM no es positivo, según motor. Cobertura mensual y tesorería: los importes pueden ser parciales; revise el número de filas informadas.';
+        c.note='Filtros activos: '+(f.join(' | ')||'ninguno')+'. Totales fijos del conjunto exportado (no cambian al filtrar Excel). Semáforo: ≥65% verde, ≥40% ámbar, <40% rojo; N/D (en blanco) si el PIM no es positivo o falta información para el indicador. Cobertura mensual y tesorería: los importes pueden ser parciales; revise el número de filas informadas.';
         return c;
       }
       const txt=(v)=>String(v??'').slice(0,32767);
@@ -1104,6 +1112,64 @@
       escapeHtml(v = '') {
         return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
       },
+      normalizeMoney(n) {
+        if(!Number.isFinite(n))return null;
+        const c=Math.round(n*100);
+        // Se limita a 15 dígitos de céntimos (precisión interoperable con Excel).
+        return Number.isSafeInteger(c)&&Math.abs(c)<=999999999999999&&Math.abs(n*100-c)<0.0001?(c===0?0:c/100):null;
+      },
+      strictAmount(value) {
+        if (typeof value === 'number') return window.SIAF_UTILS.normalizeMoney(value);
+        if (typeof value !== 'string') return null;
+        let text = value.trim(), negative = false, signSeen = false;
+        if (!text) return null;
+        if (/^\(.*\)$/.test(text)) { negative = true; signSeen = true; text = text.slice(1, -1).trim(); }
+        text = text.replace(/^[\u2212–]/, '-');
+        if (/^[+-]/.test(text)) {
+          if (signSeen) return null;
+          negative = text[0] === '-'; signSeen = true; text = text.slice(1).trim();
+        }
+        text = text.replace(/^(?:S\s*\/\.?|PEN\b)\s*/i, '');
+        text = text.replace(/^[\u2212–]/, '-');
+        if (/^[+-]/.test(text)) {
+          if (signSeen) return null;
+          negative = text[0] === '-'; text = text.slice(1).trim();
+        }
+        text = text.replace(/[\u00a0\u202f]/g, ' ');
+        if (text.includes(' ')) {
+          if (!/^\d{1,3}(?: \d{3})+(?:[.,]\d{1,2})?$/.test(text)) return null;
+          text = text.replace(/ /g, '');
+        }
+        let normalized;
+        if (/^\d+$/.test(text)) normalized = text;
+        else if (/^\d{1,3}(?:,\d{3})+\.\d{1,2}$/.test(text)) normalized = text.replace(/,/g, '');
+        else if (/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(text)) normalized = text.replace(/\./g, '').replace(',', '.');
+        else if (/^\d+[.,]\d{1,2}$/.test(text)) normalized = text.replace(',', '.');
+        else if (/^[1-9]\d{0,2}(?:,\d{3})+$/.test(text)) normalized = text.replace(/,/g, '');
+        else if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(text)) normalized = text.replace(/\./g, '');
+        else return null;
+        const number = Number(normalized);
+        if (!Number.isFinite(number)) return null;
+        return window.SIAF_UTILS.normalizeMoney(negative && number !== 0 ? -number : number);
+      },
+      cents(v) {const n=window.SIAF_UTILS.strictAmount(v);return n===null?null:Math.round(n*100);},
+      addCents(a,b) {
+        const c=a+b;
+        if(!Number.isSafeInteger(c)||Math.abs(c)>999999999999999)throw Error('Importe agregado fuera del rango monetario seguro.');
+        return c;
+      },
+      moneyAdd(a,b) {
+        const u=window.SIAF_UTILS,x=u.cents(a),y=u.cents(b);
+        return x===null||y===null?null:u.addCents(x,y)/100;
+      },
+      moneyDiff(a,b) {
+        const u=window.SIAF_UTILS,x=u.cents(a),y=u.cents(b);
+        return x===null||y===null?null:u.addCents(x,-y)/100;
+      },
+      ratio(n,d) {return n==null||d==null||!Number.isFinite(n)||!Number.isFinite(d)||d<=0?null:100*n/d;},
+      pct(n,digits=1) {return n==null||!Number.isFinite(n)?'N/D':n.toFixed(digits)+'%';},
+      pp(n) {return n==null||!Number.isFinite(n)?'N/D':(n>=0?'+':'')+n.toFixed(1)+' pp';},
+      isProjectRow(r) {return /^2(?:$|[.\s-])/.test(String(r.tipoProdProy??'').trim());},
       parseNum(val) {
         if (val === null || val === undefined || val === '') return 0;
         if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
@@ -1132,13 +1198,15 @@
         return window.SIAF_CONFIG.GENERICAS[key] || (key ? `${key} OTRAS GENÉRICAS` : 'SIN CLASIFICAR');
       },
       formatMoney(n) {
+        if(n==null||!Number.isFinite(Number(n)))return 'N/D';
         const factor = window.state.scaleFactor || 1;
         const formatted = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format((Number(n) || 0) / factor);
         return factor === 1000 ? `${formatted} K` : factor === 1000000 ? `${formatted} M` : formatted;
       },
-      formatCurrency(n) { return `${window.state.scaleFactor === 1 ? 'S/ ' : ''}${window.SIAF_UTILS.formatMoney(n)}`; },
-      getSemaphoreLevel(pct) { const v = Number(pct) || 0; return v >= 65 ? 'GREEN' : v >= 40 ? 'AMBER' : 'RED'; },
+      formatCurrency(n) { const v=window.SIAF_UTILS.formatMoney(n);return v==='N/D'?v:`${window.state.scaleFactor === 1 ? 'S/ ' : ''}${v}`; },
+      getSemaphoreLevel(pct) { if(pct==null||!Number.isFinite(pct))return 'ND';const v = pct; return v >= 65 ? 'GREEN' : v >= 40 ? 'AMBER' : 'RED'; },
       getSemaphoreHtml(pct, pillStyle = false) {
+        if(pct==null||!Number.isFinite(pct))return '<span class="text-slate-500">N/D</span>';
         const v = Number(pct) || 0, lvl = window.SIAF_UTILS.getSemaphoreLevel(v);
         const cls = lvl === 'GREEN' ? 'dot-green' : lvl === 'AMBER' ? 'dot-amber' : 'dot-red';
         if (pillStyle) {
@@ -1161,7 +1229,8 @@
       const store = getIncomeStore();
       store[cutKey] = store[cutKey] || {};
       if(['__proto__','constructor','prototype'].includes(fuente))return;
-      store[cutKey][fuente] = { recaudado: 0, ...(store[cutKey][fuente] || {}), ...patch };
+      if(patch.recaudado===null)delete store[cutKey][fuente];
+      else store[cutKey][fuente] = { ...(store[cutKey][fuente] || {}), ...patch };
       return writeEntityJson(INCOME_DATA_KEY, store);
     }
     function saveReportConfig() {
@@ -1246,38 +1315,7 @@
 
       // Importes de origen: null representa ausencia o formato inválido; nunca se convierte en cero.
       function parseImportAmount(value) {
-        if (typeof value === 'number') return Number.isFinite(value) ? value : null;
-        if (typeof value !== 'string') return null;
-        let text = value.trim(), negative = false, signSeen = false;
-        if (!text) return null;
-        if (/^\(.*\)$/.test(text)) { negative = true; signSeen = true; text = text.slice(1, -1).trim(); }
-        text = text.replace(/^[\u2212–]/, '-');
-        if (/^[+-]/.test(text)) {
-          if (signSeen) return null;
-          negative = text[0] === '-'; signSeen = true; text = text.slice(1).trim();
-        }
-        text = text.replace(/^(?:S\s*\/\.?|PEN\b)\s*/i, '');
-        text = text.replace(/^[\u2212–]/, '-');
-        if (/^[+-]/.test(text)) {
-          if (signSeen) return null;
-          negative = text[0] === '-'; text = text.slice(1).trim();
-        }
-        text = text.replace(/[\u00a0\u202f]/g, ' ');
-        if (text.includes(' ')) {
-          if (!/^\d{1,3}(?: \d{3})+(?:[.,]\d{1,2})?$/.test(text)) return null;
-          text = text.replace(/ /g, '');
-        }
-        let normalized;
-        if (/^\d+$/.test(text)) normalized = text;
-        else if (/^\d{1,3}(?:,\d{3})+\.\d{1,2}$/.test(text)) normalized = text.replace(/,/g, '');
-        else if (/^\d{1,3}(?:\.\d{3})+,\d{1,2}$/.test(text)) normalized = text.replace(/\./g, '').replace(',', '.');
-        else if (/^\d+[.,]\d{1,2}$/.test(text)) normalized = text.replace(',', '.');
-        else if (/^[1-9]\d{0,2}(?:,\d{3})+$/.test(text)) normalized = text.replace(/,/g, '');
-        else if (/^[1-9]\d{0,2}(?:\.\d{3})+$/.test(text)) normalized = text.replace(/\./g, '');
-        else return null;
-        const number = Number(normalized);
-        if (!Number.isFinite(number)) return null;
-        return negative && number !== 0 ? -number : number;
+        return window.SIAF_UTILS.strictAmount(value);
       }
 
       function detectColumnMap(headerRow, reference = false) {
@@ -1614,12 +1652,12 @@
               const amounts=cols.map(ci=>parseImportAmount(cell(row,ci)));
               const invalidMonthly=cols.some((ci,i)=>ci>=0&&!blank(cell(row,ci))&&amounts[i]===null);
               const hasMonthly=amounts.some(v=>v!==null);
-              const monthValues=amounts.map(v=>v??0), sum=monthValues.reduce((a,b)=>a+b,0);
+              const monthValues=amounts.map(v=>v??0), sum=monthValues.reduce((a,b)=>window.SIAF_UTILS.moneyAdd(a,b),0);
               if(invalidAcc||invalidMonthly) invalidOptional[key]++;
               if(acc!==null&&hasMonthly&&Math.abs(Math.round((acc-sum)*100))>=1) discrepancy[key]++;
               // El acumulado informado prevalece. Solo se suman meses si no hay acumulado numérico ni meses inválidos.
               const available=acc!==null||(!invalidAcc&&hasMonthly&&!invalidMonthly);
-              return { value:acc!==null?acc:available?sum:0, available, months:monthValues, mask:amounts.map(v=>v!==null), monthlyAvailable:hasMonthly&&!invalidMonthly, invalid:invalidAcc||invalidMonthly };
+              return { value:acc!==null?acc:available?sum:0, available, origin:acc!==null?'acumulado':available?'mensual':'ausente', months:monthValues, mask:amounts.map(v=>v!==null), monthlyAvailable:hasMonthly&&!invalidMonthly, invalid:invalidAcc||invalidMonthly };
             }
             const comp=readPhase('compromiso','monthlyCompCols'), dev=readPhase('devengado','monthlyDevCols'), gir=readPhase('girado','monthlyGirCols'), pag=readPhase('pagado','monthlyPagCols');
             if(!dev.available) rowProblems.push('Devengado vacío o inválido (acumulado/meses)');
@@ -1652,6 +1690,7 @@
               compromiso:comp.value, devengado:dev.value, girado:gir.value, pagado:pag.value,
               compromisoDisponible:comp.available, giradoDisponible:gir.available, pagadoDisponible:pag.available, mensualDevDisponible:dev.monthlyAvailable,
               monthlyComp:comp.months, monthlyDev:dev.months, monthlyDevMask:dev.mask, monthlyGir:gir.months, monthlyPag:pag.months,
+              monthlyCompMask:comp.mask,monthlyGirMask:gir.mask,monthlyPagMask:pag.mask,phaseOrigins:{compromiso:comp.origin,devengado:dev.origin,girado:gir.origin,pagado:pag.origin},
               sourceRef:{file:fileName,sheet:sheetName,row:r+1,pliego:source.pliego,ue:source.ue,secEjec:source.sec_ejec,anio:source.ano_eje,funcion:source.funcion,grupoFunc:source.grupo_func}
             });
             sheetCount++;
@@ -1781,8 +1820,8 @@
         ]);
         for(const r of rows) {
           const pim=parseImportAmount(r.pim),dev=parseImportAmount(r.devengado);
-          if(pim!==null) report.sumPim+=pim;
-          if(dev!==null) report.sumDevengado+=dev;
+          if(pim!==null) report.sumPim=window.SIAF_UTILS.moneyAdd(report.sumPim,pim);
+          if(dev!==null) report.sumDevengado=window.SIAF_UTILS.moneyAdd(report.sumDevengado,dev);
           if(coreFields(reference).some(k=>parseImportAmount(r[k])===null)) invalidAmounts++;
           if(!readMeta(r.metaCode)) report.missingMeta++;
           if(!readFullClassifier(r.partida)) report.missingClasificador++;
@@ -1846,82 +1885,93 @@
       const { parseNum } = window.SIAF_UTILS;
       const { getSourceLabel, isRecursosOrdinarios, formatCurrency } = window.SIAF_UTILS;
       // Trabajar al céntimo evita falsos positivos por la aritmética de coma flotante.
-      const diffCents = (a, b) => Math.round((parseNum(a) - parseNum(b)) * 100);
+      const U=window.SIAF_UTILS;
+      const diffCents = (a,b) => U.addCents(U.cents(a)??0,-(U.cents(b)??0));
+      const fields=['pia','pim','certificado','compromisoAnual','compromiso','devengado','girado','pagado'];
       const positiveBalance = (a, b) => Math.max(0, diffCents(a, b)) / 100;
-      const hasPhase = (r, field) => r[field + 'Disponible'] !== false && r[field] != null && String(r[field]).trim() !== '';
+      const hasPhase = (r, field) => r[field + 'Disponible'] !== false && U.cents(r[field])!==null;
       const isRO = r => isRecursosOrdinarios(getSourceLabel(r));
 
       function getInconsistencyIssues(r) {
         const pim = parseNum(r.pim), cert = parseNum(r.certificado), canual = parseNum(r.compromisoAnual), dev = parseNum(r.devengado), gir = parseNum(r.girado), pag = parseNum(r.pagado);
         const issues = [];
-        if (diffCents(0, pim) > 0) issues.push({ severity: 'ALTA', detail: `PIM negativo (${pim.toFixed(2)}).` });
-        if (diffCents(cert, pim) > 0) issues.push({ severity: 'ALTA', detail: `Certificado (${cert.toFixed(2)}) supera al PIM (${pim.toFixed(2)}).` });
-        if (diffCents(canual, cert) > 0) issues.push({ severity: 'ALTA', detail: `Compromiso Anual (${canual.toFixed(2)}) supera al Certificado (${cert.toFixed(2)}).` });
-        if (diffCents(dev, canual) > 0) issues.push({ severity: 'MEDIA', detail: `Devengado (${dev.toFixed(2)}) supera al Compromiso Anual.` });
-        if (hasPhase(r, 'girado') && diffCents(gir, dev) > 0) issues.push({ severity: 'MEDIA', detail: `Girado (${gir.toFixed(2)}) supera al Devengado.` });
-        if (hasPhase(r, 'girado') && hasPhase(r, 'pagado') && diffCents(pag, gir) > 0) issues.push({ severity: 'BAJA', detail: `Pagado (${pag.toFixed(2)}) supera al Girado.` });
+        if (hasPhase(r,'pim') && diffCents(0, pim) > 0) issues.push({ severity: 'ALTA', difference: null, detail: `PIM negativo (${pim.toFixed(2)}).` });
+        if (hasPhase(r,'certificado') && hasPhase(r,'pim') && diffCents(cert, pim) > 0) issues.push({ severity: 'ALTA', difference: diffCents(cert,pim)/100, detail: `Certificado (${cert.toFixed(2)}) supera al PIM (${pim.toFixed(2)}).` });
+        if (hasPhase(r,'compromisoAnual') && hasPhase(r,'certificado') && diffCents(canual, cert) > 0) issues.push({ severity: 'ALTA', difference: diffCents(canual,cert)/100, detail: `Compromiso Anual (${canual.toFixed(2)}) supera al Certificado (${cert.toFixed(2)}).` });
+        if (hasPhase(r,'devengado') && hasPhase(r,'compromisoAnual') && diffCents(dev, canual) > 0) issues.push({ severity: 'MEDIA', difference: diffCents(dev,canual)/100, detail: `Devengado (${dev.toFixed(2)}) supera al Compromiso Anual (${canual.toFixed(2)}).` });
+        if (hasPhase(r,'devengado') && hasPhase(r, 'girado') && diffCents(gir, dev) > 0) issues.push({ severity: 'MEDIA', difference: diffCents(gir,dev)/100, detail: `Girado (${gir.toFixed(2)}) supera al Devengado (${dev.toFixed(2)}).` });
+        if (hasPhase(r, 'girado') && hasPhase(r, 'pagado') && diffCents(pag, gir) > 0) issues.push({ severity: 'BAJA', difference: diffCents(pag,gir)/100, detail: `Pagado (${pag.toFixed(2)}) supera al Girado (${gir.toFixed(2)}).` });
         return issues;
       }
       function getAuditFlags(r) {
         const cert = parseNum(r.certificado), canual = parseNum(r.compromisoAnual), comp = parseNum(r.compromiso), dev = parseNum(r.devengado);
         return {
-          zeroDev: diffCents(dev, 0) === 0,
-          cuelloLog: diffCents(cert, 0) > 0 && diffCents(canual, 0) === 0,
-          cuelloCont: hasPhase(r,'compromiso') && diffCents(canual, 0) > 0 && diffCents(comp, 0) === 0,
-          cuelloConf: hasPhase(r,'compromiso') && diffCents(comp, 0) > 0 && diffCents(dev, 0) === 0,
-          deudaFlot: hasPhase(r, 'girado') && diffCents(r.devengado, r.girado) > 0,
+          zeroDev: hasPhase(r,'pim') && diffCents(r.pim,0)>0 && hasPhase(r,'devengado') && diffCents(dev, 0) === 0,
+          cuelloLog: hasPhase(r,'certificado') && hasPhase(r,'compromisoAnual') && diffCents(cert, 0) > 0 && diffCents(canual, 0) === 0,
+          cuelloCont: hasPhase(r,'compromisoAnual') && hasPhase(r,'compromiso') && diffCents(canual, 0) > 0 && diffCents(comp, 0) === 0,
+          cuelloConf: hasPhase(r,'devengado') && hasPhase(r,'compromiso') && diffCents(comp, 0) > 0 && diffCents(dev, 0) === 0,
+          deudaFlot: hasPhase(r,'devengado') && hasPhase(r, 'girado') && diffCents(r.devengado, r.girado) > 0,
           incons: getInconsistencyIssues(r).length > 0
         };
       }
       function computeTotals(rows = []) {
-        const totals = rows.reduce((a, r) => {
-          const pia = parseNum(r.pia), pim = parseNum(r.pim), cert = parseNum(r.certificado), compAnual = parseNum(r.compromisoAnual), comp = parseNum(r.compromiso), dev = parseNum(r.devengado), gir = parseNum(r.girado), pag = parseNum(r.pagado);
-          a.pia += pia; a.pim += pim; a.certificado += cert; a.compromisoAnual += compAnual; a.compromiso += comp; a.devengado += dev; a.girado += gir; a.pagado += pag;
-          if (getSourceLabel(r) === 'SIN FUENTE IDENTIFICADA') a.fuenteSinDatos++;
-          if (isRO(r)) { a.pimRO += pim; a.devengadoRO += dev; a.riesgoRO += Math.max(0, diffCents(pim, dev)); a.pendienteDevRO += Math.max(0, diffCents(compAnual, dev)); }
-          if (hasPhase(r, 'girado')) { a.deudaFlotante += Math.max(0, diffCents(dev, gir)); a.giradoInformado += gir; a.giradoConDatos++; }
-          else { a.giradoSinDatos++; }
-          return a;
-        }, { pia: 0, pim: 0, certificado: 0, compromisoAnual: 0, compromiso: 0, devengado: 0, girado: 0, pagado: 0, pimRO: 0, devengadoRO: 0, riesgoRO: 0, pendienteDevRO: 0, deudaFlotante: 0, giradoInformado: 0, giradoConDatos: 0, giradoSinDatos: 0, fuenteSinDatos: 0, registros: rows.length });
-        totals.riesgoRO /= 100;
-        totals.pendienteDevRO /= 100;
-        totals.deudaFlotante /= 100;
-        return totals;
+        const sums=Object.fromEntries(fields.map(k=>[k,0]));
+        const known=Object.fromEntries(fields.map(k=>[k,0]));
+        const t={pimRO:0,devengadoRO:0,riesgoRO:0,pendienteDevRO:0,deudaFlotante:0,giradoInformado:0,giradoConDatos:0,giradoSinDatos:0,fuenteSinDatos:0,filasRO:0,registros:rows.length};
+        for(const r of rows){
+          const v={};
+          for(const k of fields){
+            v[k]=hasPhase(r,k)?U.cents(r[k]):null;
+            if(v[k]!==null){sums[k]=U.addCents(sums[k],v[k]);known[k]++;}
+          }
+          if(getSourceLabel(r)==='SIN FUENTE IDENTIFICADA')t.fuenteSinDatos++;
+          if(isRO(r)){
+            t.filasRO++;
+            t.pimRO=U.addCents(t.pimRO,v.pim??0);t.devengadoRO=U.addCents(t.devengadoRO,v.devengado??0);
+            if(v.pim!==null&&v.devengado!==null)t.riesgoRO=U.addCents(t.riesgoRO,Math.max(0,U.addCents(v.pim,-v.devengado)));
+            if(v.compromisoAnual!==null&&v.devengado!==null)t.pendienteDevRO=U.addCents(t.pendienteDevRO,Math.max(0,U.addCents(v.compromisoAnual,-v.devengado)));
+          }
+          if(v.girado!==null)t.giradoInformado=U.addCents(t.giradoInformado,v.girado);
+          if(v.girado!==null&&v.devengado!==null){t.giradoConDatos++;t.deudaFlotante=U.addCents(t.deudaFlotante,Math.max(0,U.addCents(v.devengado,-v.girado)));}
+          else t.giradoSinDatos++;
+        }
+        for(const k of ['pimRO','devengadoRO','riesgoRO','pendienteDevRO','deudaFlotante','giradoInformado'])t[k]/=100;
+        const coverage={};
+        for(const k of fields){t[k]=sums[k]/100;coverage[k]={amount:t[k],known:known[k],missing:rows.length-known[k],value:rows.length&&known[k]===rows.length?t[k]:null};}
+        return {...t,coverage};
       }
       function phaseSummary(rows, field) {
-        const result={amount:0,known:0,missing:0};
-        for(const r of rows||[]) {
-          if(hasPhase(r,field)) {result.amount+=parseNum(r[field]);result.known++;}
-          else result.missing++;
-        }
-        return result;
+        let c=0,known=0;
+        for(const r of rows||[])if(hasPhase(r,field)){c=U.addCents(c,U.cents(r[field]));known++;}
+        return {amount:c/100,known,missing:(rows||[]).length-known};
       }
       function formatCoverage(summary, formatter=window.SIAF_UTILS.formatMoney) {
-        if(summary.missing>0&&!summary.known)return 'No disponible';
+        if(!summary.known)return 'No disponible';
         return formatter(summary.amount)+(summary.missing>0?' (parcial)':'');
       }
       function exportPhase(rows,field) {
         const summary=phaseSummary(rows,field);
-        return summary.missing>0?null:summary.amount;
+        return summary.missing>0||!summary.known?null:summary.amount;
       }
       function monthlyCoverage(rows) {
         const totals=new Array(12).fill(0), counts=new Array(12).fill(0);
         for(const r of rows||[]) for(let i=0;i<12;i++) {
           const known=Array.isArray(r.monthlyDevMask)?r.monthlyDevMask[i]===true:r.mensualDevDisponible!==false&&Array.isArray(r.monthlyDev)&&r.monthlyDev[i]!=null;
-          if(known){totals[i]+=parseNum(r.monthlyDev[i]);counts[i]++;}
+          if(known&&U.cents(r.monthlyDev?.[i])!==null){totals[i]=U.moneyAdd(totals[i],r.monthlyDev[i]);counts[i]++;}
         }
         return { totals,counts,rows:rows.length };
       }
       function treasurySummary(rows) {
         const girado=phaseSummary(rows,'girado'),pagado=phaseSummary(rows,'pagado'),pendiente={amount:0,known:0,missing:0};
         for(const r of rows) {
-          if(hasPhase(r,'girado')&&hasPhase(r,'pagado')){pendiente.amount+=parseNum(r.girado)-parseNum(r.pagado);pendiente.known++;}
+          if(hasPhase(r,'girado')&&hasPhase(r,'pagado')){pendiente.amount=U.moneyAdd(pendiente.amount,U.moneyDiff(r.girado,r.pagado));pendiente.known++;}
           else pendiente.missing++;
         }
         const t=computeTotals(rows);
-        return {girado,pagado,pendiente,deuda:{amount:t.deudaFlotante,known:t.giradoConDatos,missing:t.giradoSinDatos},giro:girado.missing>0?'No disponible':t.devengado>0?((girado.amount/t.devengado)*100).toFixed(1)+'%':'0.0%'};
+        return {girado,pagado,pendiente,deuda:{amount:t.deudaFlotante,known:t.giradoConDatos,missing:t.giradoSinDatos},giro:!girado.known||girado.missing>0||t.coverage.devengado.value===null?'No disponible':U.pct(U.ratio(girado.amount,t.devengado))};
       }
       function formatRiskRO(t) {
+        if (t.registros>0 && t.filasRO===0 && t.fuenteSinDatos===0) return 'No aplica';
         if (t.fuenteSinDatos > 0 && t.fuenteSinDatos === t.registros) return 'No disponible';
         return formatCurrency(t.riesgoRO) + (t.fuenteSinDatos > 0 ? ' (parcial)' : '');
       }
@@ -1934,7 +1984,7 @@
         const mesesRest = 12 - mesCorte, ritmoActual = t.devengado / mesCorte;
         const ritmoReq = mesesRest > 0 ? positiveBalance(t.pim, t.devengado) / mesesRest : null;
         const proyeccionAnual = ritmoActual * 12;
-        return { mesCorte, mesesRest, ritmoActual, ritmoReq, proyeccionAnual, pctProy: t.pim > 0 ? (proyeccionAnual / t.pim) * 100 : 0, saldoProy: t.pim - proyeccionAnual };
+        return { mesCorte, mesesRest, ritmoActual, ritmoReq, proyeccionAnual, pctProy: U.ratio(proyeccionAnual,t.pim), saldoProy: t.pim - proyeccionAnual };
       }
       function detectAnomalies(rows = []) {
         return rows.flatMap(r => getInconsistencyIssues(r).map(issue => ({ ...issue, metaCode: r.metaCode, partida: r.partida })));
@@ -1943,8 +1993,9 @@
         const canvas = document.getElementById(canvasId); if (!canvas || !window.Chart) return;
         if (window.state.charts[canvasId]) window.state.charts[canvasId].destroy();
         const coverage=monthlyCoverage(rows);
-        const monthly=coverage.totals.map((v,i)=>coverage.counts[i]>0?v:null);
-        let run=0,complete=rows.length>0;const acc=monthly.map((v,i)=>{complete=complete&&coverage.counts[i]===rows.length;if(!complete)return null;run+=v;return run;});
+        const cut=Number(window.state.entityInfo?.corte)||12;
+        const monthly=coverage.totals.map((v,i)=>i<cut&&coverage.counts[i]>0?v:null);
+        let run=0,complete=rows.length>0;const acc=monthly.map((v,i)=>{complete=complete&&i<cut&&coverage.counts[i]===rows.length;if(!complete)return null;run=U.moneyAdd(run,v);return run;});
         canvas.title='Devengado de meses informados. El acumulado mensual se dibuja solo con cobertura completa.';
         window.state.charts[canvasId] = new Chart(canvas.getContext('2d'), {
           type: 'bar',
@@ -1958,37 +2009,8 @@
     window.SIAF_PIVOT = (() => {
       const { parseNum, formatMoney, getSemaphoreHtml, escapeHtml } = window.SIAF_UTILS;
       const { MONTH_NAMES } = window.SIAF_CONFIG;
-      function buildGroupObj(key, label, r) {
-        return { key, label, count: 1, pia: parseNum(r.pia), pim: parseNum(r.pim), certificado: parseNum(r.certificado), compromisoAnual: parseNum(r.compromisoAnual), compromiso: parseNum(r.compromiso), devengado: parseNum(r.devengado), girado: parseNum(r.girado), pagado: parseNum(r.pagado), monthlyDev: [...(r.monthlyDev || new Array(12).fill(0))].map(parseNum), childrenMap: new Map(), rawItems: [r] };
-      }
-      function addRowToGroup(g, r, childKeyFn, childLabelFn) {
-        g.count += 1; g.pia += parseNum(r.pia); g.pim += parseNum(r.pim); g.certificado += parseNum(r.certificado); g.compromisoAnual += parseNum(r.compromisoAnual); g.compromiso += parseNum(r.compromiso); g.devengado += parseNum(r.devengado); g.girado += parseNum(r.girado); g.pagado += parseNum(r.pagado);
-        (r.monthlyDev || []).forEach((v, i) => { g.monthlyDev[i] = (g.monthlyDev[i] || 0) + parseNum(v); });
-        g.rawItems.push(r);
-        if (childKeyFn) {
-          const ck = childKeyFn(r), cl = childLabelFn(r);
-          if (!g.childrenMap.has(ck)) g.childrenMap.set(ck, { ...buildGroupObj(ck, cl, r), level: 1, metaCode: r.metaCode });
-          else {
-            const c = g.childrenMap.get(ck);
-            c.count += 1; c.pia += parseNum(r.pia); c.pim += parseNum(r.pim); c.certificado += parseNum(r.certificado); c.compromisoAnual += parseNum(r.compromisoAnual); c.compromiso += parseNum(r.compromiso); c.devengado += parseNum(r.devengado); c.girado += parseNum(r.girado); c.pagado += parseNum(r.pagado);
-            (r.monthlyDev || []).forEach((v, i) => { c.monthlyDev[i] = (c.monthlyDev[i] || 0) + parseNum(v); });
-            c.rawItems.push(r);
-          }
-        }
-      }
-      function accumulateNode(node, r) {
-        node.count += 1;
-        node.pia += parseNum(r.pia);
-        node.pim += parseNum(r.pim);
-        node.certificado += parseNum(r.certificado);
-        node.compromisoAnual += parseNum(r.compromisoAnual);
-        node.compromiso += parseNum(r.compromiso);
-        node.devengado += parseNum(r.devengado);
-        node.girado += parseNum(r.girado);
-        node.pagado += parseNum(r.pagado);
-        (r.monthlyDev || []).forEach((v, i) => { node.monthlyDev[i] = (node.monthlyDev[i] || 0) + parseNum(v); });
-        node.rawItems.push(r);
-      }
+      const U=window.SIAF_UTILS;
+      function accumulateNode(node, r) {node.count++;node.rawItems.push(r);}
       function getOrCreateChild(parentMap, key, label, level, metaCode) {
         if (!parentMap.has(key)) {
           parentMap.set(key, {
@@ -2000,17 +2022,13 @@
         return parentMap.get(key);
       }
       function enrichMetrics(item) {
-        const children = item.childrenMap ? Array.from(item.childrenMap.values()).map(enrichMetrics) : [];
-        return {
-          ...item, children,
-          pimSinCert: item.pim - item.certificado,
-          pimPorEjec: item.pim - item.devengado,
-          avCert: item.pim > 0 ? (item.certificado / item.pim) * 100 : 0,
-          avCanual: item.pim > 0 ? (item.compromisoAnual / item.pim) * 100 : 0,
-          avDev: item.pim > 0 ? (item.devengado / item.pim) * 100 : 0,
-          certMenosCanual: item.certificado - item.compromisoAnual,
-          canualMenosDev: item.compromisoAnual - item.devengado
-        };
+        const a=window.SIAF_ANALYTICS,u=window.SIAF_UTILS,t=a.computeTotals(item.rawItems);
+        const values=Object.fromEntries(Object.entries(t.coverage).map(([k,c])=>[k,c.value]));
+        const children=Array.from(item.childrenMap.values()).map(enrichMetrics);
+        return {...item,...values,monthlyDev:a.monthlyCoverage(item.rawItems).totals,children,
+          pimSinCert:u.moneyDiff(values.pim,values.certificado),pimPorEjec:u.moneyDiff(values.pim,values.devengado),
+          avCert:u.ratio(values.certificado,values.pim),avCanual:u.ratio(values.compromisoAnual,values.pim),avDev:u.ratio(values.devengado,values.pim),
+          certMenosCanual:u.moneyDiff(values.certificado,values.compromisoAnual),canualMenosDev:u.moneyDiff(values.compromisoAnual,values.devengado)};
       }
       function groupRows(rows = [], groupBy = 'generica', sortBy = 'label_asc', consolidarEspecifica = false) {
         const map = new Map();
@@ -2053,8 +2071,8 @@
           if (sortBy === 'label_asc') arr.sort((a, b) => String(a.label).localeCompare(String(b.label)));
           else if (sortBy === 'pim_desc') arr.sort((a, b) => b.pim - a.pim);
           else if (sortBy === 'dev_desc') arr.sort((a, b) => b.devengado - a.devengado);
-          else if (sortBy === 'avance_asc') arr.sort((a, b) => a.avDev - b.avDev);
-          else if (sortBy === 'avance_desc') arr.sort((a, b) => b.avDev - a.avDev);
+          else if (sortBy === 'avance_asc') arr.sort((a, b) => (a.avDev===null)-(b.avDev===null)||a.avDev-b.avDev);
+          else if (sortBy === 'avance_desc') arr.sort((a, b) => (a.avDev===null)-(b.avDev===null)||b.avDev-a.avDev);
           else if (sortBy === 'saldo_cert_desc') arr.sort((a, b) => b.pimSinCert - a.pimSinCert);
           return arr;
         };
@@ -2108,8 +2126,8 @@
         const el = document.getElementById(containerId); if (!el) return;
         const grouped = groupRows(rows, groupBy, sortBy, Boolean(opts.consolidarEspecifica));
         if (!grouped.length) { el.innerHTML = `<div class="p-6 text-center text-xs text-slate-500 border border-slate-200 rounded-xl bg-slate-50">Sin datos para mostrar con los filtros seleccionados.</div>`; return; }
-        const tot = window.SIAF_ANALYTICS.computeTotals(rows);
-        el.innerHTML = `<div class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left min-w-[250px]">${firstColLabel}</th><th class="px-2 py-2 text-right">PIA</th><th class="px-2 py-2 text-right">PIM</th><th class="px-2 py-2 text-right">CERTIFICADO</th><th class="px-2 py-2 text-right">COMP.<br/>ANUAL</th><th class="px-2 py-2 text-right">COMPROMISO</th><th class="px-2 py-2 text-right">DEVENGADO</th><th class="px-2 py-2 text-right">PIM - Cert.</th><th class="px-2 py-2 text-right">PIM - Dev.</th><th class="px-2 py-2 text-right">AVANCE<br/>CERT.</th><th class="px-2 py-2 text-right">AVANCE<br/>C.ANUAL</th><th class="px-2 py-2 text-right">AVANCE<br/>DEVENG.</th><th class="px-2 py-2 text-right">CERTIF.-<br/>C.ANUAL</th><th class="px-2 py-2 text-right">C.ANUAL-<br/>DEVENG</th></tr></thead><tbody>${grouped.map((g, idx) => renderTreeNodeRows(g, idx, Boolean(opts.expandable), window.state.expandedKeys || new Set(), groupBy)).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL GENERAL CONSOLIDADO (${rows.length} partidas)</td><td class="px-2 py-2 num-col">${formatMoney(tot.pia)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.pim)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.certificado)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.compromisoAnual)}</td><td class="px-2 py-2 num-col">${window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(rows,'compromiso'))}</td><td class="px-2 py-2 num-col text-emerald-300">${formatMoney(tot.devengado)}</td><td class="px-2 py-2 num-col text-amber-300">${formatMoney(tot.pim - tot.certificado)}</td><td class="px-2 py-2 num-col text-rose-300">${formatMoney(tot.pim - tot.devengado)}</td><td class="px-2 py-2 num-col">${tot.pim > 0 ? ((tot.certificado / tot.pim) * 100).toFixed(1) : '0.0'}%</td><td class="px-2 py-2 num-col">${tot.pim > 0 ? ((tot.compromisoAnual / tot.pim) * 100).toFixed(1) : '0.0'}%</td><td class="px-2 py-2 num-col text-emerald-300">${tot.pim > 0 ? ((tot.devengado / tot.pim) * 100).toFixed(1) : '0.0'}%</td><td class="px-2 py-2 num-col">${formatMoney(tot.certificado - tot.compromisoAnual)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.compromisoAnual - tot.devengado)}</td></tr></tfoot></table></div>`;
+        const t=window.SIAF_ANALYTICS.computeTotals(rows),tot=Object.fromEntries(Object.entries(t.coverage).map(([k,c])=>[k,c.value]));
+        el.innerHTML = `<div class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left min-w-[250px]">${firstColLabel}</th><th class="px-2 py-2 text-right">PIA</th><th class="px-2 py-2 text-right">PIM</th><th class="px-2 py-2 text-right">CERTIFICADO</th><th class="px-2 py-2 text-right">COMP.<br/>ANUAL</th><th class="px-2 py-2 text-right">COMPROMISO</th><th class="px-2 py-2 text-right">DEVENGADO</th><th class="px-2 py-2 text-right">PIM - Cert.</th><th class="px-2 py-2 text-right">PIM - Dev.</th><th class="px-2 py-2 text-right">AVANCE<br/>CERT.</th><th class="px-2 py-2 text-right">AVANCE<br/>C.ANUAL</th><th class="px-2 py-2 text-right">AVANCE<br/>DEVENG.</th><th class="px-2 py-2 text-right">CERTIF.-<br/>C.ANUAL</th><th class="px-2 py-2 text-right">C.ANUAL-<br/>DEVENG</th></tr></thead><tbody>${grouped.map((g, idx) => renderTreeNodeRows(g, idx, Boolean(opts.expandable), window.state.expandedKeys || new Set(), groupBy)).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL VISTA FILTRADA (${rows.length} partidas)</td><td class="px-2 py-2 num-col">${formatMoney(tot.pia)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.pim)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.certificado)}</td><td class="px-2 py-2 num-col">${formatMoney(tot.compromisoAnual)}</td><td class="px-2 py-2 num-col">${window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(rows,'compromiso'))}</td><td class="px-2 py-2 num-col text-emerald-300">${formatMoney(tot.devengado)}</td><td class="px-2 py-2 num-col text-amber-300">${formatMoney(U.moneyDiff(tot.pim,tot.certificado))}</td><td class="px-2 py-2 num-col text-rose-300">${formatMoney(U.moneyDiff(tot.pim,tot.devengado))}</td><td class="px-2 py-2 num-col">${U.pct(U.ratio(tot.certificado,tot.pim))}</td><td class="px-2 py-2 num-col">${U.pct(U.ratio(tot.compromisoAnual,tot.pim))}</td><td class="px-2 py-2 num-col text-emerald-300">${U.pct(U.ratio(tot.devengado,tot.pim))}</td><td class="px-2 py-2 num-col">${formatMoney(U.moneyDiff(tot.certificado,tot.compromisoAnual))}</td><td class="px-2 py-2 num-col">${formatMoney(U.moneyDiff(tot.compromisoAnual,tot.devengado))}</td></tr></tfoot></table></div>`;
       }
       function renderTreasuryTable(containerId, rows = [], sortBy = 'label_asc') {
         const el = document.getElementById(containerId); if (!el) return;
@@ -2124,8 +2142,9 @@
         const grouped = groupRows(rows, 'generica', sortBy, false);
         if (!grouped.length) { el.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Sin datos.</div>`; return; }
         const analytics=window.SIAF_ANALYTICS,coverage=analytics.monthlyCoverage(rows),total=analytics.computeTotals(rows);
-        const monthlyCell=(c,i)=>c.counts[i]===0?'—':formatMoney(c.totals[i])+(c.counts[i]<c.rows?' *':'');
-        el.innerHTML = `<div class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left min-w-[220px]">GENÉRICA</th>${MONTH_NAMES.map(m => `<th class="px-2 py-2 text-right">${m}</th>`).join('')}<th class="px-2 py-2 text-right">DEV. ACUM.</th></tr></thead><tbody>${grouped.map(g => {const c=analytics.monthlyCoverage(g.rawItems||[]);return `<tr class="hover:bg-blue-50/50"><td class="px-3 py-1.5 font-semibold text-slate-900 cursor-pointer hover:text-blue-700 hover:underline" data-open-detail="${encodeURIComponent(g.key)}" data-detail-group="generica">${escapeHtml(g.label)}</td>${c.totals.map((_,i)=>`<td class="px-2 py-1.5 num-col">${monthlyCell(c,i)}</td>`).join('')}<td class="px-2 py-1.5 num-col font-bold text-emerald-700">${formatMoney(g.devengado)}</td></tr>`;}).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL MENSUAL DEVENGADO</td>${coverage.totals.map((_,i)=>`<td class="px-2 py-2 num-col">${monthlyCell(coverage,i)}</td>`).join('')}<td class="px-2 py-2 num-col text-emerald-300">${formatMoney(total.devengado)}</td></tr></tfoot></table></div><p class="text-[10px] text-slate-500 mt-1">— Sin dato mensual. * Cobertura parcial. DEV. ACUM. corresponde al acumulado informado.</p>`;
+        const cut=Number(window.state.entityInfo?.corte)||12;
+        const monthlyCell=(c,i)=>i>=cut?'No aplica':c.counts[i]===0?'—':formatMoney(c.totals[i])+(c.counts[i]<c.rows?' *':'');
+        el.innerHTML = `<div class="overflow-x-auto custom-scrollbar max-h-[560px] border border-slate-300 rounded-xl bg-white"><table class="min-w-full text-[11px] siaf-exec-table sticky-table"><thead><tr><th class="px-3 py-2 text-left min-w-[220px]">GENÉRICA</th>${MONTH_NAMES.map(m => `<th class="px-2 py-2 text-right">${m}</th>`).join('')}<th class="px-2 py-2 text-right">DEV. ACUM.</th></tr></thead><tbody>${grouped.map(g => {const c=analytics.monthlyCoverage(g.rawItems||[]);return `<tr class="hover:bg-blue-50/50"><td class="px-3 py-1.5 font-semibold text-slate-900 cursor-pointer hover:text-blue-700 hover:underline" data-open-detail="${encodeURIComponent(g.key)}" data-detail-group="generica">${escapeHtml(g.label)}</td>${c.totals.map((_,i)=>`<td class="px-2 py-1.5 num-col">${monthlyCell(c,i)}</td>`).join('')}<td class="px-2 py-1.5 num-col font-bold text-emerald-700">${formatMoney(g.devengado)}</td></tr>`;}).join('')}</tbody><tfoot><tr><td class="px-3 py-2 text-left">TOTAL MENSUAL DEVENGADO</td>${coverage.totals.map((_,i)=>`<td class="px-2 py-2 num-col">${monthlyCell(coverage,i)}</td>`).join('')}<td class="px-2 py-2 num-col text-emerald-300">${formatMoney(total.devengado)}</td></tr></tfoot></table></div><p class="text-[10px] text-slate-500 mt-1">— Sin dato mensual. * Cobertura parcial. No aplica: mes posterior al corte. DEV. ACUM. corresponde al acumulado informado.</p>`;
       }
       function renderInvestments26(containerId, rows = [], summaryId = 'investments-summary-cards') {
         const invRows = rows.filter(window.SIAF_INVESTMENTS.isProject);
@@ -2917,10 +2936,10 @@
         const t = window.SIAF_ANALYTICS.computeTotals(rows);
         const anomalies = window.SIAF_ANALYTICS.detectAnomalies(rows);
         const metaGoal = window.SIAF_CONFIG.MONTH_META[entityInfo.corte] ?? 100;
-        const pctDev = t.pim > 0 ? (t.devengado / t.pim) * 100 : 0;
-        const saldoDev = t.pim - t.devengado;
-        const certMenosDev = t.certificado - t.devengado;
-        const brechaMeta = pctDev - metaGoal;
+        const pctDev=window.SIAF_UTILS.ratio(t.coverage.devengado.value,t.coverage.pim.value);
+        const saldoDev=window.SIAF_UTILS.moneyDiff(t.pim,t.devengado);
+        const certMenosDev=window.SIAF_UTILS.moneyDiff(t.certificado,t.devengado);
+        const brechaMeta=pctDev===null?null:pctDev-metaGoal;
 
         const valOf = (id, fallback) => (document.getElementById(id)?.value || '').trim() || fallback;
         const repNum = escapeHtml(valOf('rep-num', `[XXX]-${entityInfo.anio || '2026'}-[SIGLAS-OPP]`));
@@ -2936,7 +2955,7 @@
         const genGroups = window.SIAF_PIVOT.groupRows(rows, 'generica', 'label_asc', false);
         const sumGen = (prefixes) => genGroups.filter(g => prefixes.some(p => String(g.key || '').startsWith(p))).reduce((a, g) => ({ pim: a.pim + g.pim, cert: a.cert + g.certificado, canual: a.canual + g.compromisoAnual, dev: a.dev + g.devengado }), { pim: 0, cert: 0, canual: 0, dev: 0 });
         const gCorr = sumGen(['2.1', '2.2', '2.3', '2.4', '2.5']), gCap = sumGen(['2.6']);
-        const pct = (d, p) => p > 0 ? ((d / p) * 100).toFixed(1) + '%' : '0.0%';
+        const pct = (d,p)=>window.SIAF_UTILS.pct(window.SIAF_UTILS.ratio(d,p));
 
         const fteGroups = window.SIAF_PIVOT.groupRows(rows, 'fuente', 'label_asc', false);
         const isRO = window.SIAF_UTILS.isRecursosOrdinarios;
@@ -2944,32 +2963,34 @@
 
         const cutKey = getCutKey();
         const incomeMap = getIncomeStore()[cutKey] || {};
-        let totalRecaudado = 0, totalRecPim = 0;
+        let totalRecaudado=0,totalRecPim=0,totalRecPia=0,recCount=0,eligibleCount=0;
+        const U=window.SIAF_UTILS;
         const incomeRowsHtml = fteGroups.map(g => {
-          const ro = isRO(g.key);
-          const recVal = ro ? 0 : (Number(incomeMap[g.key]?.recaudado) || 0);
-          if (!ro) { totalRecaudado += recVal; totalRecPim += g.pim; }
-          const recPct = (!ro && g.pim > 0) ? ((recVal / g.pim) * 100).toFixed(1) + '%' : '—';
+          const ro=isRO(g.key),unknown=g.key==='SIN FUENTE IDENTIFICADA';
+          const recVal=ro||unknown?null:U.strictAmount(incomeMap[g.key]?.recaudado);
+          if(!ro&&!unknown){eligibleCount++;totalRecPim=U.moneyAdd(totalRecPim,g.pim);totalRecPia=U.moneyAdd(totalRecPia,g.pia);if(recVal!==null){recCount++;totalRecaudado=U.moneyAdd(totalRecaudado,recVal);}}
+          const recPct=U.pct(U.ratio(recVal,g.pim));
           return `<tr>
             <td class="border border-slate-300 px-2 py-1">${escapeHtml(g.label)}</td>
             <td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(g.pia)}</td>
             <td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(g.pim)}</td>
-            <td class="border border-slate-300 px-2 py-1 num-col">${ro ? '<span class="text-slate-400">Aut. Giro TP</span>' : `<input type="number" step="0.01" data-income-fuente="${escapeHtml(g.key)}" value="${recVal || ''}" placeholder="0.00" class="w-28 border border-slate-300 rounded px-1.5 py-0.5 text-right text-[10.5px] bg-white" />`}</td>
+            <td class="border border-slate-300 px-2 py-1 num-col">${ro ? '<span class="text-slate-400">Aut. Giro TP</span>' : unknown ? 'N/D' : `<input type="number" step="0.01" data-income-fuente="${escapeHtml(g.key)}" value="${recVal ?? ''}" placeholder="N/D" class="w-28 border border-slate-300 rounded px-1.5 py-0.5 text-right text-[10.5px] bg-white" />`}</td>
             <td class="border border-slate-300 px-2 py-1 num-col font-semibold">${recPct}</td>
           </tr>`;
         }).join('');
-        const totalRecPct = totalRecPim > 0 ? ((totalRecaudado / totalRecPim) * 100).toFixed(1) + '%' : '—';
+        const recComplete=eligibleCount>0&&recCount===eligibleCount;
+        const totalRecPct=U.pct(U.ratio(recComplete?totalRecaudado:null,totalRecPim));
 
-        const invRows = rows.filter(r => String(r.tipoProdProy || '').startsWith('2.') || String(r.partida || '').startsWith('2.6'));
+        const invRows = rows.filter(window.SIAF_UTILS.isProjectRow);
         const invGroups = window.SIAF_PIVOT.groupRows(invRows, 'proyecto', 'pim_desc', false);
         const invTot = window.SIAF_ANALYTICS.computeTotals(invRows);
-        const topInv = [...invGroups].sort((a, b) => b.avDev - a.avDev).slice(0, 3);
+        const topInv = invGroups.filter(g=>g.avDev!==null).sort((a, b) => b.avDev - a.avDev).slice(0, 3);
         const critInv = [...invGroups].filter(g => g.pim > 0).sort((a, b) => a.avDev - b.avDev).slice(0, 3);
 
         let nZero = 0, nLog = 0, nCont = 0, nConf = 0, nDeuda = 0;
         rows.forEach(r => { const f = window.SIAF_ANALYTICS.getAuditFlags(r); if (f.zeroDev) nZero++; if (f.cuelloLog) nLog++; if (f.cuelloCont) nCont++; if (f.cuelloConf) nConf++; if (f.deudaFlot) nDeuda++; });
 
-        const periodLabel = entityInfo.corte === '12' ? 'Cierre Anual' : `Corte Mes ${entityInfo.corte || '12'}`;
+        const periodLabel = `Corte Mes ${entityInfo.corte || '12'}`;
 
         return `
           <div class="print-sheet bg-white p-8 rounded-2xl border border-slate-200 space-y-5 text-[12px] leading-relaxed text-slate-900">
@@ -2991,20 +3012,21 @@
             </section>
 
             <section class="space-y-1.5">
-              <h3 class="font-bold text-slate-900 uppercase text-[12px] border-b border-slate-200 pb-0.5">II. ANÁLISIS DE LA EJECUCIÓN PRESUPUESTAL DE INGRESOS</h3>
+              <h3 class="font-bold text-slate-900 uppercase text-[12px] border-b border-slate-200 pb-0.5">II. REFERENCIA MANUAL DE RECAUDACIÓN</h3>
+              <p class="text-slate-600">PIA y PIM corresponden al reporte de gastos de la vista, no al presupuesto de ingresos. Rec/PIM gastos es solo una relación referencial. Para ejecución de ingresos use el módulo 6.</p>
               <div class="overflow-x-auto">
                 <table class="min-w-full text-[10.5px] border-collapse border border-slate-300">
                   <thead class="bg-slate-100 font-bold text-slate-800">
-                    <tr><th class="border border-slate-300 px-2 py-1 text-left">Fuente de Financiamiento</th><th class="border border-slate-300 px-2 py-1 text-right">PIA (S/)</th><th class="border border-slate-300 px-2 py-1 text-right">PIM (S/)</th><th class="border border-slate-300 px-2 py-1 text-right">Recaudado (S/)</th><th class="border border-slate-300 px-2 py-1 text-right">% Avance (Rec/PIM)</th></tr>
+                    <tr><th class="border border-slate-300 px-2 py-1 text-left">Fuente de Financiamiento</th><th class="border border-slate-300 px-2 py-1 text-right">PIA (S/)</th><th class="border border-slate-300 px-2 py-1 text-right">PIM (S/)</th><th class="border border-slate-300 px-2 py-1 text-right">Recaudado manual (S/)</th><th class="border border-slate-300 px-2 py-1 text-right">% Avance (Rec/PIM)</th></tr>
                   </thead>
-                  <tbody>${incomeRowsHtml}<tr class="bg-slate-100 font-bold"><td class="border border-slate-300 px-2 py-1">TOTAL REFERENCIAL (NO RO)</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(t.pia)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(t.pim)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(totalRecaudado)}</td><td class="border border-slate-300 px-2 py-1 num-col">${totalRecPct}</td></tr></tbody>
+                  <tbody>${incomeRowsHtml}<tr class="bg-slate-100 font-bold"><td class="border border-slate-300 px-2 py-1">TOTAL REFERENCIAL (NO RO identificado; ${recCount}/${eligibleCount} fuentes informadas)</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(eligibleCount?totalRecPia:null)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(eligibleCount?totalRecPim:null)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(recComplete?totalRecaudado:null)}</td><td class="border border-slate-300 px-2 py-1 num-col">${totalRecPct}</td></tr></tbody>
                 </table>
               </div>
             </section>
 
             <section class="space-y-2">
               <h3 class="font-bold text-slate-900 uppercase text-[12px] border-b border-slate-200 pb-0.5">III. ANÁLISIS DE LA EJECUCIÓN PRESUPUESTAL DE GASTOS</h3>
-              <p><strong>3.1.</strong> Devengado acumulado: <strong>${formatCurrency(t.devengado)}</strong> (<strong>${pctDev.toFixed(1)}%</strong> del PIM), brecha <strong>${brechaMeta >= 0 ? '+' : ''}${brechaMeta.toFixed(1)} pp</strong> vs. meta lineal (${metaGoal.toFixed(1)}%).</p>
+              <p><strong>3.1.</strong> Devengado acumulado: <strong>${formatCurrency(t.devengado)}</strong> (<strong>${window.SIAF_UTILS.pct(pctDev)}</strong> del PIM), brecha <strong>${window.SIAF_UTILS.pp(brechaMeta)}</strong> vs. meta lineal (${metaGoal.toFixed(1)}%).</p>
               <div class="overflow-x-auto">
                 <table class="min-w-full text-[10.5px] border-collapse border border-slate-300">
                   <thead class="bg-slate-800 text-white font-bold">
@@ -3013,7 +3035,7 @@
                   <tbody>
                     <tr class="bg-slate-100 font-bold"><td class="border border-slate-300 px-2 py-1">Gasto Corriente</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCorr.pim)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCorr.cert)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCorr.canual)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCorr.dev)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCorr.pim - gCorr.dev)}</td><td class="border border-slate-300 px-2 py-1 num-col">${pct(gCorr.dev, gCorr.pim)}</td></tr>
                     <tr class="bg-slate-100 font-bold"><td class="border border-slate-300 px-2 py-1">Gasto de Capital (2.6)</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCap.pim)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCap.cert)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCap.canual)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCap.dev)}</td><td class="border border-slate-300 px-2 py-1 num-col">${formatMoney(gCap.pim - gCap.dev)}</td><td class="border border-slate-300 px-2 py-1 num-col">${pct(gCap.dev, gCap.pim)}</td></tr>
-                    <tr class="bg-slate-900 text-white font-bold"><td class="border border-slate-700 px-2 py-1.5">TOTAL GENERAL</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(t.pim)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(t.certificado)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(t.compromisoAnual)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(t.devengado)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(saldoDev)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${pctDev.toFixed(1)}%</td></tr>
+                    <tr class="bg-slate-900 text-white font-bold"><td class="border border-slate-700 px-2 py-1.5">TOTAL GENERAL</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(t.pim)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(t.certificado)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(t.compromisoAnual)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(t.devengado)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${formatMoney(saldoDev)}</td><td class="border border-slate-700 px-2 py-1.5 num-col">${window.SIAF_UTILS.pct(pctDev)}</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -3049,7 +3071,7 @@
         clone.querySelectorAll('input').forEach(inp => {
           const val = parseFloat(inp.value);
           const span = document.createElement('span');
-          span.textContent = Number.isFinite(val) ? formatMoney(val) : (inp.value || '0.00');
+          span.textContent = Number.isFinite(val) ? formatMoney(val) : (inp.value || 'N/D');
           inp.replaceWith(span);
         });
         const blob = new Blob(['\ufeff', `<html><head><meta charset="utf-8"><style>body{font-family:Inter,Arial,sans-serif;font-size:11pt;color:#0f172a}table{border-collapse:collapse;width:100%;margin:6pt 0}th,td{border:1px solid #94a3b8;padding:4px 6px;font-size:9.5pt}th{background:#1e293b;color:#fff}.num-col{text-align:right}</style></head><body>${clone.innerHTML}</body></html>`], { type: 'application/msword' });
@@ -3057,10 +3079,12 @@
       }
       const groupLabels={generica:'Por genérica',fuente:'Por fuente de financiamiento',meta:'Por centro de costo (meta)',programa:'Por programa presupuestal',organo:'Por órgano o dirección',proyecto:'Por proyecto / CUI',plana:'Detalle plano',partida:'Por partida'};
       function summary13(rows,groupBy,sort='label_asc',consolidar=false){
-        const a=window.SIAF_ANALYTICS,groups=window.SIAF_PIVOT.groupRows(rows,groupBy,sort,consolidar),t=a.computeTotals(rows);
-        const pct=(n,p)=>p>0?n/p*100:0;
-        const record=(label,g,items)=>({'CLASIFICADOR / AGRUPACION':label,PIA:g.pia,PIM:g.pim,CERTIFICADO:g.certificado,'COMP. ANUAL':g.compromisoAnual,COMPROMISO:a.exportPhase(items,'compromiso'),DEVENGADO:g.devengado,'PIM - Cert.':g.pim-g.certificado,'PIM - Dev.':g.pim-g.devengado,'AVANCE CERT. (%)':pct(g.certificado,g.pim),'AVANCE C.ANUAL (%)':pct(g.compromisoAnual,g.pim),'AVANCE DEVENG. (%)':pct(g.devengado,g.pim),'CERTIF. - C.ANUAL':g.certificado-g.compromisoAnual,'C.ANUAL - DEVENG':g.compromisoAnual-g.devengado});
-        return groups.map(g=>record(g.label,g,g.rawItems||[])).concat([record('TOTAL GENERAL CONSOLIDADO',t,rows)]);
+        const a=window.SIAF_ANALYTICS,u=window.SIAF_UTILS,groups=window.SIAF_PIVOT.groupRows(rows,groupBy,sort,consolidar);
+        const record=(label,items)=>{
+          const g=Object.fromEntries(Object.entries(a.computeTotals(items).coverage).map(([k,c])=>[k,c.value]));
+          return {'CLASIFICADOR / AGRUPACION':label,PIA:g.pia,PIM:g.pim,CERTIFICADO:g.certificado,'COMP. ANUAL':g.compromisoAnual,COMPROMISO:g.compromiso,DEVENGADO:g.devengado,'PIM - Cert.':u.moneyDiff(g.pim,g.certificado),'PIM - Dev.':u.moneyDiff(g.pim,g.devengado),'AVANCE CERT. (%)':u.ratio(g.certificado,g.pim),'AVANCE C.ANUAL (%)':u.ratio(g.compromisoAnual,g.pim),'AVANCE DEVENG. (%)':u.ratio(g.devengado,g.pim),'CERTIF. - C.ANUAL':u.moneyDiff(g.certificado,g.compromisoAnual),'C.ANUAL - DEVENG':u.moneyDiff(g.compromisoAnual,g.devengado)};
+        };
+        return groups.map(g=>record(g.label,g.rawItems||[])).concat([record('TOTAL VISTA FILTRADA',rows)]);
       }
       function detailRows(rows){
         return rows.map(r=>({Rubro_FTE_FTO:r.fuente,Programa:r.programaPptal,Generica:r.generica,Meta_SecFunc:r.metaCode==null?null:String(r.metaCode),Partida_6N:r.partida==null?null:String(r.partida),Descripcion:r.descripcion,PIA:r.pia,PIM:r.pim,Certificado:r.certificado,Compromiso_Anual:r.compromisoAnual,Compromiso_Mensual:r.compromisoDisponible===false?null:r.compromiso,Devengado:r.devengado,Girado:r.giradoDisponible===false?null:r.girado,Pagado:r.pagadoDisponible===false?null:r.pagado}));
@@ -3068,12 +3092,13 @@
       function treasuryData(rows,sort){
         const a=window.SIAF_ANALYTICS,grouped=window.SIAF_PIVOT.groupRows(rows,'generica',sort,false);
         const record=(label,items)=>{const t=a.computeTotals(items),m=a.treasurySummary(items);
-          return {Generica:label,PIA:t.pia,PIM:t.pim,Devengado:t.devengado,Girado:m.girado.known?m.girado.amount:null,Pagado:m.pagado.known?m.pagado.amount:null,Deuda_flotante:m.deuda.known?m.deuda.amount:null,Por_pagar:m.pendiente.known?m.pendiente.amount:null,'Giro_pct':m.girado.missing?null:t.devengado>0?m.girado.amount/t.devengado*100:0,Registros:items.length,Filas_girado:m.girado.known,Filas_pagado:m.pagado.known,Filas_por_pagar:m.pendiente.known};};
+          return {Generica:label,PIA:t.pia,PIM:t.pim,Devengado:t.devengado,Girado:m.girado.known?m.girado.amount:null,Pagado:m.pagado.known?m.pagado.amount:null,Deuda_flotante:m.deuda.known?m.deuda.amount:null,Por_pagar:m.pendiente.known?m.pendiente.amount:null,'Giro_pct':m.girado.missing||!m.girado.known?null:window.SIAF_UTILS.ratio(m.girado.amount,t.coverage.devengado.value),Registros:items.length,Filas_girado:m.girado.known,Filas_pagado:m.pagado.known,Filas_por_pagar:m.pendiente.known};};
         return grouped.map(g=>record(g.label,g.rawItems)).concat([record('TOTAL GENERAL CONSOLIDADO',rows)]);
       }
       function monthlyData(rows,sort){
         const a=window.SIAF_ANALYTICS,grouped=window.SIAF_PIVOT.groupRows(rows,'generica',sort,false),months=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-        const record=(label,items)=>{const c=a.monthlyCoverage(items);return {Generica:label,...Object.fromEntries(months.map((m,i)=>[m,c.counts[i]>0?c.totals[i]:null])),Devengado_acumulado:a.computeTotals(items).devengado,Registros:items.length,...Object.fromEntries(months.map((m,i)=>['Filas_'+m,c.counts[i]]))};};
+        const cut=Number(window.state.entityInfo?.corte)||12;
+        const record=(label,items)=>{const c=a.monthlyCoverage(items);return {Generica:label,...Object.fromEntries(months.map((m,i)=>[m,i<cut&&c.counts[i]>0?c.totals[i]:null])),Devengado_acumulado:a.computeTotals(items).coverage.devengado.value,Registros:items.length,...Object.fromEntries(months.map((m,i)=>['Filas_'+m,i<cut?c.counts[i]:null]))};};
         return grouped.map(g=>record(g.label,g.rawItems)).concat([record('TOTAL GENERAL CONSOLIDADO',rows)]);
       }
       function exportGrouped13ColExcel(rows = [], groupBy = 'generica', filename = 'Reporte_Dinamico_SIAF_13Cols.xlsx') {
@@ -3090,7 +3115,7 @@
         // Las hojas son vistas del mismo conjunto. No se suman unas con otras.
         const groups=[['Por_Generica','generica'],['Por_FTE_FTO','fuente'],['Por_Meta','meta'],['Por_Programa','programa'],['Por_Organo','organo']];
         const specs=groups.map(([name,mode])=>({name,title:'Libro gerencial — '+groupLabels[mode],rows:summary13(rows,mode),totalLast:true}));
-        const inv=rows.filter(r=>String(r.tipoProdProy||'').startsWith('2.')||String(r.partida||'').startsWith('2.6'));
+        const inv=rows.filter(window.SIAF_UTILS.isProjectRow);
         specs.push({name:'Inversiones_CUI',title:'Inversiones / CUI — criterio del módulo de inversiones ('+inv.length+' registros)',rows:inv.length?summary13(inv,'proyecto','pim_desc'):[],totalLast:inv.length>0});
         specs.push({name:'Detalle',title:'Detalle de partidas presupuestales',rows:detailRows(rows)});
         const ctx=window.SIAF_EXCEL.filteredContext(rows,'Libro gerencial del reporte filtrado; hojas no aditivas entre sí');
@@ -3123,7 +3148,7 @@
       function dateParts(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(str(s)))return null;const [y,m,d]=s.split('-').map(Number),dt=new Date(Date.UTC(y,m-1,d));return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d?{y,m,d,text:d+' de '+months[m-1]+' de '+y}:null;}
       function aggregate(rows){
         const stats=Object.fromEntries(fields.map(([k])=>[k,{sum:0,known:0,value:null}]));
-        for(const r of rows)for(const [k] of fields){const c=val(r,k);if(c!==null){stats[k].sum+=c;stats[k].known++;if(!Number.isSafeInteger(stats[k].sum))throw Error('Importe agregado fuera del rango de cálculo seguro.');}}
+        for(const r of rows)for(const [k] of fields){const c=val(r,k);if(c!==null){stats[k].sum=window.SIAF_UTILS.addCents(stats[k].sum,c);stats[k].known++;}}
         for(const [k] of fields)stats[k].value=rows.length&&stats[k].known===rows.length?stats[k].sum:null;
         const total=Object.fromEntries(fields.map(([k])=>[k,stats[k].value]));
         return {...total,rows:rows.length,stats,variation:delta(total.pim,total.pia),remaining:delta(total.pim,total.devengado),advance:pct(total.devengado,total.pim)};
@@ -3164,7 +3189,7 @@
               if(r[field+'Disponible']===false||!Array.isArray(r[key])||r[key].length!==12||(key==='monthlyDev'&&r.mensualDevDisponible===false)){unverified++;continue;}
               if(r[key].slice(month).some(v=>cents(v)!==null&&cents(v)!==0))future++;
               const values=r[key].map(cents);
-              if(values.some(v=>v===null)||val(r,field)!==values.reduce((n,v)=>n+(v??0),0)||(key==='monthlyDev'&&(!r.monthlyDevMask||r.monthlyDevMask.some(v=>!v))))unverified++;
+              if(values.some(v=>v===null)||val(r,field)!==values.reduce((n,v)=>n+(v??0),0)||(Array.isArray(r[key+'Mask'])?r[key+'Mask'].slice(0,month).some(v=>v!==true):key==='monthlyDev'))unverified++;
             }
           }
           if(future)errors.push('El archivo contiene movimientos en meses posteriores al corte declarado. Cambie el corte o cargue el reporte correcto.');
@@ -4126,7 +4151,7 @@
       const sol=n=>n==null?null:n/100, money=n=>n==null?'N/D':'S/ '+sol(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),pct=n=>n==null?'N/D':n.toFixed(2)+'%';
       const delta=(a,b)=>{if(a==null||b==null)return null;const n=a-b;if(!Number.isSafeInteger(n))throw Error('Diferencia fuera del rango seguro.');return n;};
       const ratio=(a,b)=>a==null||b==null||b<=0?null:100*a/b;
-      const isProject=r=>/^2(?:$|[.\s-])/.test(str(r.tipoProdProy));
+      const isProject=window.SIAF_UTILS.isProjectRow;
       const code=r=>{const m=str(r.productoProyecto).match(/^(\d{7})(?=$|[\s.:/–—-])/);return isProject(r)&&m&&Number(m[1])>0?m[1]:null;};
       const identity=r=>isProject(r)?(code(r)||'SIN_CODIGO'):null;
       const labels={SIN_CODIGO:'Proyecto sin código de siete dígitos acreditado'};
@@ -5315,6 +5340,99 @@
       return {available,expenseScope,matches,analyze,workbook,report,printDocument,context:ctx,render};
     })();
 
+    // Control interno reproducible. No modifica archivos, configuraciones ni datos.
+    window.SIAF_MOTOR_AUDIT=(()=>{
+      const U=window.SIAF_UTILS,A=()=>window.SIAF_ANALYTICS;
+      const fields=[['pia','PIA'],['pim','PIM'],['certificado','Certificado'],['compromisoAnual','Compromiso anual'],['compromiso','Compromiso mensual acum.'],['devengado','Devengado'],['girado','Girado'],['pagado','Pagado']];
+      const series=[['compromiso','monthlyComp','monthlyCompMask'],['devengado','monthlyDev','monthlyDevMask'],['girado','monthlyGir','monthlyGirMask'],['pagado','monthlyPag','monthlyPagMask']];
+      const money=n=>n==null?'N/D':'S/ '+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+      const h=x=>U.escapeHtml(String(x??''));
+      const monthKnown=(r,series,mask,i,k)=>Array.isArray(r[mask])?r[mask][i]===true&&U.cents(r[series]?.[i])!==null:
+        k==='devengado'&&r.mensualDevDisponible===true&&U.cents(r[series]?.[i])!==null; // No asumir cobertura de series históricas sin máscara.
+      function analyze(rows,view,info,diag={},simulated=false){
+        if(!Array.isArray(rows)||!rows.length)throw Error('Cargue un reporte de gastos para revisar el motor.');
+        const month=Number(info.corte),release=window.SIAF_RELEASE.context(rows,info,diag);
+        if(release.errors.some(e=>!e.startsWith('Acumulados provisionales:'))||release.demo||diag.errors?.length)throw Error('Se necesita un reporte real y un ámbito/periodo válido. '+release.errors.join(' '));
+        const raw=A().computeTotals(rows),modern=window.SIAF_REPORT_AUTOMATION.aggregate(rows),visible=A().computeTotals(view||[]);
+        const issues=[],incomplete=Object.fromEntries(series.map(([k])=>[k,0]));
+        const monthly=series.map(([k,key,mask])=>{
+          let complete=0,matched=0,mismatch=0,derivedPartial=0,unknown=0,accMissing=0,monthlySum=0,accSum=0;
+          rows.forEach((r,i)=>{
+            const acc=r[k+'Disponible']===false?null:U.cents(r[k]);
+            const have=Array.from({length:month},(_,j)=>monthKnown(r,key,mask,j,k)).every(Boolean);
+            const issue=(type,detail,difference=null)=>issues.push({Fila:r.sourceRef?.row??i+1,Hoja:r.sourceRef?.sheet||'',Meta:r.metaCode||'',Clasificador:r.partida||'',Fase:fields.find(x=>x[0]===k)[1],Tipo:type,Detalle:detail,'Diferencia (S/)':difference});
+            if(!have){
+              unknown++;
+              if(r.phaseOrigins?.[k]==='mensual'){derivedPartial++;incomplete[k]++;issue('Derivado incompleto','El subtotal de meses informados no acredita acumulado completo.');}
+              return;
+            }
+            complete++;
+            if(acc===null){accMissing++;issue('Acumulado no informado','Meses completos, pero acumulado N/D. No se imputa.');return;}
+            const sum=Array.from({length:month},(_,j)=>U.cents(r[key][j])).reduce(U.addCents,0);
+            monthlySum=U.addCents(monthlySum,sum);accSum=U.addCents(accSum,acc);
+            const delta=U.addCents(acc,-sum);
+            if(delta===0)matched++;else{mismatch++;issue('Diferencia mensual','Acumulado menos suma de meses hasta el corte; revisar el original.',delta/100);}
+          });
+          return {Fase:fields.find(x=>x[0]===k)[1],Registros:rows.length,'Meses completos':complete,'Coinciden':matched,'Difieren':mismatch,'Sin cobertura mensual suficiente':unknown,'Acumulado ausente con meses completos':accMissing,'Derivados incompletos':derivedPartial,'Suma mensual comparable':matched+mismatch?monthlySum/100:null,'Acumulado comparable':matched+mismatch?accSum/100:null,'Diferencia comparable':matched+mismatch?U.addCents(accSum,-monthlySum)/100:null};
+        });
+        const totals=fields.map(([k,label])=>{
+          const m=raw.coverage[k],modernValue=modern[k]===null?null:modern[k]/100;
+          return {Indicador:label,'Importe informado':m.known?m.amount:null,'Filas informadas':m.known,Registros:rows.length,'Total con cobertura completa':incomplete[k]?null:m.value,'Motor gerencial':modernValue,'Cuadre de motores':incomplete[k]?'Provisional':m.value===null&&modernValue===null?'N/D':m.value===modernValue?'Coincide':'Revisar','Importe vista filtrada':visible.coverage[k].known?visible.coverage[k].amount:null,'Filas vista informadas':visible.coverage[k].known,'Filas vista':(view||[]).length};
+        });
+        // Cada dimensión debe formar una partición disjunta de las filas reales. No sumar distintas dimensiones.
+        const dimensions=[['fuente','Fuente / rubro'],['generica','Genérica'],['meta','Meta'],['programa','Programa'],['organo','Órgano / dirección'],['partida','Clasificador']];
+        const groups=dimensions.map(([mode,label])=>{
+          const roots=window.SIAF_PIVOT.groupRows(rows,mode).filter(g=>g.rawItems.length);
+          const items=roots.flatMap(g=>g.rawItems),seen=new Set(items),identity=new Set(rows);
+          const sameRows=items.length===rows.length&&seen.size===identity.size&&identity.size===rows.length&&items.every(r=>identity.has(r));
+          const combined=fields.every(([k])=>{
+            const joint=roots.map(g=>A().phaseSummary(g.rawItems,k));
+            const c=joint.reduce((n,x)=>U.addCents(n,U.cents(x.amount)),0);
+            return c===U.cents(raw.coverage[k].amount)&&joint.reduce((n,x)=>n+x.known,0)===raw.coverage[k].known;
+          });
+          return {Dimensión:label,Grupos:roots.length,'Filas agrupadas':items.length,'Filas originales':rows.length,'Cuadre por filas e importes':sameRows&&combined?'Coincide':'Revisar'};
+        });
+        // Distinguir un hallazgo contable del error de cálculo; no alterar signos ni fases del archivo.
+        for(const r of rows)for(const item of A().detectAnomalies([r]))issues.push({Fila:r.sourceRef?.row??'',Hoja:r.sourceRef?.sheet||'',Meta:r.metaCode||'',Clasificador:r.partida||'',Fase:'Secuencia de gasto',Tipo:'Revisión del dato ('+item.severity+')',Detalle:item.detail,'Diferencia (S/)':item.difference??null});
+        const variance=totals.filter(x=>x['Cuadre de motores']==='Revisar').length+groups.filter(x=>x['Cuadre por filas e importes']==='Revisar').length;
+        return {totals,monthly,groups,issues,variance,release,simulated,month,rawRows:rows.length,viewRows:(view||[]).length,scope:info,source:diag.lastFileName||'Reporte activo'};
+      }
+      function records(v){
+        return {
+          Alcance:[{Pliego:v.scope.pliego,UE:v.scope.ue,Ejercicio:v.scope.anio,Mes:v.month,Archivo:v.source,Registros:v.rawRows,Estado:'Control interno; no conciliado con una fuente externa',Advertencias:[...v.release.errors,...v.release.warnings].join(' | ')}],
+          Cobertura:v.totals.map(x=>Object.fromEntries(Object.entries(x).filter(([k])=>!k.includes('vista')))),
+          Cuadre:v.groups,Mensual:v.monthly,Observaciones:v.issues.length?v.issues:[{'Detalle':'Sin observaciones bajo estas reglas. No acredita ausencia de errores en el reporte original.'}]
+        };
+      }
+      const table=(rows,keys=Object.keys(rows[0]||{}))=>'<div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-200"><tr>'+keys.map(k=>'<th class="p-2 text-left">'+h(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="border-b border-slate-200">'+keys.map(k=>'<td class="p-2">'+h(/importe|total con|motor gerencial|suma mensual comparable|acumulado comparable|diferencia comparable|diferencia \(s\/\)/i.test(k)&&typeof r[k]==='number'?money(r[k]):r[k]??'N/D')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+      function render(){
+        const el=document.getElementById('motor-audit-panel');if(!el)return;
+        const s=window.state,btn=document.getElementById('motor-audit-export');
+        if(btn)btn.disabled=true;
+        try{
+          const sim=window.SIAF_SIMULATOR.hasActiveNotes(),v=analyze(s.rawRows,s.filteredRows,s.entityInfo,s.diagnostics,sim);
+          el.innerHTML='<p class="text-xs text-slate-600">'+h(v.source)+' · '+h(v.scope.anio)+' · Mes '+v.month+' · '+v.rawRows+' filas reales, '+v.viewRows+' en la vista '+(sim?'hipotética (simulación activa)':'filtrada')+'.</p>'+
+            '<p class="font-semibold '+(v.variance?'text-rose-700':'text-emerald-700')+'">'+(v.variance?v.variance+' diferencias internas por revisar':'Cuadres internos sin diferencias detectadas')+(v.release.blocked?' · Corte provisional, no acreditado':'')+' · '+v.issues.length+' observaciones de datos/series. No reemplaza conciliación SIAF-MEF.</p>'+
+            (v.release.errors.length||v.release.warnings.length?'<p class="text-amber-800">'+h([...v.release.errors,...v.release.warnings].join(' '))+'</p>':'')+
+            '<h4 class="font-semibold">Cobertura y contraste de motores</h4>'+table(v.totals)+
+            '<h4 class="font-semibold">Cuadre de agrupaciones (reporte real)</h4>'+table(v.groups)+
+            '<h4 class="font-semibold">Acumulado vs. meses informados al corte</h4>'+table(v.monthly)+
+            '<p class="text-slate-600">La comparación mensual solo utiliza filas con meses completos y acumulado disponible. N/D no equivale a cero. Las diferencias se conservan; no indican por sí solas un error del SIAF.</p>'+
+            '<details><summary class="cursor-pointer font-semibold">Observaciones ('+v.issues.length+'; vista de hasta 100)</summary>'+table(v.issues.slice(0,100))+'</details>';
+          if(btn)btn.disabled=!!(s.readonly||s.backupBusy||sim);
+        }catch(e){el.textContent=e.message;}
+      }
+      function exportAudit(){
+        const s=window.state;if(s.readonly||s.backupBusy||window.SIAF_SIMULATOR.hasActiveNotes())return;
+        try{
+          const v=analyze(s.rawRows,s.rawRows,s.entityInfo,s.diagnostics,false);
+          const ctx={entity:[v.scope.pliego,v.scope.ue].join(' / '),period:'Ejercicio '+v.scope.anio+' · Mes '+v.month,source:v.source,note:'Reporte real completo, sin filtros ni simulación. Control interno descriptivo; N/D en blanco. No sumar dimensiones. Diferencias de secuencia: importe que excede a la otra fase; diferencias mensuales: acumulado menos meses. No acredita concordancia con MEF.'};
+          window.SIAF_EXCEL.save(window.SIAF_EXCEL.specs(records(v)).map(x=>({...x,columnTypes:{Ejercicio:'year',Mes:'int',Fila:'int','Importe informado':'money','Total con cobertura completa':'money','Motor gerencial':'money','Suma mensual comparable':'money','Acumulado comparable':'money','Diferencia comparable':'money','Diferencia (S/)':'money'}})),'SIAF_Control_Motor_'+v.scope.anio+'.xlsx',ctx);
+        }catch(e){alert(e.message);}
+      }
+      return {analyze,records,render,exportAudit};
+    })();
+
     window.SIAF_BACKUP = (() => {
       const APP='SIAF-Analitica-Pro', FORMAT='siaf-backup', SCHEMA=2, ITER=600000;
       const MAX_TEXT=48*1024*1024, MAX_FILE=72*1024*1024, MAX_ROWS=150000, MAX_SNAPS=250;
@@ -5371,7 +5489,8 @@
             if(own(r,k+'Disponible')&&typeof r[k+'Disponible']!=='boolean')err(at+': indicador de cobertura inválido.');
           }
           for(const k of ['monthlyComp','monthlyDev','monthlyGir','monthlyPag'])if(own(r,k)&&(!Array.isArray(r[k])||r[k].length!==12||r[k].some(x=>!validAmount(x))))err(at+': serie mensual inválida.');
-          if(own(r,'monthlyDevMask')&&(!Array.isArray(r.monthlyDevMask)||r.monthlyDevMask.length!==12||r.monthlyDevMask.some(x=>typeof x!=='boolean')))err(at+': cobertura mensual inválida.');
+          for(const key of ['monthlyDevMask','monthlyCompMask','monthlyGirMask','monthlyPagMask'])if(own(r,key)&&(!Array.isArray(r[key])||r[key].length!==12||r[key].some(x=>typeof x!=='boolean')))err(at+': cobertura mensual inválida.');
+          if(own(r,'phaseOrigins')&&(!obj(r.phaseOrigins)||Object.keys(r.phaseOrigins).some(k=>!['compromiso','devengado','girado','pagado'].includes(k)||!['acumulado','mensual','ausente'].includes(r.phaseOrigins[k]))))err(at+': origen de fase inválido.');
           for(const k of ['fuente','partida','metaCode','generica','descripcion','actividadObra','programaPptal','organo','fuenteFinanc','tipoProdProy','productoProyecto','finalidad','categoriaGasto','metaKind','metaOriginal'])if(own(r,k)&&r[k]!=null&&!text(r[k],20000))err(at+': texto de registro inválido ('+k+').');
           if(r.sourceRef!=null&&!obj(r.sourceRef))err(at+': origen inválido.');
           if(r.sourceRef)for(const k of ['pliego','ue','anio']){const a=norm(r.sourceRef[k]),b=norm(info[k]);if(a&&b&&a!==b)err(at+': ámbito de '+k+' incompatible.');}
@@ -5615,10 +5734,10 @@
         const tot = window.SIAF_ANALYTICS.computeTotals(rows);
         const info = window.state.entityInfo || {};
         const metaGoal = window.SIAF_CONFIG.MONTH_META[info.corte] ?? 100;
-        const avDev = tot.pim > 0 ? (tot.devengado / tot.pim) * 100 : 0;
-        const avCert = tot.pim > 0 ? (tot.certificado / tot.pim) * 100 : 0;
-        const brechaMeta = avDev - metaGoal;
-        const compPendDev = tot.compromisoAnual - tot.devengado;
+        const avDev=window.SIAF_UTILS.ratio(tot.coverage.devengado.value,tot.coverage.pim.value);
+        const avCert=window.SIAF_UTILS.ratio(tot.coverage.certificado.value,tot.coverage.pim.value);
+        const brechaMeta=avDev===null?null:avDev-metaGoal;
+        const compPendDev=window.SIAF_UTILS.moneyDiff(tot.compromisoAnual,tot.devengado);
         const deudaFlot = window.SIAF_ANALYTICS.formatFloatingDebt(tot);
 
         const titleEl = document.getElementById('modal-detail-title');
@@ -5640,7 +5759,7 @@
           if (countLbl) countLbl.textContent = `Mostrando ${Math.min(filt.length, 150)} de ${filt.length} partidas`;
           if (!tb) return;
           tb.innerHTML = filt.slice(0, 150).map(r => {
-            const pim = Number(r.pim) || 0, dev = Number(r.devengado) || 0, av = pim > 0 ? (dev / pim) * 100 : 0;
+            const pim = Number(r.pim) || 0, dev = Number(r.devengado) || 0, av = window.SIAF_UTILS.ratio(dev,pim);
             return `<tr class="hover:bg-slate-50">
               <td class="px-2 py-1.5 font-mono font-semibold">${escapeHtml(r.metaCode)}</td>
               <td class="px-2 py-1.5">${escapeHtml(r.partida)} <span class="text-slate-400">${escapeHtml(r.descripcion)}</span></td>
@@ -5649,7 +5768,7 @@
               <td class="px-2 py-1.5 num-col text-blue-700">${formatMoney(r.certificado)}</td>
               <td class="px-2 py-1.5 num-col text-indigo-700">${formatMoney(r.compromisoAnual)}</td>
               <td class="px-2 py-1.5 num-col text-emerald-700 font-semibold">${formatMoney(r.devengado)}</td>
-              <td class="px-2 py-1.5 num-col font-bold">${av.toFixed(1)}%</td>
+              <td class="px-2 py-1.5 num-col font-bold">${window.SIAF_UTILS.pct(av)}</td>
             </tr>`;
           }).join('');
         };
@@ -5657,8 +5776,8 @@
         if (bodyEl) {
           bodyEl.innerHTML = `
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">PIM / Cert. (${avCert.toFixed(1)}%)</div><div class="font-bold num-col text-slate-900">${formatCurrency(tot.pim)}</div><div class="text-[10px] text-blue-700 num-col">Cert: ${formatCurrency(tot.certificado)}</div></div>
-              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[10px] text-emerald-700">Devengado (${avDev.toFixed(1)}%)</div><div class="font-bold num-col text-emerald-800">${formatCurrency(tot.devengado)}</div><div class="text-[10px] font-semibold ${brechaMeta >= 0 ? 'text-emerald-700' : 'text-rose-700'}">Brecha vs Meta (${metaGoal.toFixed(1)}%): ${brechaMeta >= 0 ? '+' : ''}${brechaMeta.toFixed(1)} pp</div></div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">PIM / Cert. (${window.SIAF_UTILS.pct(avCert)})</div><div class="font-bold num-col text-slate-900">${formatCurrency(tot.pim)}</div><div class="text-[10px] text-blue-700 num-col">Cert: ${formatCurrency(tot.certificado)}</div></div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[10px] text-emerald-700">Devengado (${window.SIAF_UTILS.pct(avDev)})</div><div class="font-bold num-col text-emerald-800">${formatCurrency(tot.devengado)}</div><div class="text-[10px] font-semibold ${brechaMeta >= 0 ? 'text-emerald-700' : 'text-rose-700'}">Brecha vs Meta (${metaGoal.toFixed(1)}%): ${window.SIAF_UTILS.pp(brechaMeta)}</div></div>
               <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><div class="text-[10px] text-amber-800">Comp. Anual - Dev.</div><div class="font-bold num-col text-amber-900">${formatCurrency(compPendDev)}</div><div class="text-[10px] text-amber-700">Comp. Anual: ${formatCurrency(tot.compromisoAnual)}</div></div>
               <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[10px] text-rose-700">Deuda Flotante (Dev-Gir)</div><div class="font-bold num-col text-rose-800">${deudaFlot}</div><div class="text-[10px] text-rose-700">Girado: ${tot.giradoSinDatos > 0 && tot.giradoConDatos === 0 ? 'No disponible' : formatCurrency(tot.giradoInformado) + (tot.giradoSinDatos > 0 ? ' (parcial)' : '')}</div></div>
             </div>
@@ -5789,11 +5908,10 @@
           DEUDA_FLOT: 'Deuda Flotante: Devengado mayor al Girado.',
           INCONS: 'Inconsistencias: saldo negativo o fase posterior mayor a la anterior.'
         };
-        const sumPim = effectiveRows.reduce((a, r) => a + (Number(r.pim) || 0), 0);
-        const sumDev = effectiveRows.reduce((a, r) => a + (Number(r.devengado) || 0), 0);
-        const av = sumPim > 0 ? ((sumDev / sumPim) * 100).toFixed(1) : '0.0';
+        const t=window.SIAF_ANALYTICS.computeTotals(effectiveRows),sumPim=t.coverage.pim.value,sumDev=t.coverage.devengado.value;
+        const av=window.SIAF_UTILS.pct(window.SIAF_UTILS.ratio(sumDev,sumPim));
         desc.innerHTML = `<strong>Filtro activo:</strong> ${labels[af] || af} (${effectiveRows.length} registros)`;
-        stats.innerHTML = `<span>PIM: ${formatCurrency(sumPim)}</span><span>Dev: ${formatCurrency(sumDev)}</span><span>Av: ${av}%</span>`;
+        stats.innerHTML = `<span>PIM: ${formatCurrency(sumPim)}</span><span>Dev: ${formatCurrency(sumDev)}</span><span>Av: ${av}</span>`;
         box.classList.remove('hidden');
       }
 
@@ -5806,7 +5924,7 @@
           if (organo !== 'ALL' && (r.organo || 'GENERAL / INSTITUCIONAL') !== organo) return false;
           if (meta !== 'ALL' && r.metaCode !== meta) return false;
           if (q && !`${r.partida} ${r.descripcion} ${r.metaCode} ${r.actividadObra} ${r.fuente} ${r.programaPptal}`.toLowerCase().includes(q)) return false;
-          if (semSemaphore !== 'ALL' && getSemaphoreLevel(r.pim > 0 ? (r.devengado / r.pim) * 100 : 0) !== semSemaphore) return false;
+          if (semSemaphore !== 'ALL' && getSemaphoreLevel(window.SIAF_UTILS.ratio(r.devengadoDisponible===false?null:window.SIAF_UTILS.strictAmount(r.devengado),r.pimDisponible===false?null:window.SIAF_UTILS.strictAmount(r.pim))) !== semSemaphore) return false;
           return true;
         });
         updateAuditCounts(dropdownFiltered);
@@ -5839,8 +5957,8 @@
         if (badge) badge.textContent = String(rows.length);
         if (!tbody) return;
         if (!rows.length) { tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No hay reporte cargado. Suba manualmente su archivo SIAF / MEF o pulse "Cargar Datos de Ejemplo".</td></tr>`; return; }
-        const t = window.SIAF_ANALYTICS.computeTotals(rows), av = t.pim > 0 ? ((t.devengado / t.pim) * 100).toFixed(1) : '0.0', info = window.state.entityInfo, d = window.state.diagnostics;
-        tbody.innerHTML = `<tr class="hover:bg-slate-50"><td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(d.lastFileName || 'Sesión activa')} <span class="text-[11px] font-normal text-slate-500">(${escapeHtml(d.lastFileType || 'DATOS')})</span></td><td class="px-3 py-2.5 text-slate-700">${escapeHtml(info.pliego || 'Sin pliego')} · Corte ${escapeHtml(info.corte || '12')}/${escapeHtml(info.anio || '2026')}</td><td class="px-3 py-2.5 num-col">${rows.length}</td><td class="px-3 py-2.5 num-col font-semibold">${formatCurrency(t.pim)}</td><td class="px-3 py-2.5 num-col text-emerald-700 font-semibold">${formatCurrency(t.devengado)}</td><td class="px-3 py-2.5 num-col text-blue-700 font-bold">${av}%</td></tr>`;
+        const t = window.SIAF_ANALYTICS.computeTotals(rows), av=window.SIAF_UTILS.pct(window.SIAF_UTILS.ratio(t.coverage.devengado.value,t.coverage.pim.value)), info = window.state.entityInfo, d = window.state.diagnostics;
+        tbody.innerHTML = `<tr class="hover:bg-slate-50"><td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(d.lastFileName || 'Sesión activa')} <span class="text-[11px] font-normal text-slate-500">(${escapeHtml(d.lastFileType || 'DATOS')})</span></td><td class="px-3 py-2.5 text-slate-700">${escapeHtml(info.pliego || 'Sin pliego')} · Corte ${escapeHtml(info.corte || '12')}/${escapeHtml(info.anio || '2026')}</td><td class="px-3 py-2.5 num-col">${rows.length}</td><td class="px-3 py-2.5 num-col font-semibold">${formatCurrency(t.pim)}</td><td class="px-3 py-2.5 num-col text-emerald-700 font-semibold">${formatCurrency(t.devengado)}</td><td class="px-3 py-2.5 num-col text-blue-700 font-bold">${av}</td></tr>`;
       }
 
       async function renderSnapshotsList() {
@@ -5854,8 +5972,8 @@
           if (baseLabel) baseLabel.textContent = baseSnap ? baseSnap.title : 'Ninguno';
           if (!snaps.length) { tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Aún no hay cortes archivados en el repositorio local IndexedDB.</td></tr>`; return; }
           tbody.innerHTML = snaps.map(s => {
-            const t = window.SIAF_ANALYTICS.computeTotals(s.rows || []), av = t.pim > 0 ? ((t.devengado / t.pim) * 100).toFixed(1) : '0.0', isBase = s.id === window.state.baseSnapshotId;
-            return `<tr class="hover:bg-slate-50"><td class="px-3 py-2 font-semibold text-slate-900">${escapeHtml(s.title || 'Corte SIAF')}${s.fiscalClose?'<div class="text-xs text-teal-700">Fecha de corte declarada: '+escapeHtml(s.fiscalClose.cutDate)+'</div>':''}</td><td class="px-3 py-2 text-slate-600">${escapeHtml(s.pliego || '—')}</td><td class="px-3 py-2 text-slate-600">${new Date(s.createdAt).toLocaleDateString('es-PE')} · ${escapeHtml(s.anio || '2026')}</td><td class="px-3 py-2 num-col font-semibold">${formatCurrency(t.pim)}</td><td class="px-3 py-2 num-col text-emerald-700 font-semibold">${formatCurrency(t.devengado)}</td><td class="px-3 py-2 num-col font-bold">${av}%</td><td class="px-3 py-2 text-right whitespace-nowrap"><div class="inline-flex gap-1"><button type="button" data-load-snap="${escapeHtml(s.id)}" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">Abrir</button><button type="button" data-base-snap="${escapeHtml(s.id)}" class="px-2 py-1 rounded border ${isBase ? 'bg-violet-100 border-violet-300 text-violet-900 font-semibold' : 'bg-white text-slate-700'}">${isBase ? 'Base' : 'Usar Base'}</button><button type="button" data-del-snap="${escapeHtml(s.id)}" data-write-action="true" class="px-2 py-1 rounded border bg-white text-rose-600">Borrar</button></div></td></tr>`;
+            const t = window.SIAF_ANALYTICS.computeTotals(s.rows || []), av=window.SIAF_UTILS.pct(window.SIAF_UTILS.ratio(t.coverage.devengado.value,t.coverage.pim.value)), isBase = s.id === window.state.baseSnapshotId;
+            return `<tr class="hover:bg-slate-50"><td class="px-3 py-2 font-semibold text-slate-900">${escapeHtml(s.title || 'Corte SIAF')}${s.fiscalClose?'<div class="text-xs text-teal-700">Fecha de corte declarada: '+escapeHtml(s.fiscalClose.cutDate)+'</div>':''}</td><td class="px-3 py-2 text-slate-600">${escapeHtml(s.pliego || '—')}</td><td class="px-3 py-2 text-slate-600">${new Date(s.createdAt).toLocaleDateString('es-PE')} · ${escapeHtml(s.anio || '2026')}</td><td class="px-3 py-2 num-col font-semibold">${formatCurrency(t.pim)}</td><td class="px-3 py-2 num-col text-emerald-700 font-semibold">${formatCurrency(t.devengado)}</td><td class="px-3 py-2 num-col font-bold">${av}</td><td class="px-3 py-2 text-right whitespace-nowrap"><div class="inline-flex gap-1"><button type="button" data-load-snap="${escapeHtml(s.id)}" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">Abrir</button><button type="button" data-base-snap="${escapeHtml(s.id)}" class="px-2 py-1 rounded border ${isBase ? 'bg-violet-100 border-violet-300 text-violet-900 font-semibold' : 'bg-white text-slate-700'}">${isBase ? 'Base' : 'Usar Base'}</button><button type="button" data-del-snap="${escapeHtml(s.id)}" data-write-action="true" class="px-2 py-1 rounded border bg-white text-rose-600">Borrar</button></div></td></tr>`;
           }).join('');
         } catch (_) { window.state.snapshots=[]; if(window.state.activeTab==='tab-analytics'){window.SIAF_MULTIYEAR?.render();window.SIAF_INTEGRATED?.render();} tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-4 text-center text-amber-700">IndexedDB no disponible.</td></tr>'; }
       }
@@ -5917,10 +6035,10 @@
         const roRows = (rows || []).filter(window.SIAF_ANALYTICS.isRO);
         const totalVista = window.SIAF_ANALYTICS.computeTotals(rows || []);
         if (!roRows.length) { el.innerHTML = `<div class="text-xs text-slate-500"><strong class="text-rose-700">Tablero de Cierre RO (00):</strong> ${totalVista.fuenteSinDatos > 0 ? 'Sin registros RO identificados. Existen partidas sin fuente informada.' : 'Sin registros de Recursos Ordinarios en la vista actual.'}</div>`; return; }
-        const t = window.SIAF_ANALYTICS.computeTotals(roRows), riesgoRev = window.SIAF_ANALYTICS.formatRiskRO(totalVista), compPendDev = t.pendienteDevRO, pctRO = t.pim > 0 ? (t.devengado / t.pim) * 100 : 0, brechaRO = pctRO - metaGoal;
+        const t = window.SIAF_ANALYTICS.computeTotals(roRows), riesgoRev = window.SIAF_ANALYTICS.formatRiskRO(totalVista), compPendDev = t.pendienteDevRO, pctRO=window.SIAF_UTILS.ratio(t.coverage.devengado.value,t.coverage.pim.value), brechaRO=pctRO===null?null:pctRO-metaGoal;
         const topRo = [...roRows].map(r => ({ ...r, pend: window.SIAF_ANALYTICS.positiveBalance(r.compromisoAnual, r.devengado) })).filter(r => r.pend > 0).sort((a, b) => b.pend - a.pend).slice(0, 6);
-        el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-bold text-slate-900">Tablero RO (00) — Saldos observados en vista filtrada</h3></div><span class="text-[11px] px-2.5 py-1 rounded-full font-bold border ${brechaRO >= 0 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'}">Brecha RO vs. referencia mensual: ${brechaRO >= 0 ? '+' : ''}${brechaRO.toFixed(1)} pp</span></div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] font-semibold text-slate-500">PIM RO (00)</div><div class="font-bold num-col text-slate-900 mt-0.5">${formatCurrency(t.pim)}</div></div><div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[10px] font-semibold text-emerald-700">DEVENGADO RO (${pctRO.toFixed(1)}%)</div><div class="font-bold num-col text-emerald-800 mt-0.5">${formatCurrency(t.devengado)}</div></div><div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[10px] font-semibold text-rose-700">SALDO RO POR DEVENGAR</div><div class="font-bold num-col text-rose-800 mt-0.5">${riesgoRev}</div></div><div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-[10px] font-semibold text-amber-800">COMP. ANUAL PEND. DEV.</div><div class="font-bold num-col text-amber-900 mt-0.5">${formatCurrency(compPendDev)}</div></div></div>
+        el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-bold text-slate-900">Tablero RO (00) — Saldos observados en vista filtrada</h3></div><span class="text-[11px] px-2.5 py-1 rounded-full font-bold border ${brechaRO >= 0 ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-rose-50 text-rose-800 border-rose-200'}">Brecha RO vs. referencia mensual: ${window.SIAF_UTILS.pp(brechaRO)}</span></div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs"><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] font-semibold text-slate-500">PIM RO (00)</div><div class="font-bold num-col text-slate-900 mt-0.5">${formatCurrency(t.pim)}</div></div><div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[10px] font-semibold text-emerald-700">DEVENGADO RO (${window.SIAF_UTILS.pct(pctRO)})</div><div class="font-bold num-col text-emerald-800 mt-0.5">${formatCurrency(t.devengado)}</div></div><div class="p-3 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[10px] font-semibold text-rose-700">SALDO RO POR DEVENGAR</div><div class="font-bold num-col text-rose-800 mt-0.5">${riesgoRev}</div></div><div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-[10px] font-semibold text-amber-800">COMP. ANUAL PEND. DEV.</div><div class="font-bold num-col text-amber-900 mt-0.5">${formatCurrency(compPendDev)}</div></div></div>
         ${topRo.length ? `<div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="min-w-full text-[11px]"><thead class="bg-slate-100 text-slate-700 font-semibold"><tr><th class="px-2.5 py-1.5 text-left">Meta</th><th class="px-2.5 py-1.5 text-left">Partida</th><th class="px-2.5 py-1.5 text-right">C. Anual</th><th class="px-2.5 py-1.5 text-right">Devengado</th><th class="px-2.5 py-1.5 text-right text-rose-700">Pend. Devengar</th></tr></thead><tbody class="divide-y divide-slate-100">${topRo.map(r => `<tr class="hover:bg-slate-50"><td class="px-2.5 py-1 font-mono font-semibold cursor-pointer text-blue-700 hover:underline" data-open-detail="${encodeURIComponent(r.metaCode)}" data-detail-group="meta">${escapeHtml(r.metaCode)}</td><td class="px-2.5 py-1 truncate max-w-[260px]">${escapeHtml(r.partida)} — ${escapeHtml(r.descripcion)}</td><td class="px-2.5 py-1 num-col">${formatMoney(r.compromisoAnual)}</td><td class="px-2.5 py-1 num-col">${formatMoney(r.devengado)}</td><td class="px-2.5 py-1 num-col font-bold text-rose-700">${formatMoney(r.pend)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
       }
 
@@ -5945,17 +6063,18 @@
         const rows = getEffectiveRows(); window.state.filteredRows = rows;
         const t = window.SIAF_ANALYTICS.computeTotals(rows);
         const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-        const pctCert = t.pim > 0 ? (t.certificado / t.pim) * 100 : 0, pctComp = t.pim > 0 ? (t.compromisoAnual / t.pim) * 100 : 0, pctDev = t.pim > 0 ? (t.devengado / t.pim) * 100 : 0, pctRO = t.pim > 0 ? (t.pimRO / t.pim) * 100 : 0, varPia = t.pia > 0 ? ((t.pim - t.pia) / t.pia) * 100 : 0, brecha = pctDev - metaGoal;
+        const u=window.SIAF_UTILS,v=k=>t.coverage[k].value;
+        const pctCert=u.ratio(v('certificado'),v('pim')),pctComp=u.ratio(v('compromisoAnual'),v('pim')),pctDev=u.ratio(v('devengado'),v('pim')),pctRO=t.fuenteSinDatos?null:u.ratio(t.devengadoRO,t.pimRO),varPia=u.ratio(u.moneyDiff(v('pim'),v('pia')),v('pia')),brecha=pctDev===null?null:pctDev-metaGoal;
 
         if(!rows.length){
           window.SIAF_MULTIYEAR.emptyKpis(setText);
         }else{
-          setText('kpi-pia', formatCurrency(t.pia)); setText('kpi-pim', formatCurrency(t.pim)); setText('kpi-var-pia', `${varPia >= 0 ? '+' : ''}${varPia.toFixed(1)}%`);
-          setText('kpi-certificado', formatCurrency(t.certificado)); setText('kpi-pct-cert', `${pctCert.toFixed(1)}%`); setText('kpi-saldo-cert', formatCurrency(t.pim - t.certificado));
-          setText('kpi-comp-anual', formatCurrency(t.compromisoAnual)); setText('kpi-pct-comp', `${pctComp.toFixed(1)}%`); setText('kpi-comp-mens', window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(rows,'compromiso'),formatCurrency));
-          setText('kpi-devengado', formatCurrency(t.devengado)); setText('kpi-pct-dev', `${pctDev.toFixed(1)}%`); setText('kpi-saldo-dev', formatCurrency(t.pim - t.devengado));
-          setText('kpi-riesgo-ro', window.SIAF_ANALYTICS.formatRiskRO(t)); setText('kpi-pct-ro', `${pctRO.toFixed(1)}% PIM RO`); setText('kpi-deuda-flotante', window.SIAF_ANALYTICS.formatFloatingDebt(t));
-          setText('ctx-avance-top', `${pctDev.toFixed(1)}%`); setText('ctx-brecha-top', `Brecha: ${brecha >= 0 ? '+' : ''}${brecha.toFixed(1)}%`);
+          setText('kpi-pia', formatCurrency(v('pia'))); setText('kpi-pim', formatCurrency(v('pim'))); setText('kpi-var-pia', varPia===null?'N/D':(varPia>=0?'+':'')+u.pct(varPia));
+          setText('kpi-certificado', formatCurrency(v('certificado'))); setText('kpi-pct-cert', u.pct(pctCert)); setText('kpi-saldo-cert', formatCurrency(u.moneyDiff(v('pim'),v('certificado'))));
+          setText('kpi-comp-anual', formatCurrency(v('compromisoAnual'))); setText('kpi-pct-comp', u.pct(pctComp)); setText('kpi-comp-mens', window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(rows,'compromiso'),formatCurrency));
+          setText('kpi-devengado', formatCurrency(v('devengado'))); setText('kpi-pct-dev', u.pct(pctDev)); setText('kpi-saldo-dev', formatCurrency(u.moneyDiff(v('pim'),v('devengado'))));
+          setText('kpi-riesgo-ro', window.SIAF_ANALYTICS.formatRiskRO(t)); setText('kpi-pct-ro', u.pct(pctRO)+' avance RO'); setText('kpi-deuda-flotante', window.SIAF_ANALYTICS.formatFloatingDebt(t));
+          setText('ctx-avance-top', u.pct(pctDev)); setText('ctx-brecha-top', 'Brecha: '+u.pp(brecha));
         }
 
         try { renderDiagnosticsPanel(); renderActiveSessionTable(rows); } catch (e) { console.error(e); }
@@ -5992,6 +6111,7 @@
         try { window.SIAF_RECONCILE.renderReconciliation('reconciliation-container'); } catch (e) { console.error(e); }
         try { window.SIAF_ALERTS.render('alerts-engine-container'); } catch (e) { console.error(e); }
         try { window.SIAF_MANAGEMENT.render(); } catch (e) { console.error(e); }
+        if(window.state.activeTab==='tab-analytics')window.SIAF_MOTOR_AUDIT.render();
         if(window.state.activeTab==='tab-analytics')try { window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render();window.SIAF_MULTIYEAR.render();window.SIAF_INTEGRATED.render(); } catch(e) { console.error(e); }
         try { renderAnomalies(rows); } catch (e) { console.error(e); }
         try { window.SIAF_REPORT_AUTOMATION.sync(); } catch (e) { console.error(e); }
@@ -6003,7 +6123,9 @@
             if(window.SIAF_SIMULATOR.hasActiveNotes())rep.insertAdjacentHTML('afterbegin','<p class="border border-amber-300 bg-amber-50 p-3 text-amber-900 font-bold text-center">SIMULACIÓN HIPOTÉTICA — NO ES REPORTE OFICIAL SIAF</p>');
             rep.querySelectorAll('[data-income-fuente]').forEach(inp => {
               inp.addEventListener('change', (e) => {
-                if(setIncomeEntry(getCutKey(),e.target.dataset.incomeFuente,{recaudado:parseFloat(e.target.value)||0}))refreshAllModules();
+                const value=window.SIAF_UTILS.strictAmount(e.target.value);
+                if(e.target.value.trim()&&value===null){window.SIAF_TOAST?.('Ingrese un importe válido a céntimos o deje vacío.','warning');return;}
+                if(setIncomeEntry(getCutKey(),e.target.dataset.incomeFuente,{recaudado:value}))refreshAllModules();
               });
             });
           }
@@ -6018,7 +6140,7 @@
         if(tabId==='tab-income')window.SIAF_INCOME_REPORTS.render();
         if(tabId==='tab-report')window.SIAF_REPORT_AUTOMATION.sync();
         if(tabId==='tab-investments')window.SIAF_INVESTMENTS.render();
-        if(tabId==='tab-analytics'){window.SIAF_MANAGEMENT.render();window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render();window.SIAF_MULTIYEAR.render();window.SIAF_INTEGRATED.render(true);}
+        if(tabId==='tab-analytics'){window.SIAF_MOTOR_AUDIT.render();window.SIAF_MANAGEMENT.render();window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render();window.SIAF_MULTIYEAR.render();window.SIAF_INTEGRATED.render(true);}
         document.querySelectorAll('[data-tab-panel]').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
         document.querySelectorAll('[data-tab-btn]').forEach(b => {
           const active = b.dataset.tabBtn === tabId;
@@ -6224,6 +6346,7 @@
         window.SIAF_REPORT_AUTOMATION.bind();
         window.addEventListener('storage',e=>{if(window.state.activeTab==='tab-income'&&(!e.key||e.key.startsWith('siaf_income_cut_v1__')))window.SIAF_INCOME_REPORTS.render();if(window.state.activeTab==='tab-analytics'){if(e.key?.startsWith('siaf_action_plan_v1__'))window.SIAF_ACTION_PLAN.render();if(e.key?.startsWith('siaf_programacion_v1__'))window.SIAF_PROGRAMMING.render(true);if(e.key?.startsWith('siaf_fiscal_'))window.SIAF_FISCAL.render(true);if(!e.key||e.key.startsWith('siaf_income_cut_v1__'))window.SIAF_INTEGRATED.render(true);}});
         document.getElementById('btn-quick-report')?.addEventListener('click', () => { switchTab('tab-report'); window.SIAF_REPORT_AUTOMATION.sync(); document.getElementById('auto-report-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
+        document.getElementById('motor-audit-export')?.addEventListener('click',window.SIAF_MOTOR_AUDIT.exportAudit);
         document.getElementById('btn-quick-management')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('management-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-history')?.addEventListener('click', () => { switchTab('tab-analytics'); document.getElementById('history-card')?.scrollIntoView({ behavior:'smooth',block:'start' }); });
         document.getElementById('btn-quick-fiscal')?.addEventListener('click',()=>{switchTab('tab-analytics');document.getElementById('fiscal-card')?.scrollIntoView({behavior:'smooth',block:'start'});});

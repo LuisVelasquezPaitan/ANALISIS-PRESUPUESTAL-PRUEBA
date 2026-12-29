@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## v4.9.9.3-r25 — Candidata para Fase 25B
+- Motor clásico y agrupaciones con sumas exactas a céntimos y parser monetario estricto.
+- Coberturas explícitas, N/D en porcentajes sin base positiva y catálogo sin ejecución; filtro N/D, totales de vista filtrada, avance RO correctamente rotulado.
+- Máscaras y procedencia de las cuatro fases mensuales importadas; acumulados derivados incompletos bloquean archivo/exportaciones presupuestales controladas. No se reescriben cortes antiguos.
+- Consistencia del criterio de proyectos en Libro Gerencial e informe clásico. Subtotal de referencia manual no RO y denominador referencial explícito. Mes posterior al corte no aplica.
+- Control del motor: contraste de ocho fases, seis agrupaciones, mensual/acumulado, observaciones por fila y Excel real sin simulación ni filtros.
+- 18 suites sintéticas y dos recorridos DOM simulados sobre originales históricos privados preexistentes; no se incluyen reportes reales. Pruebas manuales A–F cotejadas mediante capturas del usuario; publicación pendiente.
+- Ajustes posteriores a la aceptación: nota Excel N/D coherente, diferencias de secuencia a céntimos con ambas fases informadas, fila numérica entera y riesgo RO no aplicable en vista sin RO ni fuente desconocida. Pendiente comprobación visual de estos ajustes.
+
 ## v4.9.9.3-r24 — Candidata para Fase 25A
 
 - H01: detección de contenido normalizado coincidente y huella SHA-256 cuando disponible; confirmación de coincidencia entre fechas, sustento y rectificación/consolidación con antecedentes conservados; trazabilidad de ingreso en Alcance.
