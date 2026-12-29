@@ -17,7 +17,7 @@ part('window.SIAF_PIVOT = (() => {','window.SIAF_SIMULATOR = (() => {');
 part('window.SIAF_REPORTS = (() => {','(function () {\n      const { formatCurrency');
 vm.runInContext('const {formatCurrency,formatMoney,escapeHtml}=window.SIAF_UTILS; let currentDetailRows=[], detailChartInstance=null;',context);
 part('window.openDetailModal = function','function closeUploadValidationModal()');
-part('function renderRoClosureBoard(rows, info) {','function refreshAllModules() {');
+part('function renderRoClosureBoard(rows, info) {','function refreshAllModules(forceTab=false) {');
 const a=w.SIAF_ANALYTICS, u=w.SIAF_UTILS;
 const mk=(id,other={})=>({id:String(id),metaCode:'0001',partida:'2.3.1.1.1.1',generica:'2.3 BIENES Y SERVICIOS',descripcion:'Prueba',fuente:'00.RECURSOS ORDINARIOS',pia:1000,pim:1000,certificado:950,compromisoAnual:900,compromiso:900,devengado:800,girado:700,pagado:700,...other});
 let passes=0;
