@@ -1,6 +1,43 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r25, Fase 25B: auditoría del motor presupuestal.** Base: Revisión 24 (Fase 25A, PR #14, validación #45 y despliegue #16 observados en las capturas del usuario). Mantener la Revisión 24 publicada hasta aprobar la candidata.
+Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r26, Fase 25C: seguridad, arquitectura y rendimiento.** Base: Revisión 25, Fase 25B (validación #48, PR #15 y despliegue Pages #17 confirmados en las capturas del usuario). Mantener la versión publicada hasta aprobar la candidata.
+
+## Fase 25C — Seguridad, arquitectura y rendimiento
+
+**Objetivo:** limitar entradas problemáticas, proteger la sesión frente a fallos de lectura y reducir reconstrucciones innecesarias de interfaz. No cambia las fórmulas, claves de ámbito, nombre/versión de IndexedDB, esquema de respaldo 2, ni el diseño general.
+
+| Control | Resultado esperado |
+| --- | --- |
+| Carga de gasto | 48 MiB por archivo, 20 archivos y 64 MiB por selección; máximo 150 000 registros. El reporte activo permanece intacto si se rechaza la carga. |
+| Ingresos / bandeja | 16 MiB por Excel; bandeja mantiene 20 archivos/64 MiB. La inspección de gastos en bandeja reutiliza el libro leído. |
+| Excel | Hasta 64 hojas, 100 000 filas, 512 columnas y 8 millones de celdas rectangulares por libro; BIFF8 mantiene sus límites propios más estrictos. Se examinan dimensiones también antes de convertir una hoja a matriz. |
+| Contenedor ZIP | Examina el directorio central, cabeceras y tamaños declarados: 2 048 entradas, 96 MiB por entrada, 192 MiB expandidos en total; rechaza variantes multidisco, cifradas y estructuras no admitidas. No confirma el tamaño descomprimido real ni aísla el proceso. |
+| PDF/TXT | PDF hasta 300 páginas, 12 000 elementos por página, 250 000 por archivo; 24 MiB/caracteres de texto como guardia preventiva, líneas hasta 32 768 caracteres. Libera la tarea PDF aun cuando falle. No cambia el lector de texto presupuestal. |
+| JSON | Notas: hasta 4 MiB y 10 000 entradas; conserva regla de identificadores y montos. Verifica que alcance, reporte y notas no cambien durante la lectura. Respaldo conserva límite de 72 MiB; rechaza claves estructurales __proto__, constructor y prototype en JSON de entrada y contenido validado. |
+| IndexedDB | Comparte aperturas simultáneas, descarta conexiones tardías tras bloqueo, libera conexión al cambiar versión y basa el diagnóstico en conteo de cortes sin cargar todas las filas. Mantiene escrituras atómicas. Evita reemplazar el historial visible con una respuesta antigua. |
+| Navegación | Actualización selectiva: agrupaciones, gráfico, cartera, reconciliación y vista de informe se construyen al entrar en la pestaña correspondiente. KPIs, contadores, alertas, ámbito, vista filtrada y aviso de simulación siguen sincronizados. No modifica el resultado del escenario; reutiliza su evaluación en un mismo refresco. |
+| Política de contenido | CSP parcial en HTML: bloquea conexiones iniciadas por la página, formularios externos, objetos, URL base, frames e imágenes externas; conserva scripts y estilos CDN ya utilizados y recursos locales/data/blob. Es una barrera adicional, no autenticación ni aislamiento de código externo. |
+
+### Arquitectura y límites explícitos
+
+- Separación lógica en módulos de lectura/validación, almacenamiento, cálculo, simulación, presentación y exportación; se conserva un único HTML autocontenido en código para el despliegue y uso local. No se introdujo un empaquetador, migración de datos o servidor.
+- SheetJS 0.20.3, Chart.js 4.4.1, PDF.js 3.11.174 y Tailwind CDN (sin versión fijada) continúan siendo dependencias externas. No se descargaron ni incorporaron bibliotecas, no se verificaron hashes SRI ni se añadió una CSP estricta de scripts. El modo Solo Lectura no es autenticación. Los datos locales no están cifrados por esta revisión; el respaldo cifrado de 25A permanece disponible.
+- Los límites son preventivos y configurados en código; pueden rechazar reportes excepcionalmente extensos. Un ZIP malicioso puede declarar tamaños engañosos y SheetJS abre el libro antes de poder inspeccionar rangos; se recomienda utilizar exclusivamente originales confiables. No se promete aislamiento, defensa absoluta contra archivos hostiles ni funcionamiento completamente offline.
+- La aplicación todavía carga filas de cortes históricos cuando necesita analizarlos. No se implementó paginación de IndexedDB, Web Worker propio, servidor o control de usuarios; son opciones de arquitectura futura. La mejora de rendimiento está centrada en evitar trabajo no visible.
+
+### Prueba de aceptación local
+
+1. En la Revisión 25 publicada, prepare un respaldo cifrado incluyendo históricos, conserve originales y verifique la descarga. Abra la candidata en un perfil/copia de prueba; no borre el almacenamiento del origen publicado.
+2. Importe el mismo ReporteGasto (y ReporteIngreso) utilizado en 25B, declare fechas reales. Contraste los ocho importes y el control de motor. No use otro corte para validar igualdad.
+3. En Carga & Cortes, pulse **Volver a comprobar**: revise las dependencias, IndexedDB/conteo y los nuevos límites. Pruebe cambiar varias veces los filtros de fuente, meta y genérica. Fotografía sugerida del diagnóstico y Reporte Dinámico.
+4. Recorra las seis pestañas; verifique especialmente Proyectos/CUI, Analítica & Cierre (gráfico, simulador, motor, conciliación, proyección, alertas), Informe Técnico e Ingresos. Regrese al reporte dinámico y confirme totales y filtros; pruebe impresión, Excel y PDF reales.
+5. Pruebe en una copia una nota simulada y su pausa/retorno: el control real no debe variar; el aviso debe verse donde corresponda. Verifique Solo Lectura. En archivos, pruebe un archivo de texto inocuo renombrado como XLSX o un archivo vacío; se debe rechazar sin alterar la sesión. No use archivos maliciosos reales.
+6. Compruebe un respaldo y restauración de prueba, con cortes 2026 y ámbito 2027. Si alguna dependencia CDN no funciona, notifique el diagnóstico antes de publicar.
+7. Ejecute `node tests/validar-publicacion.cjs`. Si se aprueba, suba **index.html, README.md, CHANGELOG.md, tests/test_seguridad_fase25c.cjs, tests/test_motor_regression.cjs y tests/validar-publicacion.cjs** a mejoras-sistema. No suba originales, respaldos, archivos privados ni el ZIP entero. Valide Actions, abra PR y solo fusione tras aprobación.
+
+### Evidencia y pendientes
+
+La validación automatizada usa casos sintéticos y no requiere red. En un recorrido DOM simulado con el mismo original histórico privado de 816 filas, se compararon las ocho fases y tres contadores de r25/r26: coincidieron. Las seis pestañas se reconstruyeron con contenido y el original se conservó. En seis cambios de filtro, la tabla ejecutiva pasó de 12 a 6 invocaciones; gráfico, cartera, selectores de simulación, informe y tablero ocultos pasaron de 6 a 0 invocaciones cada uno. Las mediciones de DOM simulado no equivalen al rendimiento del navegador del usuario. Pruebas reales en navegador y con dependencias CDN pendientes de aceptación; el ejecutable Chromium del entorno no pudo iniciarse. No se incluyen originales privados. Consulte las pruebas de regresión de cada fase más abajo.
 
 ## Fase 25B — Motor presupuestal y control de consistencia
 
@@ -12,7 +49,7 @@ Herramienta local de análisis y seguimiento del presupuesto público. **Candida
 - **Informe legado:** total manual referencial no RO excluye RO y fuentes no identificadas; la recaudación no registrada no se transforma en cero. PIA/PIM son del gasto, no del ingreso. La referencia manual no reemplaza el ReporteIngreso ni el análisis integrado. Diciembre no es automáticamente cierre anual.
 - **Nuevo control interno:** en 4. Analítica & Cierre → Control del motor presupuestal (debajo del tablero ejecutivo). Contrasta el reporte real completo con el motor gerencial por fase; prueba seis agrupaciones como particiones de las mismas filas y montos; compara acumulados con suma de meses acreditados; lista observaciones por fila/hoja, meta y clasificador. Distingue vista filtrada o simulada de totales reales. El Excel de control (Alcance, Cobertura, Cuadre, Mensual, Observaciones) contiene solo el reporte real sin filtros; no se habilita en solo lectura o simulación activa. Vista de hasta 100 observaciones, Excel con todas. El control interno no sustituye una conciliación con MEF.
 
-### Prueba de aceptación local
+### Prueba de aceptación histórica de 25B
 
 1. Haga un respaldo cifrado de la Revisión 24 y conserve originales. Abra la candidata en perfil/copia de prueba. No borre el almacenamiento de la versión publicada.
 2. Importe nuevamente el ReporteGasto real para disponer de las nuevas máscaras. Confirme ámbito y periodo del original. Verifique PIA, PIM, CCP, compromiso anual, devengado, girado y pagado; no espere igualdad entre cortes de fecha distinta.

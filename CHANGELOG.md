@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## v4.9.9.3-r26 — Candidata para Fase 25C
+- Límites preventivos de archivos, selección, libros, rangos y metadatos ZIP; PDF acotado con limpieza de tarea.
+- Validación de JSON y protección frente a cambios de sesión al importar notas. Reutilización de lectura de Excel en bandeja.
+- Contención CSP parcial sin eliminar dependencias externas; no equivale a autenticación o aislamiento.
+- Apertura IndexedDB compartida, conteo ligero y respuestas de historial ordenadas. Se conserva el esquema de datos existente.
+- Renderizado selectivo por pestaña y evaluación de escenario reutilizada; conserva KPIs, contadores, cálculo y aviso de simulación.
+- Nueva suite de seguridad y regresión; pendiente aceptación en navegador con CDN y aprobación de publicación.
+
 ## v4.9.9.3-r25 — Candidata para Fase 25B
 - Motor clásico y agrupaciones con sumas exactas a céntimos y parser monetario estricto.
 - Coberturas explícitas, N/D en porcentajes sin base positiva y catálogo sin ejecución; filtro N/D, totales de vista filtrada, avance RO correctamente rotulado.

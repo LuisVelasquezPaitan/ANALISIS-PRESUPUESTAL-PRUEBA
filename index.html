@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
+  <!-- Contención parcial: no equivale a aislamiento de scripts CDN ni autenticación. -->
+  <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src 'self' data: blob:; frame-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 25 (Fase 25B) · Motor presupuestal</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 26 (Fase 25C) · Seguridad, arquitectura y rendimiento</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -124,7 +126,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 25 (Fase 25B) · Motor presupuestal</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">v4.9.9.3 · Revisión 26 (Fase 25C) · Seguridad, arquitectura y rendimiento</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
           <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Multi-entidad y multi-ejercicio</p>
@@ -859,8 +861,11 @@
         add('Web Crypto',!!window.crypto?.subtle,'API detectada','Validación criptográfica y respaldos cifrados no disponibles.');
         let local=false;try{local=typeof localStorage.length==='number';}catch(_){}
         add('Almacenamiento local',local,'Acceso de lectura detectado','Sin acceso: las configuraciones pueden no persistir.');
-        let indexed=false;try{await window.SIAF_STORAGE.listSnapshots();indexed=true;}catch(_){}
-        add('IndexedDB',indexed,'Consulta de historial completada','No se pudo consultar el historial.');
+        let indexed=false,count=0;try{count=await window.SIAF_STORAGE.countSnapshots();indexed=true;}catch(_){}
+        add('IndexedDB',indexed,'Conteo del historial: '+count+' cortes (sin leer todas las filas)','No se pudo consultar el historial.');
+        const runtime=window.SIAF_PARSERS.LIMITS;
+        add('Límites de lectura',!!runtime,'48 MiB por archivo de gasto, 64 MiB por selección; límites de hojas, ZIP y PDF activos','No disponibles.');
+        add('Contención de conexiones',!!document.querySelector('meta[http-equiv="Content-Security-Policy"]'),'Política parcial declarada; los recursos CDN siguen siendo externos','Política no declarada.');
         if(epoch!==healthEpoch)return;
         el.innerHTML='';for(const [name,ok,msg] of checks){const li=document.createElement('li');li.className=ok?'text-emerald-700':'text-amber-800';li.textContent=(ok?'Detectado · ':'Revisar · ')+name+': '+msg;el.appendChild(li);}
       }
@@ -1262,17 +1267,24 @@
 
     window.SIAF_STORAGE = (() => {
       const { DB_NAME, DB_VERSION, STORE_SNAPSHOTS } = window.SIAF_CONFIG;
-      let db = null;
-      function openDB() {
-        return new Promise((resolve, reject) => {
-          if (db) return resolve(db);
-          if (!('indexedDB' in window)) return reject(new Error('IndexedDB no soportado'));
-          const req = indexedDB.open(DB_NAME, DB_VERSION);
-          req.onupgradeneeded = (e) => { if (!e.target.result.objectStoreNames.contains(STORE_SNAPSHOTS)) e.target.result.createObjectStore(STORE_SNAPSHOTS, { keyPath: 'id' }); };
-          req.onsuccess = (e) => { db = e.target.result; db.onversionchange=()=>{db.close();db=null;}; resolve(db); };
-          req.onblocked=()=>reject(new Error('IndexedDB está bloqueada por otra pestaña. Ciérrela y vuelva a intentar.'));
-          req.onerror = (e) => reject(e.target.error);
+      let db=null,opening=null;
+      function openDB(){
+        if(db)return Promise.resolve(db);
+        if(opening)return opening;
+        if(!('indexedDB' in window))return Promise.reject(Error('IndexedDB no soportado'));
+        const pending=new Promise((resolve,reject)=>{
+          const req=indexedDB.open(DB_NAME,DB_VERSION);let rejected=false;
+          const fail=e=>{rejected=true;reject(e);};
+          req.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains(STORE_SNAPSHOTS))e.target.result.createObjectStore(STORE_SNAPSHOTS,{keyPath:'id'});};
+          req.onsuccess=e=>{const handle=e.target.result;if(rejected){handle.close();return;}db=handle;
+            const release=()=>{if(db===handle)db=null;};
+            handle.onversionchange=()=>{handle.close();release();};handle.onclose=release;resolve(handle);};
+          req.onblocked=()=>fail(Error('IndexedDB está bloqueada por otra pestaña. Ciérrela y vuelva a intentar.'));
+          req.onerror=e=>fail(e.target.error||Error('No se pudo abrir IndexedDB.'));
         });
+        opening=pending;
+        pending.then(()=>{if(opening===pending)opening=null;},()=>{if(opening===pending)opening=null;});
+        return pending;
       }
       function transactionDone(d,action) {
         return new Promise((resolve,reject)=>{
@@ -1291,6 +1303,14 @@
         if(!snaps.length)return;
         const d=await openDB();return transactionDone(d,store=>{for(const snap of snaps)store.add(snap);return snaps.length;});
       }
+      async function countSnapshots(){
+        const d=await openDB();
+        return new Promise((resolve,reject)=>{
+          const tx=d.transaction(STORE_SNAPSHOTS,'readonly'),req=tx.objectStore(STORE_SNAPSHOTS).count();
+          tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error||Error('Consulta de historial cancelada.'));
+          req.onerror=e=>reject(e.target.error);
+        });
+      }
       async function listSnapshots() {
         const d = await openDB();
         return new Promise((resolve, reject) => {
@@ -1303,11 +1323,68 @@
       async function deleteSnapshot(id) {
         const d=await openDB();return transactionDone(d,store=>{store.delete(id);});
       }
-      return {saveSnapshot,listSnapshots,deleteSnapshot,addSnapshotsAtomic};
+      return {saveSnapshot,listSnapshots,countSnapshots,deleteSnapshot,addSnapshotsAtomic};
     })();
 
     window.SIAF_PARSERS = (() => {
       const { parseNum, normalizeClassifierCode, codePrefix, getGenericaLabel } = window.SIAF_UTILS;
+      const MiB=1024*1024;
+      const LIMITS=Object.freeze({file:48*MiB,income:16*MiB,selection:64*MiB,files:20,records:150000,sheets:64,rows:100000,columns:512,cells:8000000,zipEntries:2048,zipExpanded:192*MiB,zipEntry:96*MiB,pdfPages:300,pdfItems:250000,pdfPageItems:12000,textChars:24*MiB,textLine:32768,notesBytes:4*MiB,notesCount:10000});
+      function limit(message){const e=new Error('Límite preventivo: '+message+'. Divida el reporte o utilice un archivo oficial de menor tamaño.');e.code='SIAF_LIMIT';throw e;}
+      function checkSelection(files){
+        if(files.length>LIMITS.files)limit('máximo 20 archivos por selección');
+        let sum=0;for(const f of files){if(!Number.isSafeInteger(f.size)||f.size<=0||f.size>LIMITS.file)limit('archivo vacío, ilegible o superior a 48 MiB');sum+=f.size;}
+        if(sum>LIMITS.selection)limit('máximo 64 MiB en conjunto');
+      }
+      async function readCheckedBytes(file,max=LIMITS.file){
+        // File.size se verifica antes de leer y el tamaño efectivo después.
+        if(file.size!==undefined&&(!Number.isSafeInteger(file.size)||file.size<=0||file.size>max))limit('archivo vacío o superior a '+max/MiB+' MiB');
+        const buf=await file.arrayBuffer();
+        if(buf.byteLength>max||(file.size!==undefined&&buf.byteLength!==file.size))limit('lectura incompleta o tamaño superior al permitido');
+        return buf;
+      }
+      function parseSafeJson(data){
+        return JSON.parse(data,(key,value)=>{
+          if(key==='__proto__'||key==='prototype'||key==='constructor')throw Error('Clave de configuración JSON no permitida: '+key);
+          return value;
+        });
+      }
+      async function readJsonFile(file,max){return parseSafeJson(new TextDecoder('utf-8',{fatal:true}).decode(await readCheckedBytes(file,max)));}
+      // Inspección de metadatos ZIP antes de entregar un libro comprimido al lector.
+      // No descomprime ni autentica el contenido; no sustituye un aislamiento de procesos.
+      function checkZip(bytes){
+        if(bytes.length<2||bytes[0]!==0x50||bytes[1]!==0x4b)return;
+        const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),u16=i=>d.getUint16(i,true),u32=i=>d.getUint32(i,true);
+        let end=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(u32(i)===0x06054b50&&i+22+u16(i+20)===bytes.length){end=i;break;}}
+        if(end<0)limit('ZIP sin directorio central verificable');
+        const count=u16(end+10),size=u32(end+12),start=u32(end+16);
+        if(u16(end+4)||u16(end+6)||u16(end+8)!==count||count>LIMITS.zipEntries||!count||start+size!==end)limit('ZIP multidisco, ZIP64, directorio inválido o demasiadas entradas');
+        let pos=start,total=0;
+        for(let i=0;i<count;i++){
+          if(pos+46>end||u32(pos)!==0x02014b50)limit('directorio ZIP truncado');
+          const flags=u16(pos+8),method=u16(pos+10),compressed=u32(pos+20),expanded=u32(pos+24),name=u16(pos+28),extra=u16(pos+30),comment=u16(pos+32),local=u32(pos+42);
+          if(flags&1||![0,8].includes(method)||u16(pos+34)!==0||expanded>LIMITS.zipEntry||compressed>bytes.length||local+30>start||u32(local)!==0x04034b50||pos+46+name+extra+comment>end)limit('entrada ZIP no admitida o demasiado extensa');
+          const ln=u16(local+26),le=u16(local+28);
+          if(local+30+ln+le+compressed>start||u16(local+6)!==flags||u16(local+8)!==method)limit('cabecera ZIP incoherente');
+          total+=expanded;if(total>LIMITS.zipExpanded)limit('ZIP declara más de 192 MiB expandidos');
+          pos+=46+name+extra+comment;
+        }
+        if(pos!==end)limit('directorio ZIP inconsistente');
+      }
+      function checkGrid(rows,remaining=LIMITS.cells){
+        if(!Array.isArray(rows)||rows.length>LIMITS.rows)limit('máximo 100 000 filas por hoja');
+        let width=0;for(const r of rows){if(!r)continue;if(!Array.isArray(r)||r.length>LIMITS.columns)limit('máximo 512 columnas por hoja');width=Math.max(width,r.length);}
+        const cells=rows.length*width;if(cells>remaining)limit('máximo 8 millones de celdas rectangulares por libro');return cells;
+      }
+      function rangeCells(ref){
+        if(!ref)return 0;
+        const m=String(ref).match(/^\$?([A-Z]{1,3})\$?(\d{1,7})(?::\$?([A-Z]{1,3})\$?(\d{1,7}))?$/i);
+        if(!m)limit('rango Excel inválido');
+        const col=t=>[...t.toUpperCase()].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0);
+        const r1=Number(m[2]),r2=Number(m[4]||m[2]),c1=col(m[1]),c2=col(m[3]||m[1]);
+        if(r1<1||r2<r1||c2<c1||r2>LIMITS.rows||c2>LIMITS.columns)limit('dimensiones declaradas de Excel fuera del rango admitido');
+        return (r2-r1+1)*(c2-c1+1);
+      }
       const normHeader = h => String(h ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
       const blank = v => v == null || String(v).trim() === '';
       const coreFields = reference => reference ? ['pim', 'devengado'] : ['pia', 'pim', 'certificado', 'compromisoAnual', 'devengado'];
@@ -1497,7 +1574,7 @@
           const rd32=()=> (byte()|byte()<<8|byte()<<16|byte()<<24)>>>0;
           const skip=n=>{check(n<=workbook.length,'cadena enriquecida demasiado extensa');while(n-->0)byte();};
           const total=rd32(),unique=rd32();
-          check(unique<=total&&unique<=workbook.length/3,'recuento SST inválido');
+          check(unique<=total&&unique<=workbook.length/3,'recuento SST inválido');if(unique>1000000)limit('más de un millón de cadenas XLS');
           const out=[];
           for(let i=0;i<unique;i++){
             const nch=rd16(),flags=byte(),rich=flags&8?rd16():0,ext=flags&4?rd32():0;
@@ -1520,7 +1597,7 @@
             const length=rec.data.getUint8(6),wide=Boolean(rec.data.getUint8(7)&1);
             check(8+length*(wide?2:1)<=rec.len,'nombre de hoja truncado');
             let name='';for(let i=0;i<length;i++)name+=String.fromCharCode(wide?u16(rec.data,8+i*2):rec.data.getUint8(8+i));
-            sheetDefs.push({name,start:u32(rec.data,0)});
+            sheetDefs.push({name,start:u32(rec.data,0)});if(sheetDefs.length>LIMITS.sheets)limit("máximo 64 hojas por libro");
           }
           if(rec.type===0x00fc){
             const segments=[rec.bytes];
@@ -1535,10 +1612,10 @@
           else {const d=new DataView(new ArrayBuffer(8));d.setUint32(4,raw&0xfffffffc,true);value=d.getFloat64(0,true);}
           return raw&1?value/100:value;
         }
-        const result=[];
+        const result=[];let usedCells=0;
         for(const sheet of sheetDefs){
-          const rows=[];let ended=false;
-          const put=(r,c,v)=>{check(r<65536&&c<256,'celda fuera de rango BIFF8');if(!rows[r])rows[r]=[];rows[r][c]=v;};
+          const rows=[];let ended=false,height=0,width=0;
+          const put=(r,c,v)=>{check(r<65536&&c<256,'celda fuera de rango BIFF8');height=Math.max(height,r+1);width=Math.max(width,c+1);if(usedCells+height*width>LIMITS.cells)limit('máximo 8 millones de celdas por libro');if(!rows[r])rows[r]=[];rows[r][c]=v;};
           const startBof=recordAt(sheet.start);
           check(startBof.type===0x0809,'inicio de hoja inválido');
           for(let pos=sheet.start;pos+4<=workbook.length;){
@@ -1556,12 +1633,13 @@
               throw new Error('XLS BIFF8: contiene celdas de tipo no soportado por el lector de respaldo; utilice Excel estándar.');
             }
           }
-          check(ended,'hoja sin fin de registros');result.push({sheetName:sheet.name,rows});
+          check(ended,'hoja sin fin de registros');usedCells+=height*width;result.push({sheetName:sheet.name,rows});
         }
         return result;
       }
       function readWorkbookSheets(buffer, reference) {
         const bytes=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer);
+        if(bytes.byteLength>LIMITS.file)limit('archivo superior a 48 MiB');checkZip(bytes);
         let nativeError=null;
         // El XLS binario del SIAF se abre con un lector determinista de respaldo;
         // en caso de otro formato o tipos no soportados se usa el lector general.
@@ -1575,17 +1653,20 @@
             }));
             if(recognizable)return { sheets:native, reader:'XLS BIFF8 (lector SIAF)' };
             nativeError='El encabezado presupuestal no fue reconocido por el lector XLS.';
-          } catch(err){nativeError=err.message;}
+          } catch(err){if(err.code==='SIAF_LIMIT')throw err;nativeError=err.message;}
         }
         if(!window.XLSX)throw new Error(nativeError||'SheetJS no está disponible.');
         try{
           const wb=window.XLSX.read(bytes,{type:'array'});
-          return {sheets:wb.SheetNames.map(sheetName=>({sheetName,rows:window.XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:'',raw:true})})),reader:'Excel/CSV (SheetJS)',nativeError};
-        }catch(err){throw new Error([nativeError,err.message].filter(Boolean).join(' · '));}
+          if(!Array.isArray(wb.SheetNames)||wb.SheetNames.length>LIMITS.sheets)limit('máximo 64 hojas por libro');
+          let declared=0;for(const name of wb.SheetNames){declared+=rangeCells(wb.Sheets[name]?.['!ref']);if(declared>LIMITS.cells)limit('máximo 8 millones de celdas declaradas');}
+          let used=0;const sheets=wb.SheetNames.map(sheetName=>{const rows=window.XLSX.utils.sheet_to_json(wb.Sheets[sheetName],{header:1,defval:'',raw:true});used+=checkGrid(rows,LIMITS.cells-used);return {sheetName,rows};});
+          return {sheets,reader:'Excel/CSV (SheetJS)',nativeError};
+        }catch(err){if(err.code==='SIAF_LIMIT')throw err;throw new Error([nativeError,err.message].filter(Boolean).join(' · '));}
       }
 
-      function parseExcelBuffer(buffer, fileName = 'archivo.xlsx', reference = false) {
-        const workbook=readWorkbookSheets(buffer,reference);
+      function parseExcelBuffer(buffer, fileName = 'archivo.xlsx', reference = false, preRead=null) {
+        const workbook=preRead||readWorkbookSheets(buffer,reference);
         if(workbook.sheets.some(s=>s.rows.slice(0,60).some(r=>Array.isArray(r)&&r.map(normHeader).includes('recaudacion_ene')&&r.map(normHeader).includes('mto_pim'))))throw Error('Reporte de ingresos: utilice la pestaña 6. Ingresos, no el importador de gastos.');
         const records = [], warnings = [], errors = [], sheetsProcessed = [], skippedSheets = [], bySheet = [];
         let totalLinesRead = 0, bestMap = {}, bestMissing = [], totalRowsSkipped = 0, invalidRows = 0, ignoredRows = 0, invalidExamples = 0;
@@ -1680,6 +1761,7 @@
             const descripcion=text(cell(row,map.descripcion))||text(cell(row,map.especifica_det))||'Sin descripción';
             const modificaciones=parseImportAmount(cell(row,map.modificaciones));
             if(!reference&&modificaciones!==null&&Math.abs(Math.round((values.pia+modificaciones-values.pim)*100))>=1)modDifferences++;
+            if(records.length>=LIMITS.records)limit('máximo 150 000 registros por reporte');
             records.push({
               id:'xls_'+sheetName+'_'+r+'_'+Math.random().toString(36).slice(2,6),
               fuente, programaPptal:source.programa||'SIN PROGRAMA IDENTIFICADO',
@@ -1720,10 +1802,16 @@
       async function extractStructuredLinesFromPdf(buffer) {
         if (!window.pdfjsLib) throw new Error('PDF.js no está disponible.');
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const pdf = await pdfjsLib.getDocument({ data: buffer, isEvalSupported: false }).promise, lines = [];
+        const task=pdfjsLib.getDocument({data:buffer,isEvalSupported:false}),lines=[];
+        try{
+        const pdf=await task.promise;
+        if(!Number.isSafeInteger(pdf.numPages)||pdf.numPages>LIMITS.pdfPages)limit('máximo 300 páginas PDF');
+        let items=0,chars=0;
         for (let p = 1; p <= pdf.numPages; p++) {
           const page = await pdf.getPage(p), content = await page.getTextContent(), buckets = [];
+          items+=content.items.length;if(content.items.length>LIMITS.pdfPageItems||items>LIMITS.pdfItems)limit('PDF con demasiados elementos de texto');
           for (const item of content.items) {
+            chars+=String(item.str||'').length;if(chars>LIMITS.textChars)limit('texto PDF demasiado extenso');
             if (!item.str || !item.str.trim()) continue;
             const x = item.transform[4], y = item.transform[5];
             let b = buckets.find(bk => Math.abs(bk.y - y) <= 3);
@@ -1735,10 +1823,13 @@
             b.tokens.sort((a, b) => a.x - b.x);
             let s = '', prev = null;
             for (const t of b.tokens) { if (prev !== null && t.x - prev > 14) s += '\t'; else if (s.length) s += ' '; s += t.str; prev = t.x + t.str.length * 4.5; }
+            if(s.length>LIMITS.textLine)limit('línea PDF demasiado extensa');
             lines.push(s.trim());
           }
+          page.cleanup?.();
         }
         return lines;
+        } finally {try{await task.destroy?.();}catch(_){}}
       }
 
       function parseFlexibleBudgetLine(line, context) {
@@ -1761,7 +1852,9 @@
       function parsePlainTextLines(lines, fileName = 'documento.pdf', fileType = 'PDF/TXT') {
         const records = [], warnings = [], errors = [], context = { fuente: 'SIN FUENTE IDENTIFICADA', programaPptal: 'SIN PROGRAMA IDENTIFICADO', metaCode: '', metaTitles: {} };
         let invalidRows=0;
+        if(lines.length>LIMITS.records)limit('demasiadas líneas de texto');
         for (const [lineIndex, raw] of lines.entries()) {
+          if(String(raw||'').length>LIMITS.textLine)limit('línea de texto demasiado extensa');
           const line = String(raw || '').trim(); if (!line) continue;
           const fm = line.match(/^(00|07|08|09|13|18|19)[.\s-]+(.{4,})$/);
           if (fm && /recursos|foncomun|impuestos|canon|donaciones/i.test(fm[2])) { context.fuente = `${fm[1]}.${fm[2].trim().toUpperCase()}`; continue; }
@@ -1781,12 +1874,9 @@
       }
 
       async function parseFile(file, reference = false) {
-        const maxImport=48*1024*1024;
-        if(Number(file.size)>maxImport)throw new Error('El archivo supera el límite preventivo de 48 MiB por carga.');
         const ext = (file.name || '').split('.').pop().toLowerCase();
         if(!['xlsx','xls','csv','pdf','txt'].includes(ext))throw new Error('Formato no soportado: .'+ext);
-        const buf = await file.arrayBuffer();
-        if(buf.byteLength>maxImport)throw new Error('El archivo supera el límite preventivo de 48 MiB por carga.');
+        const buf=await readCheckedBytes(file,ext==='txt'?LIMITS.textChars:LIMITS.file);
         if (['xlsx', 'xls', 'csv'].includes(ext)) return parseExcelBuffer(buf, file.name, reference);
         if (ext === 'pdf') return parsePlainTextLines(await extractStructuredLinesFromPdf(buf), file.name, 'PDF');
         if (ext === 'txt') return parsePlainTextLines(new TextDecoder('utf-8').decode(buf).split(/\r?\n/), file.name, 'TXT');
@@ -1856,6 +1946,7 @@
       }
 
       function combineImports(results, prevRows = [], reference = false) {
+        if(results.reduce((n,r)=>n+(r.records?.length||0),0)>LIMITS.records)limit('máximo 150 000 registros por sesión de carga');
         const allRecords=results.flatMap(r=>r.records||[]);
         const diagnostics=results.map(r=>r.diagnostics||{});
         const report=validateSiafRows(allRecords,prevRows,diagnostics,reference);
@@ -1877,7 +1968,7 @@
         return { report,filesCount:results.length,allRecords,lastDiagnostics,detectedEntity };
       }
 
-      return { parseFile, parsePlainTextLines, validateSiafRows, combineImports, parseImportAmount, readIncomeWorkbook:buffer=>readWorkbookSheets(buffer,false) };
+      return { LIMITS,checkSelection,readCheckedBytes,readJsonFile,parseSafeJson,checkZip,parseFile,parsePlainTextLines,validateSiafRows,combineImports,parseImportAmount,readIncomeWorkbook:buffer=>readWorkbookSheets(buffer,false),parseReadWorkbook:(w,name,ref=false)=>parseExcelBuffer(null,name,ref,w) };
     })();
 
     window.SIAF_ANALYTICS = (() => {
@@ -2255,7 +2346,7 @@
       function makeId() { return 'note_'+Date.now()+'_'+Math.random().toString(36).slice(2,10); }
       function addModificationNote({origenKey,destinoKey,monto,sustento=''}) {
         requireWrite();
-        const data=window.state.rawRows||[], notes=window.state.simulator.notes||[], map=indexRows(data);
+        const data=window.state.rawRows||[], notes=window.state.simulator.notes||[], map=indexRows(data);if(notes.length>=10000)throw Error('Máximo 10 000 notas por escenario.');
         const orig=map.get(origenKey)||[],dest=map.get(destinoKey)||[];
         if(orig.length!==1||dest.length!==1)throw new Error('Seleccione un origen y destino exactos en el reporte activo.');
         const o=data[orig[0]],d=data[dest[0]],m=cents(monto);
@@ -2273,7 +2364,7 @@
       function clearNotes() { requireWrite();saveNotes([]);window.state.simulator.notes=[];setPaused(false); }
       function replaceNotes(notes=[]) {
         requireWrite();
-        if(!Array.isArray(notes)||notes.some(n=>!n||typeof n!=='object'||Array.isArray(n)))throw new Error('Formato de notas inválido.');
+        if(!Array.isArray(notes)||notes.length>10000||notes.some(n=>!n||typeof n!=='object'||Array.isArray(n)))throw new Error('Formato de notas inválido.');
         const ids=new Set();
         const clean=notes.map(n=>{
           const id=str(n.id)||makeId();
@@ -2316,8 +2407,8 @@
           el.textContent=r?(side==='origen'?'Saldo técnico disponible: '+money(availableCents(r,result.pims[i])/100):'PIM del escenario: '+money(result.pims[i]/100)):'Seleccione meta, rubro y clasificador.';
         }
       }
-      function renderNotesList(containerId,badgeId='simulator-net-badge') {
-        const el=document.getElementById(containerId),badge=document.getElementById(badgeId),result=evaluate(),paused=isPaused();
+      function renderNotesList(containerId,badgeId='simulator-net-badge',result=evaluate()) {
+        const el=document.getElementById(containerId),badge=document.getElementById(badgeId),paused=isPaused();
         if(badge)badge.textContent='Impacto neto PIM: S/ 0.00 · '+(paused?'Pausado':result.applied+' aplicadas');
         const summary=document.getElementById('simulator-summary');
         if(summary)summary.textContent=(paused?'PIM real visible. Escenario conservado. ':'')+'Transferencias válidas: '+money(result.moved/100)+' · '+result.applied+' válidas · '+(result.results.length-result.applied)+' no aplicadas.';
@@ -2661,9 +2752,10 @@
       function csvText(rows){if(!rows.length)return '';const keys=Object.keys(rows[0]);const quote=v=>{if(v===null||v===undefined)return '""';if(typeof v==='number')return String(v).replace('.',',');let s=String(v);if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return [keys.map(quote).join(';'),...rows.map(r=>keys.map(k=>quote(r[k])).join(';'))].join('\r\n');}
       function exportExcel(){if(window.state.readonly)return;const d=exportData();if(!d)return alert('Cargue y valide un reporte.');window.SIAF_EXCEL.save(window.SIAF_EXCEL.specs({Criterios:[d.scope],Alertas:d.summary.length?d.summary:[{Resultado:'Sin alertas bajo los criterios configurados'}],Evidencia:d.detail.length?d.detail:[{Resultado:'Sin detalle'}]}),'Alertas_Ejecucion_Presupuestal.xlsx',window.SIAF_EXCEL.context(d.scope.Base));}
       function exportCsv(){if(window.state.readonly)return;const d=exportData();if(!d)return alert('Cargue y valide un reporte.');const records=d.detail.map(e=>({...d.scope,...e}));const text=csvText(records.length?records:[{...d.scope,Resultado:'Sin alertas bajo los criterios configurados'}]);const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Alertas_Evidencias.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-      function render(containerId='alerts-engine-container'){
+      function render(containerId='alerts-engine-container',visible=true){
         const el=document.getElementById(containerId);if(!el)return;
         const r=result(),quick=document.getElementById('btn-quick-alerts-count');if(quick)quick.textContent=r.ok?String(r.alerts.length):'—';
+        if(!visible)return;
         if(!r.rows){el.innerHTML='<p class="text-xs text-slate-500">Cargue el reporte de gastos para generar alertas sobre el presupuesto real.</p>';return;}
         if(!r.ok){el.innerHTML='<p class="text-sm text-rose-700">No se pudo evaluar el reporte: '+h(r.error)+'</p>';return;}
         const cfg=r.cfg,rows=filtered(r),pages=Math.max(1,Math.ceil(rows.length/perPage));page=Math.min(page,pages-1);const displayed=rows.slice(page*perPage,(page+1)*perPage);
@@ -4864,7 +4956,7 @@
       }
       async function readFile(file){
         if(!/\.xlsx?$/i.test(file.name)||file.size>16*1024*1024)err('Seleccione un Excel .xls o .xlsx de hasta 16 MiB.');
-        const bytes=await file.arrayBuffer(),w=window.SIAF_PARSERS.readIncomeWorkbook(bytes),parsed=parseSheets(w.sheets,file.name,w.reader);
+        const bytes=await window.SIAF_PARSERS.readCheckedBytes(file,16*1024*1024),w=window.SIAF_PARSERS.readIncomeWorkbook(bytes),parsed=parseSheets(w.sheets,file.name,w.reader);
         if(globalThis.crypto?.subtle)parsed.fileSha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
         return parsed;
       }
@@ -5080,7 +5172,7 @@
           return {type,scope:{year:c.scope.year,pliego:c.scope.pliego,ue:c.scope.ue,secEjec:c.scope.secEjec},count:c.rows.length,pim:t.pim.value===null?null:t.pim.value/100,warnings:[],reader:c.reader};
         }
         // Validación original de gastos; no modifica la sesión ni usa datos anteriores.
-        const p=parser.combineImports([await parser.parseFile({name:filename,size:buf.byteLength,arrayBuffer:async()=>buf})],[]);
+        const p=parser.combineImports([parser.parseReadWorkbook(workbook,filename)],[]);
         if(!p.report.ok)fail(p.report.errors.slice(0,3).join(' · ')||'No se reconoció un reporte de gasto válido.');
         const e=p.detectedEntity,s={year:Number(e.anio),pliego:str(e.pliego),ue:str(e.ue)};
         scopeCheck(s);
@@ -5524,7 +5616,7 @@
         for(const [k,v] of Object.entries(storage)){
           if(!allowedKey(k)||!text(v,MAX_TEXT))err('Clave de almacenamiento no permitida: '+k);
           if(k==='siaf_theme'){if(!['dark','light'].includes(v))err('Tema inválido.');continue;}
-          let o;try{o=JSON.parse(v);}catch(_){err('Configuración JSON inválida: '+k);}
+          let o;try{o=window.SIAF_PARSERS.parseSafeJson(v);}catch(_){err('Configuración JSON inválida: '+k);}
           safeTree(o);
           if(k.startsWith('siaf_income_cut_v1__'))window.SIAF_INCOME_REPORTS.validateArchive(o,k);
           else if(k==='siaf_fiscal_directory_v1')window.SIAF_FISCAL.validDirectory(o);
@@ -5620,7 +5712,7 @@
           try{content=decode(new Uint8Array(await cryptoApi().subtle.decrypt({name:'AES-GCM',iv,additionalData:aad(),tagLength:128},k,ct)));}
           catch(_){err('Contraseña incorrecta o respaldo cifrado alterado. No se restauró nada.');}
         }
-        let p;try{p=JSON.parse(content);}catch(_){err('Contenido del respaldo inválido.');}
+        let p;try{p=window.SIAF_PARSERS.parseSafeJson(content);}catch(_){err('Contenido del respaldo inválido o con claves no permitidas.');}
         return {payload:validate(p),protection};
       }
       function collectStorage(ls,{excludeDamagedIncome=false}={}){
@@ -5910,14 +6002,14 @@
         };
         const t=window.SIAF_ANALYTICS.computeTotals(effectiveRows),sumPim=t.coverage.pim.value,sumDev=t.coverage.devengado.value;
         const av=window.SIAF_UTILS.pct(window.SIAF_UTILS.ratio(sumDev,sumPim));
-        desc.innerHTML = `<strong>Filtro activo:</strong> ${labels[af] || af} (${effectiveRows.length} registros)`;
+        desc.innerHTML = `<strong>Filtro activo:</strong> ${escapeHtml(Object.hasOwn(labels,af)?labels[af]:af)} (${effectiveRows.length} registros)`;
         stats.innerHTML = `<span>PIM: ${formatCurrency(sumPim)}</span><span>Dev: ${formatCurrency(sumDev)}</span><span>Av: ${av}</span>`;
         box.classList.remove('hidden');
       }
 
-      function getEffectiveRows() {
+      function getEffectiveRows(scenario=null) {
         const { fuente, programa, generica, organo, meta, semSemaphore, search } = window.state.filters, audit = window.state.auditFilter || 'ALL', q = String(search || '').trim().toLowerCase();
-        const dropdownFiltered = window.SIAF_SIMULATOR.applyNotesToRows(window.state.rawRows || []).filter(r => {
+        const dropdownFiltered = (scenario?(window.SIAF_SIMULATOR.isPaused()?window.state.rawRows||[]:scenario.rows):window.SIAF_SIMULATOR.applyNotesToRows(window.state.rawRows||[])).filter(r => {
           if (fuente !== 'ALL' && r.fuente !== fuente) return false;
           if (programa !== 'ALL' && r.programaPptal !== programa) return false;
           if (generica !== 'ALL' && r.generica !== generica) return false;
@@ -5961,11 +6053,14 @@
         tbody.innerHTML = `<tr class="hover:bg-slate-50"><td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(d.lastFileName || 'Sesión activa')} <span class="text-[11px] font-normal text-slate-500">(${escapeHtml(d.lastFileType || 'DATOS')})</span></td><td class="px-3 py-2.5 text-slate-700">${escapeHtml(info.pliego || 'Sin pliego')} · Corte ${escapeHtml(info.corte || '12')}/${escapeHtml(info.anio || '2026')}</td><td class="px-3 py-2.5 num-col">${rows.length}</td><td class="px-3 py-2.5 num-col font-semibold">${formatCurrency(t.pim)}</td><td class="px-3 py-2.5 num-col text-emerald-700 font-semibold">${formatCurrency(t.devengado)}</td><td class="px-3 py-2.5 num-col text-blue-700 font-bold">${av}</td></tr>`;
       }
 
+      let snapshotsEpoch=0;
       async function renderSnapshotsList() {
+        const epoch=++snapshotsEpoch;
         const tbody = document.getElementById('snapshots-tbody'), baseLabel = document.getElementById('base-snapshot-name');
         if (!tbody) return;
         try {
           const snaps = await window.SIAF_STORAGE.listSnapshots();
+          if(epoch!==snapshotsEpoch)return;
           window.state.snapshots = snaps;
           if(window.state.activeTab==='tab-analytics'){window.SIAF_MULTIYEAR?.render();window.SIAF_INTEGRATED?.render();}
           const baseSnap = snaps.find(s => s.id === window.state.baseSnapshotId);
@@ -5975,7 +6070,7 @@
             const t = window.SIAF_ANALYTICS.computeTotals(s.rows || []), av=window.SIAF_UTILS.pct(window.SIAF_UTILS.ratio(t.coverage.devengado.value,t.coverage.pim.value)), isBase = s.id === window.state.baseSnapshotId;
             return `<tr class="hover:bg-slate-50"><td class="px-3 py-2 font-semibold text-slate-900">${escapeHtml(s.title || 'Corte SIAF')}${s.fiscalClose?'<div class="text-xs text-teal-700">Fecha de corte declarada: '+escapeHtml(s.fiscalClose.cutDate)+'</div>':''}</td><td class="px-3 py-2 text-slate-600">${escapeHtml(s.pliego || '—')}</td><td class="px-3 py-2 text-slate-600">${new Date(s.createdAt).toLocaleDateString('es-PE')} · ${escapeHtml(s.anio || '2026')}</td><td class="px-3 py-2 num-col font-semibold">${formatCurrency(t.pim)}</td><td class="px-3 py-2 num-col text-emerald-700 font-semibold">${formatCurrency(t.devengado)}</td><td class="px-3 py-2 num-col font-bold">${av}</td><td class="px-3 py-2 text-right whitespace-nowrap"><div class="inline-flex gap-1"><button type="button" data-load-snap="${escapeHtml(s.id)}" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">Abrir</button><button type="button" data-base-snap="${escapeHtml(s.id)}" class="px-2 py-1 rounded border ${isBase ? 'bg-violet-100 border-violet-300 text-violet-900 font-semibold' : 'bg-white text-slate-700'}">${isBase ? 'Base' : 'Usar Base'}</button><button type="button" data-del-snap="${escapeHtml(s.id)}" data-write-action="true" class="px-2 py-1 rounded border bg-white text-rose-600">Borrar</button></div></td></tr>`;
           }).join('');
-        } catch (_) { window.state.snapshots=[]; if(window.state.activeTab==='tab-analytics'){window.SIAF_MULTIYEAR?.render();window.SIAF_INTEGRATED?.render();} tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-4 text-center text-amber-700">IndexedDB no disponible.</td></tr>'; }
+        } catch (_) { if(epoch!==snapshotsEpoch)return; if(window.state.activeTab==='tab-analytics'){window.SIAF_MULTIYEAR?.render();window.SIAF_INTEGRATED?.render();} tbody.innerHTML = '<tr><td colspan="7" class="px-4 py-4 text-center text-amber-700">IndexedDB no disponible.</td></tr>'; }
       }
 
       function renderAnomalies(rows) {
@@ -6047,7 +6142,7 @@
         for(const id of ['ctx-pliego','ctx-ue','ctx-anio']){const e=document.getElementById(id);if(e){e.disabled=locked;e.title=window.state.rawRows.length?'Ámbito del reporte activo; use Nuevo ámbito / ejercicio para cambiar.':'';}}
         const b=document.getElementById('btn-new-scope');if(b)b.disabled=window.state.readonly||window.state.backupBusy;
       }
-      function refreshAllModules() {
+      function refreshAllModules(forceTab=false) {
         searchRefresh.cancel();syncScopeLock();
         const info = window.state.entityInfo;
         info.pliego = document.getElementById('ctx-pliego')?.value || '';
@@ -6060,7 +6155,10 @@
         const metaGoal = window.SIAF_CONFIG.MONTH_META[info.corte] ?? 100;
         const metaLbl = document.getElementById('meta-lineal-label'); if (metaLbl) metaLbl.textContent = `${metaGoal.toFixed(1)}%`;
 
-        const rows = getEffectiveRows(); window.state.filteredRows = rows;
+        const activeTab=window.state.activeTab||'tab-pivot',analytics=activeTab==='tab-analytics';
+        const sim=window.SIAF_SIMULATOR,hasNotes=Boolean(window.state.simulator.notes?.length);
+        const scenario=hasNotes||analytics?sim.evaluate():null;
+        const rows=getEffectiveRows(scenario);window.state.filteredRows=rows;
         const t = window.SIAF_ANALYTICS.computeTotals(rows);
         const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         const u=window.SIAF_UTILS,v=k=>t.coverage[k].value;
@@ -6077,10 +6175,11 @@
           setText('ctx-avance-top', u.pct(pctDev)); setText('ctx-brecha-top', 'Brecha: '+u.pp(brecha));
         }
 
-        try { renderDiagnosticsPanel(); renderActiveSessionTable(rows); } catch (e) { console.error(e); }
-        try { window.SIAF_PIVOT.renderExecutive13ColTable('fuente-summary-container', rows, 'fuente', 'label_asc', 'FTE FTO'); } catch (e) { console.error(e); }
+        setText('badge-count-upload',String(rows.length));
+        setText('badge-count-inv',String(rows.filter(window.SIAF_INVESTMENTS.isProject).length));
+        if(activeTab==='tab-upload')try {renderDiagnosticsPanel();renderActiveSessionTable(rows);window.SIAF_PIVOT.renderExecutive13ColTable('fuente-summary-container', rows, 'fuente', 'label_asc', 'FTE FTO');} catch (e) {console.error(e);}
 
-        try {
+        if(activeTab==='tab-pivot')try {
           const mode = window.state.pivotMode || 'generica', sortBy = document.getElementById('pivot-sort-by')?.value || 'label_asc', titleEl = document.getElementById('pivot-table-title');
           if (mode === 'tesoreria') { if (titleEl) titleEl.textContent = 'REPORTE DINÁMICO SIAF: FASES DE TESORERÍA'; window.SIAF_PIVOT.renderTreasuryTable('pivot-table-container', rows, sortBy); }
           else if (mode === 'mensual') { if (titleEl) titleEl.textContent = 'REPORTE DINÁMICO SIAF: MATRIZ MENSUAL DE DEVENGADO'; window.SIAF_PIVOT.renderMonthlyMatrixTable('pivot-table-container', rows, sortBy); }
@@ -6093,14 +6192,15 @@
         } catch (e) { console.error(e); }
 
         if(window.state.activeTab==='tab-investments')try{window.SIAF_INVESTMENTS.render();}catch(e){console.error(e);}
-        try { window.SIAF_PIVOT.renderInvestments26('investments-table-container', rows, 'investments-summary-cards'); } catch (e) { console.error(e); }
-        try { window.SIAF_ANALYTICS.renderMonthlyChart('monthly-execution-chart', rows); } catch (e) { console.error(e); }
-        try { renderRoClosureBoard(rows, info); } catch (e) { console.error(e); }
+        if(activeTab==='tab-investments')try { window.SIAF_PIVOT.renderInvestments26('investments-table-container', rows, 'investments-summary-cards'); } catch (e) { console.error(e); }
+        if(analytics)try { window.SIAF_ANALYTICS.renderMonthlyChart('monthly-execution-chart', rows); } catch (e) { console.error(e); }
+        if(analytics)try { renderRoClosureBoard(rows, info); } catch (e) { console.error(e); }
 
-        try { window.SIAF_CLOSURE.render('projection-summary-panel'); } catch (e) { console.error(e); }
+        if(analytics)try { window.SIAF_CLOSURE.render('projection-summary-panel'); } catch (e) { console.error(e); }
 
         try {
-          const sim=window.SIAF_SIMULATOR, result=sim.renderNotesList('simulator-notes-list','simulator-net-badge');
+          const result=scenario||{applied:0,moved:0,results:[]};
+          if(analytics)sim.renderNotesList('simulator-notes-list','simulator-net-badge',result);
           const banner=document.getElementById('sim-active-banner'), msg=document.getElementById('sim-banner-message'), btn=document.getElementById('btn-sim-banner-clear');
           const active=!sim.isPaused()&&result.applied>0;
           document.body.classList.toggle('sim-print-active',active);
@@ -6108,15 +6208,15 @@
           if(btn){btn.textContent=sim.isPaused()?'Reanudar simulación':'Pausar simulación (ver PIM real)';btn.disabled=result.applied===0&&!sim.isPaused();}
           if(banner)banner.classList.toggle('hidden',result.results.length===0);
         } catch(e){console.error(e);}
-        try { window.SIAF_RECONCILE.renderReconciliation('reconciliation-container'); } catch (e) { console.error(e); }
-        try { window.SIAF_ALERTS.render('alerts-engine-container'); } catch (e) { console.error(e); }
-        try { window.SIAF_MANAGEMENT.render(); } catch (e) { console.error(e); }
+        if(analytics)try { window.SIAF_RECONCILE.renderReconciliation('reconciliation-container'); } catch (e) { console.error(e); }
+        try { window.SIAF_ALERTS.render('alerts-engine-container',analytics); } catch (e) { console.error(e); }
+        if(analytics)try { window.SIAF_MANAGEMENT.render(); } catch (e) { console.error(e); }
         if(window.state.activeTab==='tab-analytics')window.SIAF_MOTOR_AUDIT.render();
-        if(window.state.activeTab==='tab-analytics')try { window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render();window.SIAF_MULTIYEAR.render();window.SIAF_INTEGRATED.render(); } catch(e) { console.error(e); }
-        try { renderAnomalies(rows); } catch (e) { console.error(e); }
+        if(window.state.activeTab==='tab-analytics')try { window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render();window.SIAF_MULTIYEAR.render();window.SIAF_INTEGRATED.render(forceTab===true); } catch(e) { console.error(e); }
+        if(analytics)try { renderAnomalies(rows); } catch (e) { console.error(e); }
         try { window.SIAF_REPORT_AUTOMATION.sync(); } catch (e) { console.error(e); }
 
-        try {
+        if(activeTab==='tab-report')try {
           const rep = document.getElementById('executive-report-container');
           if (rep) {
             rep.innerHTML = window.SIAF_REPORTS.buildExecutiveReportHtml(rows, info);
@@ -6134,13 +6234,10 @@
 
       const searchRefresh=window.SIAF_BACKUP.debounce(refreshAllModules,180);
       function switchTab(tabId) {
-        searchRefresh.flush();
+        searchRefresh.cancel();
         window.state.activeTab = tabId;
         document.body.classList.toggle('income-view',tabId==='tab-income');
         if(tabId==='tab-income')window.SIAF_INCOME_REPORTS.render();
-        if(tabId==='tab-report')window.SIAF_REPORT_AUTOMATION.sync();
-        if(tabId==='tab-investments')window.SIAF_INVESTMENTS.render();
-        if(tabId==='tab-analytics'){window.SIAF_MOTOR_AUDIT.render();window.SIAF_MANAGEMENT.render();window.SIAF_HISTORY.render();window.SIAF_ACTION_PLAN.render();window.SIAF_PROGRAMMING.render();window.SIAF_FISCAL.render();window.SIAF_MULTIYEAR.render();window.SIAF_INTEGRATED.render(true);}
         document.querySelectorAll('[data-tab-panel]').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
         document.querySelectorAll('[data-tab-btn]').forEach(b => {
           const active = b.dataset.tabBtn === tabId;
@@ -6150,6 +6247,7 @@
           b.classList.toggle('bg-slate-800', !active);
           b.classList.toggle('text-slate-200', !active);
         });
+        refreshAllModules(true);
       }
 
       function loadDemoData() {
@@ -6177,8 +6275,8 @@
         const epoch=++uploadEpoch;closeUploadValidationModal();
         try {
           if(files.some(f=>/^reporte[\s_-]*ingresos?/i.test(String(f.name||''))))throw Error('El archivo identificado como ReporteIngreso no pertenece al importador de gastos. Utilice la pestaña 6. Ingresos.');
-          const results = [];
-          for (const f of files) {results.push(await window.SIAF_PARSERS.parseFile(f));if(epoch!==uploadEpoch||window.state.readonly||window.state.backupBusy)return;}
+          const parser=window.SIAF_PARSERS;parser.checkSelection(files);const results=[];let count=0;
+          for(const f of files){const r=await parser.parseFile(f);if(epoch!==uploadEpoch||window.state.readonly||window.state.backupBusy)return;count+=r.records.length;if(count>parser.LIMITS.records)throw Error('Límite preventivo: máximo 150 000 registros por carga.');results.push(r);}
           const payload=window.SIAF_PARSERS.combineImports(results,window.state.rawRows||[]);payload.explicitMonth=explicitMonth;
           if(epoch===uploadEpoch&&!window.state.readonly&&!window.state.backupBusy)openUploadValidationModal(payload);
         } catch (err) { if(epoch===uploadEpoch)alert(`Error al procesar archivo: ${err.message}`); }
@@ -6226,7 +6324,7 @@
           const snapshots=history?await window.SIAF_STORAGE.listSnapshots():[];
           const isolated=window.SIAF_INCOME_REPORTS.scan(localStorage).damaged;
           if(isolated.length&&!confirm('Hay '+isolated.length+' registros de ingresos aislados. El respaldo parcial NO los incluirá. Descárguelos por separado desde Ingresos. ¿Continuar con copia de los válidos?'))throw Error('Respaldo parcial cancelado.');
-          const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-24',exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage,{excludeDamagedIncome:isolated.length>0})};
+          const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-26',exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage,{excludeDamagedIncome:isolated.length>0})};
           const envelope=await window.SIAF_BACKUP.encode(payload,password);
           if(window.state.readonly)throw Error('El modo local cambió; no se exportó el respaldo.');
           downloadJsonFile(envelope,'Respaldo_SIAF_'+s.entityInfo.anio+'_'+now.slice(0,10)+(isolated.length?'_PARCIAL':'')+(encrypted?'_CIFRADO':'_INTEGRIDAD')+'.json');
@@ -6240,7 +6338,7 @@
         openBackup('import');const token=backupEpoch;busyBackup(true);
         try{
           if(file.size>window.SIAF_BACKUP.MAX_FILE)throw Error('El archivo supera el límite de 72 MiB.');
-          const data=JSON.parse(await file.text());if(token!==backupEpoch)return;
+          const data=await window.SIAF_PARSERS.readJsonFile(file,window.SIAF_BACKUP.MAX_FILE);if(token!==backupEpoch)return;
           const mode=window.SIAF_BACKUP.describeEnvelope(data);backupEnvelope=data;
           backupEl('backup-import-password-label').classList.toggle('hidden',mode!=='AES-256-GCM');
           backupStatus(mode==='AES-256-GCM'?'Respaldo cifrado reconocido. Ingrese la contraseña para validarlo.':mode==='legacy'?'Respaldo antiguo sin verificación criptográfica. Valide su estructura antes de restaurarlo.':'Respaldo reconocido. Verifique integridad y estructura.');
@@ -6422,20 +6520,22 @@
           } catch (err) { alert(err.message); }
         });
         document.getElementById('btn-sim-export-json')?.addEventListener('click', () => window.SIAF_SIMULATOR.exportNotesJson());
+        let simImportEpoch=0;
         document.getElementById('input-sim-import-json')?.addEventListener('change', async (e) => {
-          const f = e.target.files?.[0]; if (!f||window.state.readonly||window.state.backupBusy) return;
+          const f=e.target.files?.[0]; if(!f||window.state.readonly||window.state.backupBusy)return;
+          const token=++simImportEpoch,rows=window.state.rawRows,scope=JSON.stringify(window.state.entityInfo),oldNotes=window.state.simulator.notes;
           try {
-            const parsed = JSON.parse(await f.text());
-            if(window.state.readonly||window.state.backupBusy)return;
+            const parsed=await window.SIAF_PARSERS.readJsonFile(f,window.SIAF_PARSERS.LIMITS.notesBytes);
+            if(token!==simImportEpoch||window.state.readonly||window.state.backupBusy||rows!==window.state.rawRows||scope!==JSON.stringify(window.state.entityInfo)||oldNotes!==window.state.simulator.notes)throw Error('Cambió la sesión durante la lectura; seleccione el archivo nuevamente.');
             const notes = Array.isArray(parsed) ? parsed : (parsed?.notes || parsed?.simulatorNotes);
-            if(!Array.isArray(notes))throw new Error('El archivo no contiene una lista de notas.');
+            if(!Array.isArray(notes)||notes.length>window.SIAF_PARSERS.LIMITS.notesCount)throw new Error('El archivo debe contener una lista de hasta 10 000 notas.');
             if(window.state.simulator.notes.length&&!confirm('¿Reemplazar las notas actuales por las del archivo?')){e.target.value='';return;}
             window.SIAF_SIMULATOR.replaceNotes(notes);
             refreshAllModules();
             const result=window.SIAF_SIMULATOR.evaluate();
             window.SIAF_TOAST?.(`Importadas ${notes.length} notas: ${result.applied} válidas, ${notes.length-result.applied} no aplicadas.`, 'info');
           } catch (err) { alert(`Error al importar notas JSON: ${err.message}`); }
-          e.target.value = '';
+          if(token===simImportEpoch)e.target.value='';
         });
         document.getElementById('btn-sim-banner-clear')?.addEventListener('click', () => {
           if(window.state.readonly)return;
