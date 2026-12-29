@@ -1,0 +1,60 @@
+'use strict';
+// Fase 25D. Datos ficticios y pruebas sin red ni bibliotecas externas.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),els={};
+const info={pliego:'999. ENTIDAD FICTICIA',ue:'001. UE PRUEBA',anio:'2027',corte:'02'},diag={lastFileName:'Sintetico.xls'};
+const w={SIAF_CONFIG:{MONTH_NAMES:[],MONTH_META:{'02':16.7}},state:{scaleFactor:1,entityInfo:info,pivotMode:'meta'},SIAF_CC:{getName:()=>'',getPoi:()=>'',getAll:()=>({}),getProfile:()=>({genericas:[],rubro:'',clasificadores:[]})}};
+const ctx=vm.createContext({window:w,TextEncoder,TextDecoder,console,document:{getElementById:id=>els[id]||={value:'',innerHTML:''}},alert:m=>{throw Error(m)}});
+function part(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+a.length);assert(i>=0&&j>i,a);vm.runInContext(html.slice(i,j),ctx);}
+part('window.SIAF_RELEASE = (() => {','window.SIAF_CONFIG = {');
+part('window.SIAF_UTILS = {','function getCutKey()');
+part('window.SIAF_PARSERS = (() => {','window.SIAF_ANALYTICS = (() => {');
+part('window.SIAF_ANALYTICS = (() => {','window.SIAF_PIVOT = (() => {');
+part('window.SIAF_PIVOT = (() => {','window.SIAF_SIMULATOR = (() => {');
+part('window.SIAF_REPORTS = (() => {','window.SIAF_REPORT_AUTOMATION = (() => {');
+part('window.SIAF_REPORT_AUTOMATION = (() => {','window.SIAF_BACKUP = (() => {');
+const rows=[11,2,10,1].map(n=>({id:'s'+n,sourceRef:{pliego:'999',ue:'001',anio:'2027',file:diag.lastFileName},metaCode:String(n).padStart(4,'0'),metaKind:'sec_func',fuente:'09. RDR',generica:'2.3 BIENES',programaPptal:'9001',organo:'Área',descripcion:'Centro '+n,partida:'2.3.1.1.1.1',pia:100,pim:100.25,certificado:90,compromisoAnual:80,compromiso:70,devengado:60,girado:50,pagado:40}));
+const before=JSON.stringify(rows),U=w.SIAF_UX,P=w.SIAF_PIVOT,R=w.SIAF_REPORT_AUTOMATION;
+const groups=P.groupRows(rows,'meta');
+assert.equal(Array.from(groups,g=>g.key).join(','),'0001,0002,0010,0011');assert.equal(w.SIAF_ANALYTICS.computeTotals(rows).pim,401);
+P.renderExecutive13ColTable('pivot',rows,'meta','label_asc','Meta',{expandable:true});
+assert.match(els.pivot.innerHTML,/aria-expanded="false"/);assert.match(els.pivot.innerHTML,/TOTAL VISTA FILTRADA \(4 partidas\)/);
+let specs;w.SIAF_EXCEL={filteredContext:()=>({}),save:s=>{specs=s;}};
+w.SIAF_REPORTS.exportGrouped13ColExcel(rows,'meta');
+function verify(x){assert.equal(Array.from(x.rows.slice(0,-1),g=>g['CLASIFICADOR / AGRUPACION'].split(' ')[0]).join(','),'1,2,10,11');assert.equal(x.rows.at(-1).PIM,401);assert.equal(x.rows.at(-1).DEVENGADO,240);assert.equal(x.columnWidths['CLASIFICADOR / AGRUPACION'],50);assert.equal(x.minColumnWidths['AVANCE DEVENG. (%)'],25);assert.equal(x.minColumnWidths['CERTIF. - C.ANUAL'],24);}
+verify(specs[0]);w.SIAF_REPORTS.exportLibroGerencial(rows);verify(specs.find(s=>s.name==='Por_Meta'));
+const state={rawRows:rows,diagnostics:diag,filters:{fuente:'ALL',search:''},auditFilter:'ALL'};
+assert.match(U.describe(state,rows).scope,/Reporte real · reporte completo/);
+assert.equal(U.describe(state,rows).count,'4 de 4 registros');
+assert.match(U.describe({...state,filters:{fuente:'09. RDR'}},rows).scope,/vista filtrada/);
+assert.match(U.describe({...state,filters:{search:'ALL'}},[]).filters,/Búsqueda: ALL/);
+assert.equal(U.describe({...state,auditFilter:'INCONS'},[]).count,'0 de 4 registros');
+assert.match(U.describe(state,rows,true).scope,/Escenario hipotético/);
+assert.match(U.describe({...state,diagnostics:{lastFileType:'DEMO'}},rows).scope,/Demostración/);
+assert.match(U.describe({...state,rawRows:[]},[]).scope,/Sin reporte/);
+const cfg={kind:'execution',confirmed:true,cutDate:'2027-02-10',issueDate:'2027-02-11',institution:'Entidad <prueba>',office:'OPP & Gestión',signature:true,from:'Responsable de prueba'};
+const a=R.analyze(rows,info,diag,cfg);assert(a.ok,a.error);assert.equal(a.total.pim,40100);
+const doc=R.compose(a,cfg,{}),markup=R.renderHtml(doc),docx=Buffer.from(R.docxBytes(doc));
+assert.match(markup,/Entidad &lt;prueba&gt;/);assert.match(markup,/OPP &amp; Gestión/);assert.match(markup,/sin firma registrada/);
+assert(!R.renderHtml(R.compose(a,{...cfg,institution:'',office:'',signature:false},{})).includes('doc-signature'));
+assert(docx.includes(Buffer.from('word/footer1.xml')));assert(docx.includes(Buffer.from('w:instr="PAGE"')));assert(docx.includes(Buffer.from('w:footerReference')));assert(docx.includes(Buffer.from('Entidad &lt;prueba&gt;')));assert(docx.includes(Buffer.from('sin firma registrada')));assert.match(R.css,/counter\(page\)/);
+assert.equal(JSON.stringify(rows),before);
+assert.equal((html.match(/<details class="tool-group">/g)||[]).length,4);
+assert.match(html,/id="btn-restore-backup-ui"[^>]*data-write-action/);
+assert.match(html,/!window.state.readonly&&!window.state.backupBusy\)document.getElementById\('input-backup-import'\)/);
+console.log('OK — Navegación agrupada, alcance, filtros, escenario y demo; orden natural de metas en tabla y Excel; encabezado y espacio de firma opcionales, pie Word PAGE, escaping y totales invariantes.');
+
+// Ajustes de aceptación visual: texto íntegro y ancho total; sin afectar saldos.
+assert.match(html,/#pivot-table-container \.siaf-exec-table\{width:100%;min-width:1160px/);
+assert.match(html,/#pivot-table-container \.siaf-exec-table tbody td:first-child\{max-width:460px;white-space:normal;overflow-wrap:anywhere/);
+assert.match(els.pivot.innerHTML,/pivot-label-cell/);
+assert(!els.pivot.innerHTML.includes('max-w-[440px] truncate'));
+assert.match(docx.toString(),/<w:spacing w:after="120" w:before="240"\/>/);
+assert.match(docx.toString(),/<w:pBdr><w:top w:val="single"/);
+const visible=[],timers=[];
+const notify=U.makeNotifier(()=>({appendChild:n=>visible.push(n)}),()=>({style:{},remove(){visible.splice(visible.indexOf(this),1);}}),(fn)=>timers.push(fn));
+notify('Bloqueo','warning');notify('Bloqueo','warning');notify('Otro','warning');
+assert.equal(visible.length,2);assert.equal(visible[0].textContent,'Bloqueo');
+while(timers.length)timers.shift()();
+assert.equal(visible.length,0);notify('Bloqueo','warning');assert.equal(visible.length,1);
+console.log('OK — Ajuste final: ancho completo, etiqueta sin truncamiento, encabezados Excel con holgura, espacios y firma Word y avisos idénticos no acumulados.');
