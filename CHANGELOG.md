@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## v4.9.9.3-r29 — Candidata Fase 26A
+- Centro de ámbitos y apertura guiada, inventario por pliego/UE y consolidación de UEs seleccionadas.
+- Protección de reporte activo ante fallo de archivo o límite histórico; advertencia al cargar otro ámbito preparado.
+- Consolidación en céntimos con fecha común, origen acreditado, una UE por corte, cobertura y Excel de tres hojas; sin filtros ni simulación.
+- 22 suites sintéticas y contraste privado R28/R29 de gastos e ingresos históricos. Esquema de respaldo 2 e IndexedDB conservados. Pendiente aceptación del usuario en navegador/Office; no publicada.
+
 ## v4.9.9.3-r28 — Candidata Fase 25E
 - Base r27 final conservada. Identificación de revisión 28 en nuevos respaldos; compatibilidad schema 2.
 - Confirmación antes de reemplazar reporte activo al cargar corte histórico; pausa preventiva si un corte antiguo no acredita estado de simulación.

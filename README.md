@@ -1,6 +1,21 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r28, Fase 25E: validación integral y estabilización.** Base exacta: Revisión 27 final (Fase 25D; CI #53/#54, PR #17 y Pages #19 en main según capturas del usuario). R28 no publicada. Mantener R27 estable hasta aprobación.
+Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r29, Fase 26A: apertura fiscal y fortalecimiento multi-entidad.** Base local exacta R28; según capturas del usuario, R28 fue publicada mediante PR #18 y Pages #20. No se ha consultado GitHub en esta intervención. R29 no publicada.
+
+## Fase 26A — Apertura fiscal y fortalecimiento multi-entidad
+
+- Acceso nuevo: **Datos y catálogos → Ámbitos y apertura fiscal**, también disponible en Carga y cortes como panel desplegable. Se conserva Gestión del ejercicio fiscal (precierre, cierre, directorio, comparativo y catálogo), Análisis multianual y las seis pestañas.
+- Apertura guiada de un ámbito vacío por pliego/UE, año y mes, con entidades del reporte activo, repositorio y directorio local; propone el siguiente ejercicio si hay reporte activo. Archiva antes de retirar el reporte real válido; si falla el almacenamiento o se alcanzó el límite de cortes, conserva el reporte activo. Cancelar no modifica la sesión. Sin copiar PIA/PIM, ejecución, centro de costo, programación o notas del ejercicio anterior; si ya existen configuraciones del ámbito destino, se recuperan según sus claves vigentes. No convierte el precierre en cierre oficial.
+- Si la carga posterior difiere del ámbito preparado, se requiere confirmación adicional. El usuario debe cargar el ReporteGasto real del nuevo ejercicio y confirmar mes; sin reporte se mantiene N/D. No se agrega un lector específico de documentos aprobatorios de PIA; no se anticipan importes, ni se trasladan créditos.
+- Inventario navegable por pliego, ejercicio y mes. Consulta cortes reales compatibles activos/archivados; identifica cortes sin acreditación completa de origen, que no pueden consolidarse. El directorio sigue siendo local y no constituye padrón MEF.
+- Consolidación analítica: al menos dos UEs distintas del mismo pliego, ejercicio y mes; solo un reporte por UE, fecha real común confirmada, acreditación fila por fila de códigos de origen; rechaza coincidencia de secuencia ejecutora informada, cortes fiscales de fecha distinta, fechas futuras, simulaciones de demostración y otros ámbitos. No modifica datos reales ni incorpora notas hipotéticas; no admite suma de reportes superpuestos. El usuario confirma que son reportes completos de cada UE. No acredita el universo total del pliego ni sustituye conciliación oficial.
+- Cuadro por UE y ocho fases con cobertura; suma en céntimos mediante agregador gerencial; N/D cuando falta información para el total, sin convertir ausencia a cero. Avance consolidado = devengado total / PIM total con cobertura completa y PIM positivo. Excel de tres hojas (Consolidado_UE, Cobertura, Fuentes), selección explícita sin filtros globales ni notas. Reconsulta cortes antes de calcular/exportar. Bloqueo de escritura/exportación en solo lectura.
+- Sin cambios en los motores heredados, catálogo, esquemas de IndexedDB/respaldo 2, dependencias ni exportadores existentes. Nuevo módulo local y guardas en apertura/carga. No se añade persistencia de configuraciones de consolidación. No se modifica el workflow.
+- Validación: 22 suites sintéticas Node 24, incluyendo nuevo recorrido en DOM e IndexedDB simulados. Paridad r28/r29 sobre XLS privados preexistentes: 816 filas de gastos, ocho fases, tres contadores y seis pestañas; ingreso BIFF8 con filas, ámbito y agregados idénticos. No son el corte de 819 filas actualizado del usuario. No se incorporan datos reales al paquete.
+- Pendiente aceptación real Chrome/Edge, IndexedDB nativo, dependencias CDN, Excel/Word/PDF y verificación con archivos institucionales de 2027 cuando estén disponibles. Seguir GUIA_PRUEBAS_R29.md. Revisión 28 permanece como base estable publicada según capturas aportadas. Ejecutar `node tests/validar-publicacion.cjs`.
+
+## Historial de fases anteriores
+Las notas siguientes describen su respectiva entrega histórica; sus estados de publicación originales no se trasladan a R29.
 
 ## Fase 25E — Validación integral y estabilización
 
