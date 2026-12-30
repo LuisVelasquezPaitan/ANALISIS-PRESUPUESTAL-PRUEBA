@@ -1,6 +1,18 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r29, Fase 26A: apertura fiscal y fortalecimiento multi-entidad.** Base local exacta R28; según capturas del usuario, R28 fue publicada mediante PR #18 y Pages #20. No se ha consultado GitHub en esta intervención. R29 no publicada.
+Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r30, Fase 26B.1: constructor avanzado de reportes personalizados.** Base local R29; según capturas del usuario, la validación del PR R29 terminó con dos checks exitosos y la interfaz R29 fue visible. R30 no publicada.
+
+## Fase 26B.1 — Constructor avanzado de reportes personalizados
+
+- En Reporte dinámico, panel desplegable bajo controles clásicos; conserva las seis pestañas, agrupaciones de 13 columnas, Libro Gerencial y vistas ancladas existentes. Sin nuevas dependencias ni red adicional.
+- Hasta cuatro dimensiones ordenadas, selección de indicadores y orden de columnas, presentación jerárquica expandible/compacta/plana, subtotales opcionales, total calculado directamente sobre la selección y orden por nombre o indicador. Dos filtros exactos y búsqueda propia. No modifica ni usa filas filtradas o simuladas del reporte clásico. Agrupa por códigos acreditables; distingue meta de secuencia funcional y no atribuye nombres de un catálogo ajeno. CUI solo de tipo proyecto acreditado; otros registros quedan identificados sin convertirse en proyectos.
+- Datos al corte (PIA, PIM, ocho fases, saldos netos, avances); en modo mensual, trimestral, semestral o anual solo flujos de compromiso mensual, devengado, girado/pagado, además de PIA/PIM anuales al corte y participación del devengado del período sobre PIM. No se inventa historia de PIM. Flujos exigen máscara completa hasta corte, acumulado informado y conciliación fila a fila; si falta cobertura se muestra N/D. Cálculos en céntimos, ratios de agregados y PIM positivo, no promedios de porcentajes. Semáforo solo en avance al corte.
+- Gráfico de primer nivel, paginación de 100, límite de 20 000 grupos y 180 000 filas potenciales de cobertura de exportación. Excel numérico con encabezado contextual, Reporte (grupos finales), Jerarquia opcional, Cobertura, Criterios. Subtotales no aditivos entre hojas. Totales fijos. No se cambia el exportador compartido.
+- Configuración JSON versionada con validación estricta y ámbito pliego/UE/ejercicio; importación y exportación manual, sin datos de importes, no integra respaldo general ni almacenamiento automático. Solo lectura permite consulta, no guardar/importar/exportar. Demostración marcada, exportación financiera bloqueada. Modelos no oficiales.
+- Validación: 23 suites sintéticas, DOM e IndexedDB simulados; contraste privado en XLS de gastos histórico de 816 filas (8 fases, 3 contadores, seis pestañas), y lector BIFF8 de ingresos R29/R30 idénticos. Constructor coincide por 8 fases y preserva 816 filas en cuatro niveles. XLSX ficticio inspeccionado estructuralmente con openpyxl. No se verificó Chromium nativo ni Excel de escritorio. Probar localmente con GUIA_PRUEBAS_R30.md antes de publicar.
+- Se mantiene esquema de respaldo 2, identificación revision-30 en nuevos respaldos, claves y motores heredados. Las columnas personalizadas son métricas, no pivote de otra dimensión. Biblioteca de plantillas y fórmulas editables se mantienen para R31.
+
+## Historial de fases anteriores
 
 ## Fase 26A — Apertura fiscal y fortalecimiento multi-entidad
 
@@ -15,7 +27,7 @@ Herramienta local de análisis y seguimiento del presupuesto público. **Candida
 - Pendiente aceptación real Chrome/Edge, IndexedDB nativo, dependencias CDN, Excel/Word/PDF y verificación con archivos institucionales de 2027 cuando estén disponibles. Seguir GUIA_PRUEBAS_R29.md. Revisión 28 permanece como base estable publicada según capturas aportadas. Ejecutar `node tests/validar-publicacion.cjs`.
 
 ## Historial de fases anteriores
-Las notas siguientes describen su respectiva entrega histórica; sus estados de publicación originales no se trasladan a R29.
+Las notas siguientes describen su respectiva entrega histórica; sus estados de publicación originales no se trasladan a R30.
 
 ## Fase 25E — Validación integral y estabilización
 

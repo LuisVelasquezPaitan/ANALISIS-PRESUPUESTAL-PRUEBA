@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## v4.9.9.3-r30 — Candidata Fase 26B.1
+- Constructor independiente sobre reporte real: 4 niveles, indicadores ordenables, 2 filtros y búsqueda, 3 presentaciones, subtotales, gráfico y paginación.
+- Períodos y flujos mensuales condicionados a cobertura y conciliación; PIA/PIM anuales al corte, ratios agregados, N/D, semáforo solo acumulado.
+- Excel con detalle, jerarquía opcional, cobertura y criterios; configuración JSON estricta por ámbito. No toca motor clásico, dependencias ni esquema de respaldo 2.
+- 23 suites sintéticas, comparación privada R29/R30 y comprobación estructural del XLSX. Pendiente aceptación visual y publicación.
+
 ## v4.9.9.3-r29 — Candidata Fase 26A
 - Centro de ámbitos y apertura guiada, inventario por pliego/UE y consolidación de UEs seleccionadas.
 - Protección de reporte activo ante fallo de archivo o límite histórico; advertencia al cargar otro ámbito preparado.
