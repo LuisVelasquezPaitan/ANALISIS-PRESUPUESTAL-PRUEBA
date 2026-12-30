@@ -41,11 +41,11 @@ assert.equal(w.SIAF_RELEASE.context(data,{...info,pliego:'321'},{}).blocked,true
 assert.equal(w.SIAF_RELEASE.context([{id:'demo_test'}],info,{lastFileType:'DEMO'}).demo,true);
 console.log('OK — Controles de ámbito, periodo y demostración');
 
-const suites=['test_import.cjs','test_motor_regression.cjs','test_regresion_saldos.cjs','test_storage.cjs','test_excel_profesional.cjs','test_tablero_gerencial.cjs','test_seguimiento_historico.cjs','test_plan_accion.cjs','test_informe_gerencial.cjs','test_inversiones_cui.cjs','test_programacion_multianual.cjs','test_gestion_fiscal.cjs','test_multiyear.cjs','test_income_reports.cjs','test_report_inbox.cjs','test_integrated.cjs','test_integridad_fase25a.cjs','test_motor_fase25b.cjs','test_seguridad_fase25c.cjs','test_usabilidad_fase25d.cjs'];
+const suites=['test_import.cjs','test_motor_regression.cjs','test_regresion_saldos.cjs','test_storage.cjs','test_excel_profesional.cjs','test_tablero_gerencial.cjs','test_seguimiento_historico.cjs','test_plan_accion.cjs','test_informe_gerencial.cjs','test_inversiones_cui.cjs','test_programacion_multianual.cjs','test_gestion_fiscal.cjs','test_multiyear.cjs','test_income_reports.cjs','test_report_inbox.cjs','test_integrated.cjs','test_integridad_fase25a.cjs','test_motor_fase25b.cjs','test_seguridad_fase25c.cjs','test_usabilidad_fase25d.cjs','test_validacion_fase25e.cjs'];
 for (const suite of suites) {
   console.log('\n=== '+suite+' ===');
   const r=spawnSync(process.execPath,[path.join(__dirname,suite)],{cwd:root,stdio:'inherit',timeout:60000});
   if (r.error) throw r.error;
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
-console.log('\nVALIDACIÓN LOCAL SUPERADA: 20 suites sintéticas y controles de publicación.');
+console.log('\nVALIDACIÓN LOCAL SUPERADA: 21 suites sintéticas y controles de publicación.');
