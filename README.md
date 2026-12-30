@@ -1,6 +1,22 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. **Candidata final v4.9.9.3-r27, Fase 25D: diseño profesional, experiencia de usuario y usabilidad (ajustes posteriores a la aceptación local).** Base: Revisión 26, Fase 25C (validación #50 y comprobaciones de usuario en capturas; publicación de 25C no verificada independientemente). Mantener la versión publicada hasta aprobar la candidata.
+Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r28, Fase 25E: validación integral y estabilización.** Base exacta: Revisión 27 final (Fase 25D; CI #53/#54, PR #17 y Pages #19 en main según capturas del usuario). R28 no publicada. Mantener R27 estable hasta aprobación.
+
+## Fase 25E — Validación integral y estabilización
+
+- No rediseña, no incorpora módulos ni altera fórmulas presupuestales, claves de ámbito, IndexedDB, esquema de respaldo 2, dependencias ni exportadores de r27.
+- Trazabilidad: respaldo nuevo identifica revision-28 en el campo version; se mantiene el esquema 2 y se verifica lectura de metadato anterior.
+- Prevención de pérdida: confirmación antes de reemplazar un reporte activo al cargar un corte del historial. Se puede cancelar sin cambios. No realiza archivado automático en esa acción.
+- Las notas de cortes antiguos sin estado de pausa explícito se cargan pausadas, conservando la posibilidad de reanudación; los cortes con estado explícito se respetan para las notas existentes. Si no se guardaron notas de un corte, se cargan las notas por ámbito en pausa. Esto evita escenarios hipotéticos activados por herencia de estado de otro corte.
+- 21 suites sintéticas y controles de publicación. La nueva suite ejecuta la aplicación completa en DOM e IndexedDB simulados, con Web Crypto de Node: ocho fases, seis módulos, filtro, nota 003, validación de rubro, neto PIM, pausa/reanudación, exportación real con pausa, 2026/2027 y segundo pliego, archivo de tres cortes, ingreso, configuración por ámbito, respaldo AES-GCM, contraseña errónea, recuperación, cancelación de reemplazo y Solo Lectura.
+- Comparación independiente r27/r28 con XLS privados históricos disponibles: 816 registros de gastos, ocho fases, tres contadores y navegación coincidentes; reporte de ingresos BIFF8 con filas/ámbito/agregados idénticos. No se incluyen ni publican originales ni importes privados. No corresponde al nuevo corte de 819 filas del usuario.
+- No se pudo ejecutar Chromium nativo en este entorno; el DOM y persistencia son simulados. Los tests OOXML y DOCX no acreditan apariencia en Excel/Word/PDF real. No se certifica normativa ni conciliación oficial. Se mantienen limitaciones de CDN y protección local de r27.
+
+## Procedimiento de aceptación y publicación
+
+Consultar GUIA_PRUEBAS_R28.md: contiene secuencia A–F, cifras de referencia del corte de 819 filas tomadas de las capturas, condiciones de seguridad y archivos de GitHub. Ejecutar:
+`node tests/validar-publicacion.cjs` (Node.js 24; sin npm, red ni datos institucionales).
+El kit de pruebas locales es exclusivamente ficticio y no debe utilizarse en un ámbito institucional. No publicar hasta que el usuario apruebe.
 
 ## Fase 25D — Diseño profesional y usabilidad
 
@@ -408,7 +424,7 @@ Acceso: botón **Tablero ejecutivo** en la barra de contexto, o **4. Analítica 
 5. Exportar el Libro Gerencial y revisar sus siete hojas. Confirmar que los totales de las cinco agrupaciones del mismo conjunto coincidan; inversiones es un subconjunto. Probar una vista filtrada, la matriz mensual y tesorería.
 6. Probar la exportación de alertas, conciliación, proyección, catálogo y anexo; verificar que los campos ausentes queden en blanco y los identificadores mantengan sus ceros a la izquierda. Probar solo lectura y simulación activa.
 7. Verificar impresión desde Excel; las hojas muy anchas pueden ocupar varias páginas horizontalmente.
-8. Mantener los archivos de trabajo fuera de GitHub. Para la candidata actual, seguir los pasos de Fase 17.
+8. Mantener los archivos de trabajo fuera de GitHub. Para la candidata actual, seguir GUIA_PRUEBAS_R28.md.
 
 ## Validación automática
 Requiere Node.js 24; no necesita instalar paquetes npm.
@@ -427,6 +443,6 @@ El flujo opcional `.github/workflows/validacion.yml` ejecuta estas comprobacione
 3. En una rama de prueba que no sea la de producción, cargar los archivos revisados. Si `mejoras-sistema` es producción, usar otra rama y ajustar la validación si procede.
 4. Abrir una solicitud de cambios hacia la rama de producción, sin fusionarla todavía. Revisar los archivos, resultados de las pruebas y el comportamiento en una vista previa o copia local.
 5. Tras aprobación explícita, fusionar y verificar el despliegue. Si falla, recuperar la versión anterior mediante un nuevo commit de reversión del cambio o restaurar el despliegue previo con la plataforma; no sobrescribir historia con un push forzado. Verificar después el sistema y sus datos.
-6. Conservar changelog y, tras aprobar la publicación, crear una etiqueta de versión que apunte al commit correcto: propuesta `v4.9.9.3-r27`.
+6. Conservar changelog y, tras aprobar la publicación, crear una etiqueta de versión que apunte al commit correcto: propuesta `v4.9.9.3-r28`.
 
 Los cambios de esta fase preparan el candidato y la validación. No implican que el sistema haya sido desplegado o certificado.

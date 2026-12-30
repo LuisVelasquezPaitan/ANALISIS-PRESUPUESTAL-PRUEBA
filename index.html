@@ -6,7 +6,7 @@
   <!-- Contención parcial: no equivale a aislamiento de scripts CDN ni autenticación. -->
   <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src 'self' data: blob:; frame-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 27 (Fase 25D) · Diseño profesional y usabilidad · Ajuste final</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 28 (Fase 25E) · Validación integral y estabilización</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -250,7 +250,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="release-tag">v4.9.9.3 · Revisión 27 (Fase 25D) · Diseño profesional y usabilidad · Ajuste final</span>
+            <span class="release-tag">v4.9.9.3 · Revisión 28 (Fase 25E) · Validación integral y estabilización</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
           <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Multi-entidad y multi-ejercicio</p>
@@ -1014,6 +1014,7 @@
     window.SIAF_CONFIG = {
       APP_NAME: 'SIAF-Analítica Pro',
       VERSION: '4.9.9',
+      RELEASE_REVISION: '4.9.9-revision-28',
       DB_NAME: 'SIAF_Analitica_Pro_DB_v38',
       DB_VERSION: 1,
       STORE_SNAPSHOTS: 'snapshots',
@@ -6520,7 +6521,7 @@
           const snapshots=history?await window.SIAF_STORAGE.listSnapshots():[];
           const isolated=window.SIAF_INCOME_REPORTS.scan(localStorage).damaged;
           if(isolated.length&&!confirm('Hay '+isolated.length+' registros de ingresos aislados. El respaldo parcial NO los incluirá. Descárguelos por separado desde Ingresos. ¿Continuar con copia de los válidos?'))throw Error('Respaldo parcial cancelado.');
-          const payload={app:'SIAF-Analitica-Pro',schema:2,version:'4.9.9-revision-26',exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage,{excludeDamagedIncome:isolated.length>0})};
+          const payload={app:'SIAF-Analitica-Pro',schema:2,version:window.SIAF_CONFIG.RELEASE_REVISION,exportedAt:now,entityInfo:{...s.entityInfo},activeRows:s.rawRows,diagnostics:s.diagnostics,costCenters:window.SIAF_CC.getAll(),reportConfig:repCfg,incomeData:getIncomeStore(),simulatorNotes:s.simulator.notes||[],simulatorPaused:window.SIAF_SIMULATOR.isPaused(),snapshots,historyIncluded:history,storage:window.SIAF_BACKUP.collectStorage(localStorage,{excludeDamagedIncome:isolated.length>0})};
           const envelope=await window.SIAF_BACKUP.encode(payload,password);
           if(window.state.readonly)throw Error('El modo local cambió; no se exportó el respaldo.');
           downloadJsonFile(envelope,'Respaldo_SIAF_'+s.entityInfo.anio+'_'+now.slice(0,10)+(isolated.length?'_PARCIAL':'')+(encrypted?'_CIFRADO':'_INTEGRIDAD')+'.json');
@@ -6946,6 +6947,7 @@
             if(window.state.readonly||window.state.backupBusy)return;
             const found = (window.state.snapshots || []).find(s => s.id === loadSnap.dataset.loadSnap);
             if (found) {
+              if(window.state.rawRows.length&&!confirm('¿Cargar este corte histórico y reemplazar el reporte activo? Los cortes archivados se conservan. Si necesita conservar el reporte activo, cancele y archívelo primero o prepare un respaldo.'))return;
               uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();
               resetDataView();clearReference();
               window.state.rawRows = found.rows || [];
@@ -6956,7 +6958,7 @@
               for(const [key,id] of Object.entries({pliego:'ctx-pliego',ue:'ctx-ue',anio:'ctx-anio',corte:'ctx-corte'})){ const el=document.getElementById(id);if(el)window.state.entityInfo[key]=el.value; }
               window.SIAF_CC.load();loadReportConfig();if (found.reportConfig) { loadReportConfig(found.reportConfig); saveReportConfig(); }
               if (found.incomeBySource) { const store = getIncomeStore(); store[getCutKey()] = found.incomeBySource; writeEntityJson(INCOME_DATA_KEY,store); }
-              window.SIAF_SIMULATOR.loadNotes();if (Array.isArray(found.simulatorNotes)) {try{window.SIAF_SIMULATOR.replaceNotes(found.simulatorNotes);window.SIAF_SIMULATOR.setPaused(found.simulatorPaused===true);}catch(e){alert('Se cargó el reporte, pero no se guardaron sus notas simuladas: '+e.message);}}
+              window.SIAF_SIMULATOR.loadNotes();window.SIAF_SIMULATOR.setPaused(Boolean(window.state.simulator.notes.length));if (Array.isArray(found.simulatorNotes)) {try{window.SIAF_SIMULATOR.replaceNotes(found.simulatorNotes);window.SIAF_SIMULATOR.setPaused(found.simulatorPaused!==false&&Boolean(window.state.simulator.notes.length));}catch(e){alert('Se cargó el reporte, pero no se guardaron sus notas simuladas: '+e.message);}}
               window.state.diagnostics = found.diagnostics||{ lastFileName: found.title || 'Corte guardado', lastFileType: (found.rows||[]).some(r=>String(r.id).startsWith('demo_'))?'DEMO':'INDEXEDDB', detectedColumns: {}, missingColumns: [], totalLinesRead: (found.rows || []).length, validRecords: (found.rows || []).length, sheetsProcessed: [], warnings: [] };
               renderFilterOptions(); refreshAllModules(); switchTab('tab-pivot');
               window.SIAF_TOAST?.(`Corte "${found.title}" cargado`, 'success');

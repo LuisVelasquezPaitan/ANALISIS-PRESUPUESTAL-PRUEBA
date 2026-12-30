@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## v4.9.9.3-r28 — Candidata Fase 25E
+- Base r27 final conservada. Identificación de revisión 28 en nuevos respaldos; compatibilidad schema 2.
+- Confirmación antes de reemplazar reporte activo al cargar corte histórico; pausa preventiva si un corte antiguo no acredita estado de simulación.
+- 21 suites sintéticas; recorrido integrado de filtros, pausa, 2026/2027, otro pliego, históricos, ingresos, respaldo cifrado y restauración, bloqueo y retorno a edición.
+- Paridad privada con archivos XLS históricos de gastos/ingresos, sin incorporar originales al paquete. Instrucciones de aceptación local. R28 no publicada; aceptación browser/Office/MEF pendiente.
+
 ## v4.9.9.3-r27 — Candidata final para Fase 25D
 - Ajustes posteriores a las capturas de aceptación: ancho completo del reporte, etiquetas largas en varias líneas, encabezados Excel con holgura, separación y línea de firma opcional en Word y avisos idénticos simultáneos no acumulados.
 - Capturas: restauración cifrada del reporte activo de 819 filas y bloqueo de operaciones de edición; no incluye históricos ni ingresos. Pendiente revisión visual de los ajustes y publicación explícitamente aprobada.
