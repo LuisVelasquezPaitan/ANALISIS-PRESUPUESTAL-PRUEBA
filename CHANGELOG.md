@@ -1,5 +1,13 @@
 # Historial de cambios
 
+## v4.9.9.3-r34 — Candidata Fase 26C.2
+- Pestaña Certificaciones y compromiso anual: importación XLSX original, vista por certificado, rubro, secuencia funcional, consulta de movimientos, alertas referenciales, paginación y Excel profesional.
+- Lector local OOXML/ZIP especializado con límites, validación CRC, reconocimiento de encabezados y lectura de celdas reales incluso cuando la dimensión declarada es A1; sin evaluar fórmulas ni conectar con MEF. Rechazo atómico de estructuras, estados, importes o claves no admitidos.
+- Agregación a céntimos de movimientos aprobados con signo; otros estados diferenciados. Los aprobados sin fecha de proceso se mantienen con cobertura explícita. Confirmación de fecha y alcance declarado.
+- Conciliación por rubro/meta/clasificador contra gasto real completo del mismo ámbito y mes, tras confirmación del operador; diferencias PCA–gasto y claves ausentes N/D. No altera la fuente presupuestal.
+- Copia local optativa por pliego/UE/ejercicio en IndexedDB independiente del respaldo general; no cifrada. Sin nombres de proveedores ni credenciales. Sin cambios al esquema de respaldo de R33.
+- 27 suites sintéticas. Guía GUIA_PRUEBAS_R34.md. Formato A/B, descarga automatizada, conexión oficial MEF y validación visual en navegador de escritorio quedan fuera de esta revisión.
+
 ## v4.9.9.3-r33 — Candidata Fase 26C.1
 - Módulo operativo de diagnóstico, métricas locales y exportación JSON técnica sin registros/importes.
 - Límite de historial atómico durante inserción individual o por lote; confirmación de transacción; bloqueo de doble clic; rollback prudente ante cambio externo.

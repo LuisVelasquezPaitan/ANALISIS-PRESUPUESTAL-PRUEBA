@@ -6,7 +6,7 @@
   <!-- Contención parcial: no equivale a aislamiento de scripts CDN ni autenticación. -->
   <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src 'self' data: blob:; frame-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 33 (Fase 26C.1) · Arquitectura, seguridad y rendimiento</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 34 (Fase 26C.2) · Certificaciones y compromiso anual</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -108,7 +108,7 @@
     body.readonly-mode label:has(#input-backup-import),
     body.readonly-mode label:has(#input-sim-import-json),
     body.readonly-mode label:has(#ref-file-input) { pointer-events: none !important; opacity: 0.45 !important; cursor: not-allowed !important; }
-  body.income-view #expense-kpis{display:none!important} body.income-view #release-context-warning{display:none!important}
+  body.income-view #expense-kpis{display:none!important} body.income-view #release-context-warning{display:none!important} body.pca-view #expense-kpis{display:none!important}
 
     /* 25D · Interfaz de trabajo. Reglas locales, sin dependencia visual nueva. */
     :root{--bg-app:#f0f3f8;--ux-line:#dce4ee;--ux-muted:#52647a;--ux-panel:#fff;--ux-accent:#087f72;--ux-navy:#101e34}
@@ -250,7 +250,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="release-tag">v4.9.9.3 · Revisión 33 (Fase 26C.1) · Arquitectura, seguridad y rendimiento</span>
+            <span class="release-tag">v4.9.9.3 · Revisión 34 (Fase 26C.2) · Certificaciones y compromiso anual</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
           <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Multi-entidad y multi-ejercicio</p>
@@ -264,6 +264,7 @@
         <button type="button" data-tab-btn="tab-analytics" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Analítica y cierre</button>
         <button type="button" data-tab-btn="tab-report" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Informes técnicos</button>
         <button type="button" data-tab-btn="tab-income" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Ingresos</button>
+        <button type="button" data-tab-btn="tab-pca" class="px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700 font-medium">Certificaciones</button>
         </nav>
       <div class="header-tools" aria-label="Configuración local">
         <span id="role-status-badge" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-semibold">Edición local</span>
@@ -855,6 +856,7 @@
       </div>
 
       <!-- PESTAÑA 5 -->
+      <div id="tab-pca" data-tab-panel class="hidden space-y-4"><section class="bg-white rounded-2xl border border-slate-200 p-4"><div id="pca-panel" class="space-y-3 text-xs"></div></section></div>
       <div id="tab-income" data-tab-panel class="hidden space-y-4"><section class="bg-white rounded-2xl border border-slate-200 p-4"><div id="income-panel" class="space-y-3 text-sm"></div></section></div>
       <div id="tab-report" data-tab-panel class="hidden space-y-4">
         <section id="auto-report-card" class="no-print bg-white border border-slate-200 rounded-2xl p-4 space-y-3 text-xs">
@@ -1073,7 +1075,7 @@
     window.SIAF_CONFIG = {
       APP_NAME: 'SIAF-Analítica Pro',
       VERSION: '4.9.9',
-      RELEASE_REVISION: '4.9.9-revision-33',
+      RELEASE_REVISION: '4.9.9-revision-34',
       DB_NAME: 'SIAF_Analitica_Pro_DB_v38',
       DB_VERSION: 1,
       MAX_SNAPSHOTS: 250,
@@ -2248,6 +2250,220 @@
 
       return { LIMITS,checkSelection,readCheckedBytes,readJsonFile,parseSafeJson,checkZip,parseFile,parsePlainTextLines,validateSiafRows,combineImports,parseImportAmount,readIncomeWorkbook:buffer=>readWorkbookSheets(buffer,false),parseReadWorkbook:(w,name,ref=false)=>parseExcelBuffer(null,name,ref,w) };
     })();
+
+    // R34: importación y conciliación independiente de Certificaciones y Compromiso Anual.
+    window.SIAF_PCA = (() => {
+      const MAX_BYTES=16*1024*1024, MAX_XML=64*1024*1024, MAX_ROWS=50000, MAX_COLS=64, PAGE=50;
+      const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+      const str=v=>String(v??'').trim(), norm=v=>str(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toUpperCase();
+      const err=m=>{throw Error(m);}, h=v=>window.SIAF_UTILS.escapeHtml(v??''), by=id=>document.getElementById(id);
+      const lock=()=>Boolean(window.state?.readonly||window.state?.backupBusy);
+      const code=(v,n=1)=>{const s=str(v);if(!/^\d{1,12}$/.test(s))return '';const raw=s.replace(/^0+(?=\d)/,'');return n>1&&raw.length>n?'':raw.padStart(n,'0');};
+      const leading=(v,n=1)=>{const m=str(v).match(/^(\d+)(?=$|[\s.:/–—-])/);return m?code(m[1],n):'';};
+      const cls=v=>{const p=str(v);return /^2(?:\.\d+){5}$/.test(p)?p.split('.').map(x=>x.replace(/^0+(?=\d)/,'')).join('.'):'';};
+      const cents=v=>{if(v==null||str(v)==='')return null;const n=window.SIAF_PARSERS.parseImportAmount(v);if(n==null)return null;const c=Math.round(n*100);return Number.isSafeInteger(c)&&Math.abs(c)<=999999999999999&&Math.abs(n*100-c)<0.0001?c:null;};
+      const date=v=>{if(v==null||str(v)==='')return '';let d;
+        if(typeof v==='number'){if(!Number.isFinite(v)||v<61||v>73415)return '';d=new Date(Date.UTC(1899,11,30)+Math.floor(v)*86400000).toISOString().slice(0,10);}
+        else{const s=str(v),m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s.*)?$/);d=m?m[3]+'-'+m[2]+'-'+m[1]:s.match(/^\d{4}-\d{2}-\d{2}(?:T.*)?$/)?s.slice(0,10):'';}
+        return d&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d?d:'';
+      };
+      const types=new Set(['OP.INICIAL','AMPLIACION','REBAJA','ANULACION','DEVOLUCION','RENDICION']);
+      const statuses={APROBADO:'A',REGISTRADO:'P',RECHAZADO:'R'};
+      const headerMap={'CERTIFICADO SIAF':'cert','SEC.':'seq','CORR.':'corr','RB':'rubro','COD. DOC.':'docType','NUMERO DOCUMENTO':'doc','FECHA DOCUMENTO':'docDate','PROVEEDOR':'provider','CLASIFIC.':'classifier','SEC. FUNC.':'meta','MONEDA':'currency','TIPO CAMBIO':'rate','MONTO ORIGEN':'origin','MONTO S/':'amount','FECHA PROCESO':'processDate','ETAPA':'stage','TIPO REGISTRO':'type','EST. ENV.':'send','EST. REG.':'status'};
+      const keyOf=r=>JSON.stringify([r.cert,r.seq,r.corr,r.rubro,r.meta,r.classifier,r.stage,r.type,r.status]);
+      const partKey=r=>[r.rubro,r.meta,r.classifier].join('|');
+      const textBound=(v,n=400)=>{const s=str(v);if(s.length>n||/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s))err('Campo de texto inválido o demasiado largo.');return s;};
+      // Lector XML acotado: no confía en dimension=A1, no abre enlaces ni evalúa fórmulas.
+      function xml(s){if(/<!DOCTYPE|<!ENTITY/i.test(s))err('XML con declaración no permitida.');const d=new DOMParser().parseFromString(s,'application/xml');if(d.getElementsByTagName('parsererror').length)err('XML inválido en el libro.');return d;}
+      function crc(bytes){let c=-1;for(const b of bytes){c^=b;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (c^-1)>>>0;}
+      async function unzip(bytes){
+        window.SIAF_PARSERS.checkZip(bytes);
+        const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),u16=i=>d.getUint16(i,true),u32=i=>d.getUint32(i,true);
+        let end=-1;for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--)if(u32(i)===0x06054b50&&i+22+u16(i+20)===bytes.length){end=i;break;}
+        if(end<0)err('No es un XLSX ZIP válido.');let pos=u32(end+16);const entries=new Map(),dec=new TextDecoder('utf-8',{fatal:true});
+        for(let i=0;i<u16(end+10);i++){
+          const nl=u16(pos+28),ex=u16(pos+30),co=u16(pos+32),name=dec.decode(bytes.subarray(pos+46,pos+46+nl)),local=u32(pos+42);
+          if(entries.has(name))err('Entrada repetida en el ZIP.');entries.set(name,{method:u16(pos+10),size:u32(pos+24),compressed:u32(pos+20),crc:u32(pos+16),offset:local+30+u16(local+26)+u16(local+28)});pos+=46+nl+ex+co;
+        }
+        let expanded=0;
+        return async(name,maximum=MAX_XML)=>{
+          const e=entries.get(name);if(!e||e.size>maximum||expanded+e.size>MAX_XML)err('Entrada XLSX ausente o superior al límite del importador PCA.');
+          let out=new Uint8Array(e.size);const input=bytes.subarray(e.offset,e.offset+e.compressed);
+          if(e.method===0){if(input.length!==e.size)err('Entrada ZIP incoherente.');out.set(input);}
+          else {if(typeof DecompressionStream!=='function')err('Este navegador no admite descompresión XLSX local. Use Chrome o Edge actualizado.');
+            const reader=new Blob([input]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();let at=0;
+            try{while(true){const {done,value}=await reader.read();if(done)break;if(at+value.length>e.size)err('Descompresión excede el tamaño declarado.');out.set(value,at);at+=value.length;}if(at!==e.size)err('Entrada ZIP incompleta.');}finally{await reader.cancel().catch(()=>{});}
+          }
+          if(crc(out)!==e.crc)err('CRC incorrecto en el XLSX.');expanded+=out.length;return dec.decode(out);
+        };
+      }
+      async function readGrid(bytes){
+        if(bytes[0]!==80||bytes[1]!==75)err('Seleccione el Excel XLSX original del reporte PCA.');
+        const get=await unzip(bytes),wb=xml(await get('xl/workbook.xml',1024*1024)),rels=xml(await get('xl/_rels/workbook.xml.rels',1024*1024));
+        const sheets=[...wb.getElementsByTagNameNS(NS,'sheet')];if(sheets.length!==1)err('El reporte PCA debe tener una única hoja de detalle.');
+        if(['1','true'].includes(wb.getElementsByTagNameNS(NS,'workbookPr')[0]?.getAttribute('date1904')))err('El calendario 1904 no está admitido.');
+        const relations=[...rels.getElementsByTagNameNS('*','Relationship')];
+        const path=r=>{if(!r||r.getAttribute('TargetMode')==='External')err('Relación XLSX no admitida.');const p=r.getAttribute('Target');if(!p||!/^[a-zA-Z0-9_.\/]+$/.test(p)||p.split('/').some(x=>x==='..'))err('Ruta XLSX inválida.');const result=p.startsWith('/')?p.slice(1):'xl/'+p;if(!result.startsWith('xl/'))err('Ruta de hoja inválida.');return result;};
+        const sr=relations.find(r=>r.getAttribute('Id')===sheets[0].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')&&r.getAttribute('Type').endsWith('/worksheet'));
+        const ss=relations.find(r=>r.getAttribute('Type').endsWith('/sharedStrings'));let strings=[];
+        if(ss){const d=xml(await get(path(ss),16*1024*1024));strings=[...d.getElementsByTagNameNS(NS,'si')].map(x=>[...x.getElementsByTagNameNS(NS,'t')].map(t=>t.textContent).join(''));if(strings.length>400000)err('Demasiadas cadenas compartidas.');}
+        const doc=xml(await get(path(sr))),sd=doc.getElementsByTagNameNS(NS,'sheetData')[0];if(!sd)err('Hoja sin datos.');
+        const rows=[];let cells=0,last=0;
+        for(const row of sd.children){if(row.localName!=='row')continue;const ri=Number(row.getAttribute('r'));if(!Number.isInteger(ri)||ri<=last||ri>MAX_ROWS+100)err('Filas inválidas o fuera del límite PCA.');last=ri;const out=[];
+          for(const c of row.children){if(c.localName!=='c')continue;const m=(c.getAttribute('r')||'').match(/^([A-Z]{1,3})(\d+)$/);if(!m||Number(m[2])!==ri)err('Referencia de celda inválida.');const col=[...m[1]].reduce((a,x)=>26*a+x.charCodeAt(0)-64,0)-1;if(col>=MAX_COLS||++cells>3200000||Object.hasOwn(out,col))err('Celdas duplicadas o fuera del límite PCA.');
+            if(c.getElementsByTagNameNS(NS,'f').length)err('El reporte contiene fórmulas; utilice el Excel original del MEF.');
+            const type=c.getAttribute('t'),value=c.getElementsByTagNameNS(NS,'v')[0]?.textContent;
+            if(type==='inlineStr')out[col]=[...c.getElementsByTagNameNS(NS,'t')].map(t=>t.textContent).join('');
+            else if(type==='s'){const n=Number(value);if(!/^\d+$/.test(value??'')||!Number.isInteger(n)||n>=strings.length)err('Cadena compartida inválida.');out[col]=strings[n];}
+            else if(type==='e')err('Celda de error en el reporte.');
+            else if(value!==undefined&&value!==''){out[col]=type==='str'||type==='d'?value:Number(value);if(typeof out[col]==='number'&&!Number.isFinite(out[col]))err('Celda numérica inválida.');}
+          }rows[ri-1]=out;
+        }
+        return {rows,sheet:textBound(sheets[0].getAttribute('name'),100)};
+      }
+      function parse(rows,source='Reporte PCA.xlsx',sheet='PCA'){
+        if(!Array.isArray(rows)||rows.length>MAX_ROWS+100)err('Límite PCA: 50 000 movimientos.');
+        let header=-1,map={},year=null,pliego='',ue='',secEjec='',pliegoName='',ueName='',generated='',hour='';
+        for(let i=0;i<Math.min(rows.length,50);i++){const r=rows[i]||[],all=r.map(norm);
+          const candidate={};all.forEach((v,j)=>{if(headerMap[v]){if(Object.hasOwn(candidate,headerMap[v]))err('Encabezado PCA duplicado.');candidate[headerMap[v]]=j;}});
+          if(Object.keys(candidate).length===Object.keys(headerMap).length){header=i;map=candidate;break;}
+          for(let j=0;j<r.length;j++){const v=norm(r[j]),m=v.match(/^CERTIFICACIONES Y COMPROMISO ANUAL\s*-\s*(20\d{2}|2100)$/);if(m)year=Number(m[1]);
+            if(v==='PLIEGO :') {pliego=leading(r[j+2],3);pliegoName=textBound(r[j+3]);}
+            if(v==='EJECUTORA :'){ue=leading(r[j+2],3);ueName=textBound(r[j+3]);secEjec=ueName.match(/\((\d{1,8})\)\s*$/)?.[1]||'';secEjec=code(secEjec,6);}
+            if(v==='FECHA :')generated=date(r[j+1]);if(v==='HORA :')hour=textBound(r[j+1],30);
+          }
+        }
+        if(header<0||!year||!pliego||!ue||!generated)err('No se reconoce el reporte original de Certificaciones y Compromiso Anual (encabezado, ámbito o fecha de emisión).');
+        const scope={pliego,ue,secEjec,year,pliegoName,ueName},records=[],seen=new Set();let cert='',magnitude=0;
+        for(let i=header+1;i<rows.length;i++){
+          const row=rows[i]||[];if(!row.some(v=>str(v)!==''))continue;const v=k=>row[map[k]];
+          if(str(v('cert')))cert=code(v('cert'),10); // solo certificado se hereda de su grupo
+          const seq=code(v('seq'),4),corr=code(v('corr'),4),rubro=code(v('rubro'),2),meta=code(v('meta'),4),classifier=cls(v('classifier')),stage=norm(v('stage')),type=norm(v('type')),status=norm(v('status')),send=norm(v('send')),amount=cents(v('amount')),origin=cents(v('origin'));
+          if(!cert||!seq||!corr||!rubro||!meta||!classifier||!['CERTIFICACION','COMPROMISO ANUAL'].includes(stage)||!types.has(type)||!Object.hasOwn(statuses,status)||statuses[status]!==send||amount===null||origin===null)err('Fila '+(i+1)+': identificador, fase, estado o importe inválido/no reconocido. No se cargó parcialmente.');
+          const docDate=date(v('docDate')),processDate=date(v('processDate'));if(!docDate||(str(v('processDate'))&&!processDate))err('Fila '+(i+1)+': fecha de movimiento inválida.');
+          const record={row:i+1,cert,seq,corr,rubro,meta,classifier,stage,type,status,send,amount,origin,docType:textBound(v('docType'),40),doc:textBound(v('doc'),200),docDate,processDate,currency:textBound(v('currency'),20),rate:textBound(v('rate'),30)};
+          if(!record.currency)err('Fila '+(i+1)+': moneda no informada.');
+          const key=keyOf(record);if(seen.has(key))err('Fila '+(i+1)+': clave de movimiento duplicada; revise el original. No se deduplica por importe.');seen.add(key);
+          magnitude+=Math.abs(amount);if(!Number.isSafeInteger(magnitude)||records.length>=MAX_ROWS)err('Límite de importe o registros superado.');
+          records.push(record);
+        }
+        if(!records.length)err('Reporte PCA sin movimientos.');
+        return {schema:1,scope,generated,hour,source:textBound(source,250),sheet:textBound(sheet,100),records};
+      }
+      async function readFile(file){if(!/\.xlsx$/i.test(file.name)||file.size>MAX_BYTES)err('Seleccione el XLSX de Certificaciones y CA, máximo 16 MiB.');
+        const bytes=new Uint8Array(await window.SIAF_PARSERS.readCheckedBytes(file,MAX_BYTES));const grid=await readGrid(bytes);const p=parse(grid.rows,file.name,grid.sheet);
+        if(window.crypto?.subtle)p.hash=Array.from(new Uint8Array(await window.crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+        return p;
+      }
+      function summarize(p){
+        const total={certified:0,annual:0,approved:0,other:0,negative:0,missingProcess:0},certs=new Map(),parts=new Map(),rubros=new Map(),ops=new Map(),status=new Map();
+        const add=(o,r)=>{if(r.status==='APROBADO'){o[r.stage==='CERTIFICACION'?'certified':'annual']+=r.amount;o.approved++;}else o.other++;if(r.amount<0)o.negative++;o.count=(o.count||0)+1;};
+        const empty=()=>({certified:0,annual:0,approved:0,other:0,negative:0,count:0});
+        for(const r of p.records){add(total,r);if(r.status==='APROBADO'&&!r.processDate)total.missingProcess++;
+          if(!certs.has(r.cert))certs.set(r.cert,{...empty(),cert:r.cert,rubros:new Set(),metas:new Set(),records:[]});const c=certs.get(r.cert);c.rubros.add(r.rubro);c.metas.add(r.meta);c.records.push(r);add(c,r);
+          const k=partKey(r);if(!parts.has(k))parts.set(k,{...empty(),rubro:r.rubro,meta:r.meta,classifier:r.classifier});add(parts.get(k),r);if(!rubros.has(r.rubro))rubros.set(r.rubro,{...empty(),rubro:r.rubro});add(rubros.get(r.rubro),r);
+          const op=[r.stage,r.type,r.status].join('|');if(!ops.has(op))ops.set(op,{stage:r.stage,type:r.type,status:r.status,count:0,amount:0});ops.get(op).count++;ops.get(op).amount+=r.amount;
+          status.set(r.status,(status.get(r.status)||0)+1);
+        }
+        for(const c of certs.values()){c.balance=c.certified-c.annual;c.advance=c.certified>0?c.annual/c.certified*100:null;}
+        return {total,certs:[...certs.values()].sort((a,b)=>a.cert.localeCompare(b.cert)),parts,rubros:[...rubros.values()].sort((a,b)=>a.rubro.localeCompare(b.rubro)),ops:[...ops.values()],status};
+      }
+      function scopeOf(s=window.state){const info=s.entityInfo||{};return {pliego:leading(info.pliego,3),ue:leading(info.ue,3),year:Number(info.anio),month:Number(info.corte)};}
+      function compare(p,summary,s=window.state){
+        const rows=s.rawRows||[],scope=scopeOf(s);const check=window.SIAF_RELEASE.context(rows,s.entityInfo,s.diagnostics);
+        if(!p.cutDate||!p.complete||!rows.length||check.demo||check.blocked||check.warnings.length||p.scope.pliego!==scope.pliego||p.scope.ue!==scope.ue||p.scope.year!==scope.year||Number(p.cutDate.slice(5,7))!==scope.month)return {ok:false,message:'Se requiere reporte real de gasto con ámbito acreditado, mismo pliego, UE, año y mes, y PCA completo confirmado.'};
+        if(p.scope.secEjec&&rows.some(r=>r.sourceRef?.secEjec&&code(r.sourceRef.secEjec,6)!==p.scope.secEjec))return {ok:false,message:'El código de unidad ejecutora SIAF no coincide.'};
+        const budget=new Map();let magnitude=0;
+        for(const r of rows){const rubro=r.rubroDisponible===false?'':leading(r.fuente,2),meta=r.metaKind==='sec_func'?code(r.metaCode,4):'',classifier=cls(r.partida),certified=r.certificadoDisponible===false?null:cents(r.certificado),annual=r.compromisoAnualDisponible===false?null:cents(r.compromisoAnual);
+          if(!rubro||!meta||!classifier||certified===null||annual===null)return {ok:false,message:'Gasto sin cobertura completa de rubro, secuencia funcional, clasificador o importes. No se comparan totales incompletos.'};
+          magnitude+=Math.abs(certified)+Math.abs(annual);if(!Number.isSafeInteger(magnitude))return {ok:false,message:'Importes fuera del rango seguro.'};
+          const k=partKey({rubro,meta,classifier});if(!budget.has(k))budget.set(k,{rubro,meta,classifier,certified:0,annual:0,count:0});const b=budget.get(k);b.certified+=certified;b.annual+=annual;b.count++;
+        }
+        const total={pcaCert:summary.total.certified,pcaAnnual:summary.total.annual,budgetCert:0,budgetAnnual:0},detail=[];
+        for(const b of budget.values()){total.budgetCert+=b.certified;total.budgetAnnual+=b.annual;}
+        for(const k of new Set([...budget.keys(),...summary.parts.keys()])){const a=summary.parts.get(k),b=budget.get(k),x=a||b,dc=a&&b?a.certified-b.certified:null,da=a&&b?a.annual-b.annual:null;
+          detail.push({rubro:x.rubro,meta:x.meta,classifier:x.classifier,pcaCount:a?.count??0,budgetCount:b?.count??0,pcaCert:a?.certified??null,budgetCert:b?.certified??null,pcaAnnual:a?.annual??null,budgetAnnual:b?.annual??null,dc,da,state:!a?'Solo gasto':!b?'Solo PCA':dc||da?'Diferencia':'Coincide'});}
+        detail.sort((a,b)=>Number(a.state==='Coincide')-Number(b.state==='Coincide')||Math.max(Math.abs(b.dc||0),Math.abs(b.da||0))-Math.max(Math.abs(a.dc||0),Math.abs(a.da||0))||partKey(a).localeCompare(partKey(b)));
+        return {ok:true,total,detail,budgetSource:s.diagnostics?.lastFileName||'Reporte activo',budgetScope:scope};
+      }
+      // Persistencia optativa, aislada de los cortes presupuestales y su respaldo.
+      const dbName='siaf_pca_local_v1',storeName='reportes',archiveKey=s=>'pca:'+s.pliego+'/'+s.ue+'/'+s.year;
+      async function db(){if(!window.indexedDB)err('IndexedDB no disponible.');return new Promise((resolve,reject)=>{const q=indexedDB.open(dbName,1);let failed=false;q.onupgradeneeded=e=>{if(!e.target.result.objectStoreNames.contains(storeName))e.target.result.createObjectStore(storeName,{keyPath:'id'});};q.onsuccess=e=>{if(failed)e.target.result.close();else resolve(e.target.result);};q.onerror=()=>reject(q.error||Error('No se pudo abrir las copias PCA.'));q.onblocked=()=>{failed=true;reject(Error('Cierre otras pestañas del sistema.'));};});}
+      async function transact(mode,fn){const d=await db();try{if(lock())err('Active edición local y cierre el respaldo.');return await new Promise((resolve,reject)=>{const t=d.transaction(storeName,mode);let result;try{const req=fn(t.objectStore(storeName));if(req)req.onsuccess=()=>{result=req.result;};}catch(e){try{t.abort();}catch(_){}reject(e);return;}t.oncomplete=()=>resolve(result);t.onabort=()=>reject(t.error||Error('Transacción PCA cancelada.'));t.onerror=()=>{};});}finally{d.close();}}
+      let active=null,summary=null,pending=null,busy=false,epoch=0,notice='',query='',rubFilter='',metaFilter='',alertFilter='',page=0,selected='',movementPage=0,cmpPage=0,onlyDiff=true,confirmed=null;
+      function invalidate(){confirmed=null;cmpPage=0;}
+      function activate(p){active=p;summary=summarize(p);pending=null;query=rubFilter=metaFilter=alertFilter=selected='';page=movementPage=0;invalidate();}
+      function confirmRecord(p,cutDate,complete){if(!p||!date(cutDate)||cutDate.slice(0,4)!==String(p.scope.year)||cutDate>p.generated)err('Indique la fecha real del corte dentro del ejercicio y no posterior a la emisión.');if(p.records.some(r=>r.status==='APROBADO'&&r.processDate>cutDate))err('Existen movimientos aprobados con fecha de proceso posterior al corte declarado. Verifique el reporte.');return {...p,cutDate,complete:Boolean(complete)};}
+      function validArchive(a){if(!a||a.schema!==1||!a.scope||!Array.isArray(a.records)||a.records.length>MAX_ROWS||!a.records.length||!date(a.generated)||!date(a.cutDate)||a.id!==archiveKey(a.scope)||!/^\d{3}$/.test(a.scope.pliego)||!/^\d{3}$/.test(a.scope.ue)||!Number.isInteger(a.scope.year))err('Copia local PCA inválida. Vuelva a importar el original.');
+        const seen=new Set();let sum=0;for(const r of a.records){if(!r||!Number.isSafeInteger(r.amount)||!Number.isSafeInteger(r.origin)||!/^\d{10}$/.test(r.cert)||!/^\d{4}$/.test(r.seq)||!/^\d{4}$/.test(r.corr)||!/^\d{2}$/.test(r.rubro)||!/^\d{4}$/.test(r.meta)||!cls(r.classifier)||!['CERTIFICACION','COMPROMISO ANUAL'].includes(r.stage)||!types.has(r.type)||statuses[r.status]!==r.send||!date(r.docDate)||(r.processDate&&!date(r.processDate))||seen.has(keyOf(r)))err('Movimiento inválido o duplicado en copia PCA.');seen.add(keyOf(r));sum+=Math.abs(r.amount);if(!Number.isSafeInteger(sum))err('Copia supera rango seguro.');}return confirmRecord(a,a.cutDate,a.complete);}
+      const cash=v=>v==null?'N/D':(v/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+      const badge=(v)=>v==null?'N/D':v.toFixed(2)+'%';
+      const money=v=>cash(v);
+      const btn='px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-xs';
+      const green='px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold text-xs';
+      const field='w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs';
+      const disabled=()=>lock()||busy?' disabled':'';
+      const write=' data-write-action="true"';
+      const opt=(v,t,sel)=>'<option value="'+h(v)+'"'+(v===sel?' selected':'')+'>'+h(t)+'</option>';
+      const table=(heads,body)=>'<div class="overflow-x-auto border rounded-lg"><table class="w-full text-xs"><thead class="bg-slate-100 text-slate-700"><tr>'+heads.map(x=>'<th class="p-2 text-left whitespace-nowrap">'+h(x)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+      const td=v=>'<td class="p-2 border-t align-top">'+h(v)+'</td>';
+      const num=v=>'<td class="p-2 border-t text-right tabular-nums whitespace-nowrap '+(v!=null&&v<0?'text-rose-700':'')+'">'+money(v)+'</td>';
+      const paginate=(id,n,p,size)=>'<div class="flex items-center justify-between gap-2 mt-2"><span class="text-xs text-slate-500">'+(n?Math.min(p*size+1,n):0)+'–'+Math.min((p+1)*size,n)+' de '+n+'</span><div class="flex gap-2"><button type="button" id="'+id+'-prev" class="'+btn+'" '+(p===0?'disabled':'')+'>Anterior</button><button type="button" id="'+id+'-next" class="'+btn+'" '+((p+1)*size>=n?'disabled':'')+'>Siguiente</button></div></div>';
+      const cards=arr=>'<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">'+arr.map(([label,value,sub])=>'<div class="rounded-xl border bg-slate-50 p-3"><p class="text-xs text-slate-500">'+h(label)+'</p><p class="font-bold text-base text-slate-800 mt-1">'+h(value)+'</p><p class="text-[11px] text-slate-500">'+h(sub||'')+'</p></div>').join('')+'</div>';
+      function currentComparison(){if(!active||!confirmed)return null;const s=window.state;if(confirmed.record!==active||confirmed.rows!==s.rawRows||confirmed.scope!==JSON.stringify(scopeOf(s))||confirmed.source!==s.diagnostics?.lastFileName){invalidate();return null;}return confirmed.result;}
+      function render(){
+        const panel=by('pca-panel');if(!panel)return;
+        const s=scopeOf(),scopeReady=Boolean(s.pliego&&s.ue&&s.year),c=active?currentComparison():null;
+        panel.innerHTML='<div class="flex flex-wrap justify-between gap-3 items-center"><div><h2 class="text-lg font-bold text-slate-900">Certificaciones y compromiso anual</h2><p class="text-xs text-slate-500">SIAF Web · seguimiento individual y conciliación con el reporte presupuestal real</p></div><a href="https://apps.mef.gob.pe/weblanding/#/landing" target="_blank" rel="noopener noreferrer" class="'+btn+'">Abrir Plataforma SIAF</a></div>'
+          +'<div class="border rounded-xl p-3 space-y-2"><div class="flex items-center flex-wrap gap-2"><label class="'+btn+'">Seleccionar Excel PCA <input id="pca-file" type="file" accept=".xlsx"'+disabled()+' class="text-xs"></label><button id="pca-open" class="'+btn+'" type="button"'+write+disabled()+(scopeReady?'':' disabled')+'>Abrir copia del ámbito activo</button><button id="pca-clear" class="'+btn+'" type="button"'+write+disabled()+(!active&&!pending?' disabled':'')+'>Limpiar vista</button></div><p class="text-xs text-slate-500">MEF → Ejecución Presupuestal → Reportes → Certificación y Compromiso Anual. Seleccione todos los rubros, certificados y estados para conciliar. Solo XLSX original, hasta 16 MiB y 50 000 movimientos. No se envía al MEF ni a GitHub. Copia local opcional, separada del respaldo general.</p><p id="pca-notice" role="status" class="text-xs font-semibold text-slate-700">'+h(busy?'Procesando…':notice)+'</p>'
+          +(pending?'<div class="border border-amber-200 rounded-lg p-3 bg-amber-50 space-y-2"><p class="font-bold text-slate-900">Confirme la nueva carga</p><p>'+h(pending.scope.pliego+' '+pending.scope.pliegoName+' / '+pending.scope.ue+' '+pending.scope.ueName)+'</p><p>Ejercicio '+pending.scope.year+' · emisión '+h(pending.generated)+' '+h(pending.hour)+' · '+pending.records.length+' movimientos.</p><label>Fecha real de corte<input type="date" id="pca-date" class="'+field+'" max="'+h(pending.generated)+'" value="'+(pending.generated.slice(0,4)===String(pending.scope.year)?h(pending.generated):'')+'"'+disabled()+'></label><label class="flex gap-2"><input id="pca-full" type="checkbox"'+disabled()+'> Reporte acumulado completo al corte: todos los certificados, rubros y estados (sin recorte de rango).</label><p class="text-xs">Puede consultar una selección parcial; solo cargas completas pueden conciliarse. La fecha de emisión no prueba por sí sola la fecha de corte.</p><button id="pca-accept" type="button" class="'+green+'"'+write+disabled()+'>Confirmar carga</button> <button id="pca-cancel" type="button" class="'+btn+'"'+write+disabled()+'>Descartar nueva carga</button></div>':'')+'</div>';
+        if(active){
+          const t=summary.total,cs=summary.certs;
+          const filtered=cs.filter(x=>(!query||[x.cert,...x.metas,...x.rubros,...x.records.map(r=>r.classifier)].some(z=>String(z).includes(query)))&&(!rubFilter||x.rubros.has(rubFilter))&&(!metaFilter||x.metas.has(metaFilter))&&(!alertFilter||alertFilter==='saldo'&&x.balance>0||alertFilter==='exceso'&&x.balance<0||alertFilter==='sinCA'&&x.certified>0&&x.annual===0||alertFilter==='otros'&&x.other>0));
+          page=Math.min(page,Math.max(0,Math.ceil(filtered.length/PAGE)-1));
+          const rubros=[...new Set(active.records.map(x=>x.rubro))].sort(),metas=[...new Set(active.records.map(x=>x.meta))].sort();
+          const selection=cs.find(x=>x.cert===selected);
+          panel.insertAdjacentHTML('beforeend','<div class="border rounded-xl p-3 space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><p class="font-bold text-slate-900">'+h(active.scope.pliego+' · '+active.scope.pliegoName)+'</p><p class="text-xs text-slate-600">'+h(active.scope.ue+' · '+active.scope.ueName)+' · corte declarado '+h(active.cutDate)+' · '+(active.complete?'Completo declarado':'Selección parcial')+'</p><p class="text-xs text-slate-500">'+h(active.source)+' · emisión '+h(active.generated+' '+active.hour)+'</p></div><div class="flex flex-wrap gap-2"><button id="pca-save" class="'+btn+'" type="button"'+write+disabled()+'>Guardar copia local</button><button id="pca-delete" class="'+btn+'" type="button"'+write+disabled()+'>Borrar copia local de este ámbito</button><button id="pca-export" class="'+green+'" type="button" data-export-action="true"'+disabled()+'>Excel completo (.xlsx)</button></div></div>'
+            +cards([['Certificado neto aprobado','S/ '+cash(t.certified),cs.length+' certificados'],['Compromiso anual neto aprobado','S/ '+cash(t.annual),'Avance: '+badge(t.certified>0?t.annual/t.certified*100:null)],['Certificado − CA','S/ '+cash(t.certified-t.annual),'Saldo aritmético, no liberación automática'],['Movimientos',String(active.records.length),t.approved+' aprobados · '+t.other+' otros estados']])
+            +'<p class="text-xs text-slate-500">Netos con signo; únicamente EST. REG. APROBADO y EST. ENV. A. Otros estados aportan evidencia, no importes aprobados. Aprobados sin fecha de proceso: '+t.missingProcess+' (se conservan; el corte se declara, no se reconstruye por fecha). No es la PCA como techo de programación ni acredita disponibilidad para nuevas atenciones.</p><details><summary class="font-semibold cursor-pointer">Resumen por rubro</summary>'+table(['Rubro','Certificado S/','CA S/','Cert. − CA S/','CA / Cert.','Movimientos'],summary.rubros.map(r=>'<tr>'+td(r.rubro)+num(r.certified)+num(r.annual)+num(r.certified-r.annual)+td(badge(r.certified>0?r.annual/r.certified*100:null))+td(r.count)+'</tr>').join(''))+'</details></div>'
+            +'<div class="border rounded-xl p-3 space-y-2"><h3 class="font-bold">Certificados presupuestales</h3><div class="grid grid-cols-2 lg:grid-cols-4 gap-2"><label>Certificado / meta / clasificador<input id="pca-search" class="'+field+'" value="'+h(query)+'" placeholder="Escriba y pulse Enter"></label><label>Rubro<select id="pca-rubro" class="'+field+'">'+opt('','Todos',rubFilter)+rubros.map(x=>opt(x,x,rubFilter)).join('')+'</select></label><label>Meta<select id="pca-meta" class="'+field+'">'+opt('','Todas',metaFilter)+metas.map(x=>opt(x,x,metaFilter)).join('')+'</select></label><label>Alerta referencial<select id="pca-flag" class="'+field+'">'+[['','Todas'],['saldo','Saldo positivo'],['exceso','CA supera certificado'],['sinCA','Sin CA neto'],['otros','Otros estados']].map(x=>opt(x[0],x[1],alertFilter)).join('')+'</select></label></div><p class="text-xs text-slate-500">Los filtros seleccionan certificados completos; sus importes incluyen todas sus partidas, incluso si contienen más de un rubro o meta.</p>'
+            +table(['Certificado','Rubros / metas','Certificado S/','CA S/','Cert. − CA S/','CA / Cert.','Otros estados','Acción'],filtered.slice(page*PAGE,(page+1)*PAGE).map(x=>'<tr>'+td(x.cert)+td([...x.rubros].join(', ')+' / '+[...x.metas].join(', '))+num(x.certified)+num(x.annual)+num(x.balance)+td(badge(x.advance))+td(x.other)+'<td class="p-2 border-t"><button class="'+btn+'" type="button" data-pca-detail="'+h(x.cert)+'">Ver movimientos</button></td></tr>').join('')||'<tr><td colspan="8" class="p-3 text-slate-500">Sin coincidencias.</td></tr>')+paginate('pca-cert',filtered.length,page,PAGE)+'</div>'
+            +(selection?'<div class="border rounded-xl p-3 space-y-2" id="pca-detail"><div class="flex justify-between items-center"><h3 class="font-bold">Movimientos de '+h(selected)+'</h3><button id="pca-close-detail" type="button" class="'+btn+'">Cerrar detalle</button></div>'+table(['Fila','Sec. / corr.','Rubro / meta','Clasificador','Etapa / tipo','Estado','Fecha proceso','Monto S/','Documento'],selection.records.slice(movementPage*PAGE,(movementPage+1)*PAGE).map(r=>'<tr>'+td(r.row)+td(r.seq+' / '+r.corr)+td(r.rubro+' / '+r.meta)+td(r.classifier)+td(r.stage+' · '+r.type)+td(r.status)+td(r.processDate||'N/D')+num(r.amount)+td(r.docType+' / '+r.doc+' · '+r.docDate)+'</tr>').join(''))+paginate('pca-mov',selection.records.length,movementPage,PAGE)+'</div>':'')
+            +'<div class="border rounded-xl p-3 space-y-2"><h3 class="font-bold">Conciliación con ejecución presupuestal</h3><p class="text-xs text-slate-500">Diferencia = neto PCA menos reporte de gasto activo, sin filtros ni notas simuladas. Los totales por cada fuente son independientes; una clave ausente no equivale a cero. Confirme que ambos reportes tienen el mismo instante real de corte. Los registros sin fecha de proceso impiden comprobar temporalmente esos movimientos.</p><label class="flex gap-2 items-center"><input type="checkbox" id="pca-same"'+(c?' checked':'')+'> Confirmo que gasto y PCA corresponden a la misma fecha y alcance acumulado, aunque sus horas de emisión puedan diferir.</label><button id="pca-compare" type="button" class="'+green+'">Conciliar reporte activo</button>'
+            +(c?cards([['Cert. PCA / gasto',cash(c.total.pcaCert)+' / '+cash(c.total.budgetCert),'S/'],['Diferencia certificado','S/ '+cash(c.total.pcaCert-c.total.budgetCert),'PCA − gasto'],['CA PCA / gasto',cash(c.total.pcaAnnual)+' / '+cash(c.total.budgetAnnual),'S/'],['Diferencia CA','S/ '+cash(c.total.pcaAnnual-c.total.budgetAnnual),'PCA − gasto']])+'<label class="flex gap-2"><input id="pca-diff" type="checkbox"'+(onlyDiff?' checked':'')+'> Solo diferencias y claves sin contraparte</label>'+comparisonTable(c):'')+'</div>');
+        }
+        bind();
+      }
+      function comparisonTable(c){const a=c.detail.filter(x=>!onlyDiff||x.state!=='Coincide');cmpPage=Math.min(cmpPage,Math.max(0,Math.ceil(a.length/PAGE)-1));return table(['Rubro','Meta','Clasificador','Cert. PCA','Cert. gasto','Dif. cert.','CA PCA','CA gasto','Dif. CA','Resultado'],a.slice(cmpPage*PAGE,(cmpPage+1)*PAGE).map(x=>'<tr>'+td(x.rubro)+td(x.meta)+td(x.classifier)+num(x.pcaCert)+num(x.budgetCert)+num(x.dc)+num(x.pcaAnnual)+num(x.budgetAnnual)+num(x.da)+td(x.state)+'</tr>').join('')||'<tr><td colspan="10" class="p-3">No hay diferencias en la selección.</td></tr>')+paginate('pca-cmp',a.length,cmpPage,PAGE);}
+      async function operation(fn){if(lock()||busy)return;const token=++epoch;busy=true;notice='';render();try{await fn(token);}catch(e){if(token===epoch)notice='No completado: '+e.message;}finally{busy=false;if(window.state.activeTab==='tab-pca')render();}}
+      function workbook(p,s,c=null){
+        const records={Resumen:[{Certificados:s.certs.length,Movimientos:p.records.length,Aprobados:s.total.approved,Otros_estados:s.total.other,Aprobados_sin_fecha_proceso:s.total.missingProcess,Certificado_neto:s.total.certified/100,Compromiso_anual:s.total.annual/100,Saldo:(s.total.certified-s.total.annual)/100}],Certificados:s.certs.map(x=>({Certificado:x.cert,Rubros:[...x.rubros].join(', '),Metas:[...x.metas].join(', '),Certificado_neto:x.certified/100,Compromiso_anual:x.annual/100,Saldo:x.balance/100,Avance:x.advance,Movimientos:x.count,Otros_estados:x.other})),Movimientos:p.records.map(r=>({Fila:r.row,Certificado:r.cert,Secuencia:r.seq,Correlativo:r.corr,Rubro:r.rubro,Meta:r.meta,Clasificador:r.classifier,Etapa:r.stage,Tipo:r.type,Estado:r.status,Estado_envio:r.send,Fecha_documento:r.docDate,Fecha_proceso:r.processDate,Tipo_documento:r.docType,Numero_documento:r.doc,Moneda:r.currency,Tipo_cambio:r.rate,Monto_origen:r.origin/100,Monto_Soles:r.amount/100})),Tipos_estado:s.ops.map(x=>({Etapa:x.stage,Tipo:x.type,Estado:x.status,Movimientos:x.count,Monto_Soles:x.amount/100})),Criterios:[{Pliego:p.scope.pliego,UE:p.scope.ue,SEC_EJEC:p.scope.secEjec,Ejercicio:p.scope.year,Emision:p.generated,Corte_declarado:p.cutDate,Completo:p.complete?'Sí (declarado)':'No',Origen:p.source,Huella_SHA256:p.hash||'',Origen_gasto_conciliado:c?.budgetSource||'',Alcance_comparacion:c?.ok?'Mismo corte y alcance confirmados por el operador':'No conciliado',Regla:'Netos aprobados con signo; otros estados excluidos. Aprobados sin fecha de proceso conservados según el original. No incluye nombres de proveedores. No acredita disponibilidad.'}]};
+        if(c?.ok){records.Conciliacion_resumen=[{Certificado_PCA:c.total.pcaCert/100,Certificado_gasto:c.total.budgetCert/100,Diferencia_cert:(c.total.pcaCert-c.total.budgetCert)/100,CA_PCA:c.total.pcaAnnual/100,CA_gasto:c.total.budgetAnnual/100,Diferencia_CA:(c.total.pcaAnnual-c.total.budgetAnnual)/100}];records.Conciliacion=c.detail.map(r=>({Rubro:r.rubro,Meta:r.meta,Clasificador:r.classifier,PCA_filas:r.pcaCount,Gasto_filas:r.budgetCount,Certificado_PCA:r.pcaCert==null?null:r.pcaCert/100,Certificado_gasto:r.budgetCert==null?null:r.budgetCert/100,Diferencia_cert:r.dc==null?null:r.dc/100,CA_PCA:r.pcaAnnual==null?null:r.pcaAnnual/100,CA_gasto:r.budgetAnnual==null?null:r.budgetAnnual/100,Diferencia_CA:r.da==null?null:r.da/100,Estado:r.state}));}
+        return window.SIAF_EXCEL.specs(records).map(x=>({...x,advanceColumns:[],columnTypes:{Avance:'pct2',Certificado:'text',Certificados:'int',Movimientos:'int',Aprobados:'int',Otros_estados:'int',Aprobados_sin_fecha_proceso:'int',Fila:'int',PCA_filas:'int',Gasto_filas:'int',Ejercicio:'year',Fecha_documento:'date',Fecha_proceso:'date',Emision:'date',Corte_declarado:'date',Certificado_neto:'money',Compromiso_anual:'money',Saldo:'money',Monto_origen:'money',Monto_Soles:'money',Certificado_PCA:'money',Certificado_gasto:'money',Diferencia_cert:'money',CA_PCA:'money',CA_gasto:'money',Diferencia_CA:'money'}}));
+      }
+      function bind(){
+        const on=(id,ev,fn)=>by(id)?.addEventListener(ev,fn),click=(id,fn)=>on(id,'click',fn);
+        on('pca-file','change',e=>{const f=e.target.files?.[0];if(f)operation(async token=>{const p=await readFile(f);if(token!==epoch||lock())return;pending=p;notice='Lectura validada; confirme el corte. El reporte activo no cambia hasta confirmar.';});});
+        click('pca-accept',()=>{if(lock()||busy||!pending)return;try{activate(confirmRecord(pending,by('pca-date').value,by('pca-full').checked));notice='Reporte PCA activo (independiente del gasto).';}catch(e){notice=e.message;}render();});
+        click('pca-cancel',()=>{if(lock()||busy)return;pending=null;notice='Nueva carga descartada.';render();});
+        click('pca-clear',()=>{if(lock()||busy)return;active=summary=pending=null;invalidate();notice='Vista limpia. Las copias locales se conservan.';render();});
+        click('pca-save',()=>{if(!active||lock()||!confirm('¿Guardar esta copia PCA en el navegador? Reemplaza la copia previa del mismo pliego, UE y año. No cifra los datos.'))return;const p=active;operation(async token=>{if(token!==epoch||lock())return;await transact('readwrite',o=>o.put({...p,id:archiveKey(p.scope)}));if(token===epoch)notice='Copia PCA guardada; no forma parte del respaldo general.';});});
+        click('pca-open',()=>{if(lock())return;const scope=scopeOf();operation(async token=>{const a=await transact('readonly',o=>o.get(archiveKey(scope)));if(token!==epoch||lock())return;if(!a)err('No existe copia para el ámbito activo.');activate(validArchive(a));notice='Copia local abierta. Vuelva a confirmar la conciliación.';});});
+        click('pca-delete',()=>{if(!active||lock()||!confirm('¿Eliminar la copia PCA local de este ámbito? La vista seguirá abierta.'))return;const key=archiveKey(active.scope);operation(async token=>{if(lock()||token!==epoch)return;await transact('readwrite',o=>o.delete(key));if(token===epoch)notice='Copia local eliminada.';});});
+        click('pca-export',()=>{if(lock()||busy||!active)return;try{const p=active;window.SIAF_EXCEL.save(workbook(p,summary,currentComparison()),'Certificaciones_CA_'+p.scope.pliego+'_'+p.scope.ue+'_'+p.scope.year+'.xlsx',{entity:p.scope.pliego+' '+p.scope.pliegoName+' / '+p.scope.ue+' '+p.scope.ueName,period:'Corte declarado '+p.cutDate+' · ejercicio '+p.scope.year,source:p.source+' | emisión '+p.generated,note:'Copia de análisis. Netos aprobados con signo. Exportación completa, no filtrada. Diferencia PCA menos gasto. N/D en blanco.'});}catch(e){notice=e.message;render();}});
+        on('pca-search','keydown',e=>{if(e.key==='Enter'){query=str(e.target.value);page=0;render();}});on('pca-search','change',e=>{query=str(e.target.value);page=0;render();});
+        for(const [id,fn] of [['pca-rubro',v=>rubFilter=v],['pca-meta',v=>metaFilter=v],['pca-flag',v=>alertFilter=v]])on(id,'change',e=>{fn(e.target.value);page=0;render();});
+        document.querySelectorAll('[data-pca-detail]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.pcaDetail;movementPage=0;render();by('pca-detail')?.scrollIntoView({block:'nearest'});}));
+        click('pca-close-detail',()=>{selected='';render();});
+        for(const [id,fn] of [['pca-cert',v=>page+=v],['pca-mov',v=>movementPage+=v],['pca-cmp',v=>cmpPage+=v]]){click(id+'-prev',()=>{fn(-1);render();});click(id+'-next',()=>{fn(1);render();});}
+        on('pca-same','change',e=>{if(!e.target.checked){invalidate();render();}});
+        click('pca-compare',()=>{if(!active||!by('pca-same').checked){notice='Confirme el mismo corte y alcance antes de conciliar.';render();return;}const result=compare(active,summary);if(!result.ok){invalidate();notice=result.message;}else{const s=window.state;confirmed={record:active,rows:s.rawRows,scope:JSON.stringify(scopeOf(s)),source:s.diagnostics?.lastFileName,result};cmpPage=0;notice='Conciliación calculada sobre los reportes completos. No modifica el gasto activo.';}render();});
+        on('pca-diff','change',e=>{onlyDiff=e.target.checked;cmpPage=0;render();});
+      }
+      function cancelPending(){epoch++;pending=null;invalidate();if(window.state.activeTab==='tab-pca')render();}
+      return {readGrid,parse,readFile,summarize,compare,confirmRecord,workbook,render,cancelPending};
+    })();
+
 
     window.SIAF_ANALYTICS = (() => {
       const { MONTH_NAMES } = window.SIAF_CONFIG;
@@ -6764,7 +6980,7 @@
           toggleBtn.textContent = window.state.readonly ? 'Volver a edición local' : 'Pasar a Solo Lectura';
         }
         for(const id of ['ctx-pliego','ctx-ue','ctx-anio','ctx-corte','rep-num','rep-to','rep-from','rep-city-date','rep-ley-num','rep-directiva','rep-pca','rep-res-pia']){const el=document.getElementById(id);if(el)el.disabled=window.state.readonly;}
-        syncScopeLock();if(window.state.readonly){uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();window.SIAF_INCOME_REPORTS.cancelPending();window.SIAF_REPORT_INBOX.clear('Bandeja descartada al pasar a solo lectura.');}else window.SIAF_REPORT_INBOX.render();
+        syncScopeLock();if(window.state.readonly){uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();window.SIAF_INCOME_REPORTS.cancelPending();window.SIAF_PCA.cancelPending();window.SIAF_REPORT_INBOX.clear('Bandeja descartada al pasar a solo lectura.');}else window.SIAF_REPORT_INBOX.render();
         try { localStorage.setItem(SECURITY_KEY, JSON.stringify({ readonly: window.state.readonly })); } catch (_) {}
         window.SIAF_MANAGEMENT?.render();
         if(window.state.activeTab==='tab-upload')window.SIAF_SCOPE_HUB.render(true);
@@ -6773,6 +6989,7 @@
         window.SIAF_REPORT_AUTOMATION?.sync();
         window.SIAF_REPORT_BUILDER.locks();
         if(window.state.activeTab==='tab-income')window.SIAF_INCOME_REPORTS.render();
+        if(window.state.activeTab==='tab-pca')window.SIAF_PCA.render();
       }
 
       function closeDetailModal() {
@@ -7129,6 +7346,7 @@
         const metaLbl = document.getElementById('meta-lineal-label'); if (metaLbl) metaLbl.textContent = `${metaGoal.toFixed(2)}%`;
 
         const activeTab=window.state.activeTab||'tab-pivot',analytics=activeTab==='tab-analytics';
+        if(activeTab==='tab-pca')window.SIAF_PCA.render();
         const sim=window.SIAF_SIMULATOR,hasNotes=Boolean(window.state.simulator.notes?.length);
         const scenario=hasNotes||analytics?sim.evaluate():null;
         const rows=getEffectiveRows(scenario);window.state.filteredRows=rows;
@@ -7215,6 +7433,7 @@
         searchRefresh.cancel();
         window.state.activeTab = tabId;
         document.body.classList.toggle('income-view',tabId==='tab-income');
+        document.body.classList.toggle('pca-view',tabId==='tab-pca');
         if(tabId==='tab-income')window.SIAF_INCOME_REPORTS.render();
         document.querySelectorAll('[data-tab-panel]').forEach(p => p.classList.toggle('hidden', p.id !== tabId));
         document.querySelectorAll('[data-tab-btn]').forEach(b => {
@@ -7267,7 +7486,7 @@
       const backupEl=id=>document.getElementById(id);
       const backupStatus=msg=>{const el=backupEl('backup-status');if(el)el.textContent=msg;};
       function busyBackup(flag){
-        backupOperation=Boolean(flag);window.state.backupBusy=backupOperation;syncScopeLock();window.SIAF_REPORT_BUILDER.locks();if(backupOperation){uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();window.SIAF_INCOME_REPORTS.cancelPending();window.SIAF_REPORT_INBOX.clear('Bandeja descartada durante el respaldo.');}else window.SIAF_REPORT_INBOX.render();
+        backupOperation=Boolean(flag);window.state.backupBusy=backupOperation;syncScopeLock();window.SIAF_REPORT_BUILDER.locks();if(backupOperation){uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();window.SIAF_INCOME_REPORTS.cancelPending();window.SIAF_PCA.cancelPending();window.SIAF_REPORT_INBOX.clear('Bandeja descartada durante el respaldo.');}else window.SIAF_REPORT_INBOX.render();
         if(window.state.activeTab==='tab-income')window.SIAF_INCOME_REPORTS.render();
         if(window.state.activeTab==='tab-analytics')window.SIAF_INTEGRATED.render(true);
         for(const id of ['backup-plain','backup-encrypted','backup-verify','backup-apply','backup-close','backup-password','backup-confirm-password','backup-import-password','backup-history']){const e=backupEl(id);if(e)e.disabled=backupOperation;}
@@ -7908,6 +8127,7 @@
     <div class="p-4 space-y-4 text-xs">
       <p class="text-slate-600">La aplicación funciona en este navegador. El bloqueo de edición evita cambios accidentales; no constituye autenticación de usuarios ni protege la memoria o el almacenamiento del navegador.</p>
       <section id="backup-export-fields" class="space-y-3">
+        <p class="text-xs text-slate-600">Las copias de Certificaciones y CA se guardan aparte y no se incluyen en este respaldo. Conserve los Excel originales para volver a importarlos.</p>
         <label class="flex gap-2 items-center"><input id="backup-history" type="checkbox" checked> Incluir cortes históricos de IndexedDB (si se desmarca, se incluye el reporte activo y las configuraciones almacenadas de todos los ámbitos)</label>
         <div class="border border-slate-200 rounded-lg p-3 space-y-2"><h3 class="font-semibold">Respaldo cifrado</h3><p class="text-slate-500">Utilice una frase única de 12 caracteres como mínimo. Guárdela por separado; el sistema no puede recuperarla.</p>
           <label class="block text-slate-700">Contraseña<input id="backup-password" type="password" autocomplete="new-password" maxlength="1024" class="block w-full p-2 mt-1 border border-slate-300 rounded-lg"></label>
