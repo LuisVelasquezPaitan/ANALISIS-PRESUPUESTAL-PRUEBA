@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## v4.9.9.3-r32 — Candidata Fase 26B.3
+- Dos decimales en porcentajes y brechas de UI, informes y formatos Excel, sin redondear cálculos ni cambiar umbrales.
+- Bandeja por meta/rubro con categorías de calidad/gestión, orden explicable, registro único señalado, cobertura y coordinación sugerida.
+- Libro de prioridades de siete hojas sobre reporte real completo; no sumar alertas superpuestas, N/D con cobertura incompleta, protección de ámbito/demostración/solo lectura.
+- 25 suites sintéticas y contraste privado R31/R32; pendiente aceptación local y publicación.
+
 ## v4.9.9.3-r31 — Candidata Fase 26B.2
 - 30 plantillas presupuestales organizadas por categoría; aplicación confirmada sin alterar el reporte real.
 - Fórmulas controladas de dos operandos, cinco operaciones y máximo 12 definiciones; cobertura conjunta, unidades explícitas y N/D. Hoja Formulas en Excel, resultados no ejecutables y semáforo restringido a avances estándar.

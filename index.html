@@ -6,7 +6,7 @@
   <!-- Contención parcial: no equivale a aislamiento de scripts CDN ni autenticación. -->
   <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src 'self' data: blob:; frame-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 31 (Fase 26B.2) · Plantillas y fórmulas personalizadas</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 32 (Fase 26B.3) · Alertas inteligentes y priorización</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -250,7 +250,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="release-tag">v4.9.9.3 · Revisión 31 (Fase 26B.2) · Plantillas y fórmulas personalizadas</span>
+            <span class="release-tag">v4.9.9.3 · Revisión 32 (Fase 26B.3) · Alertas inteligentes y priorización</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
           <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Multi-entidad y multi-ejercicio</p>
@@ -302,7 +302,7 @@
 </nav>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">Meta Lineal Corte: <strong id="meta-lineal-label" class="text-white">100.0%</strong></span>
+          <span class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300">Meta Lineal Corte: <strong id="meta-lineal-label" class="text-white">100.00%</strong></span>
           <div class="inline-flex rounded-lg bg-slate-800 p-0.5 border border-slate-700">
             <button type="button" data-scale-btn="1" class="px-2.5 py-1 rounded-md bg-emerald-500 text-slate-950 font-bold text-[11px]">Soles (S/)</button>
             <button type="button" data-scale-btn="1000" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white font-medium text-[11px]">Miles (K)</button>
@@ -429,18 +429,18 @@
         <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
           <span class="text-slate-400 shrink-0">Corte:</span>
           <select id="ctx-corte" aria-label="Mes de corte" class="bg-slate-800 text-white font-semibold w-full focus:outline-none">
-            <option value="01">Enero (Meta 8.3%)</option>
-            <option value="02">Febrero (Meta 16.7%)</option>
-            <option value="03">Marzo (Meta 25.0%)</option>
-            <option value="04">Abril (Meta 33.3%)</option>
-            <option value="05">Mayo (Meta 41.7%)</option>
-            <option value="06">Junio (Meta 50.0%)</option>
-            <option value="07">Julio (Meta 58.3%)</option>
-            <option value="08">Agosto (Meta 66.7%)</option>
-            <option value="09">Setiembre (Meta 75.0%)</option>
-            <option value="10">Octubre (Meta 83.3%)</option>
-            <option value="11">Noviembre (Meta 91.7%)</option>
-            <option value="12" selected>Diciembre (Meta lineal 100.0%)</option>
+            <option value="01">Enero (Meta 8.33%)</option>
+            <option value="02">Febrero (Meta 16.67%)</option>
+            <option value="03">Marzo (Meta 25.00%)</option>
+            <option value="04">Abril (Meta 33.33%)</option>
+            <option value="05">Mayo (Meta 41.67%)</option>
+            <option value="06">Junio (Meta 50.00%)</option>
+            <option value="07">Julio (Meta 58.33%)</option>
+            <option value="08">Agosto (Meta 66.67%)</option>
+            <option value="09">Setiembre (Meta 75.00%)</option>
+            <option value="10">Octubre (Meta 83.33%)</option>
+            <option value="11">Noviembre (Meta 91.67%)</option>
+            <option value="12" selected>Diciembre (Meta lineal 100.00%)</option>
           </select>
         </div>
         <div class="flex items-center justify-between gap-2 bg-slate-800/80 border border-slate-700 rounded-lg px-2.5 py-1.5">
@@ -1063,7 +1063,7 @@
     window.SIAF_CONFIG = {
       APP_NAME: 'SIAF-Analítica Pro',
       VERSION: '4.9.9',
-      RELEASE_REVISION: '4.9.9-revision-31',
+      RELEASE_REVISION: '4.9.9-revision-32',
       DB_NAME: 'SIAF_Analitica_Pro_DB_v38',
       DB_VERSION: 1,
       STORE_SNAPSHOTS: 'snapshots',
@@ -1118,7 +1118,7 @@
       // Formatos adicionales optativos; los estilos existentes conservan sus índices.
       for(const [f,fi,b] of [[0,0,0],[0,5,0],[4,6,1]])formats.push(xf(f,fi,167,'center',false,b),xf(f,fi,168,'center',false,b),xf(f,fi,169,'right',false,b));
       const dx=(bg,fg)=>'<dxf><font><color rgb="FF'+fg+'"/></font><fill><patternFill patternType="solid"><fgColor rgb="FF'+bg+'"/><bgColor rgb="FF'+bg+'"/></patternFill></fill></dxf>';
-      const styles=decl+'<styleSheet xmlns="'+ns+'"><numFmts count="6"><numFmt numFmtId="164" formatCode="#,##0.00;[Red](#,##0.00);0.00"/><numFmt numFmtId="165" formatCode="0.0%;[Red](0.0%);0.0%"/><numFmt numFmtId="166" formatCode="#,##0;[Red](#,##0);0"/><numFmt numFmtId="167" formatCode="0"/><numFmt numFmtId="168" formatCode="dd/mm/yyyy"/><numFmt numFmtId="169" formatCode="0.00%;[Red](0.00%);0.00%"/></numFmts><fonts count="5">'+font('142033')+font('FFFFFF',true,14)+font('334155')+font('FFFFFF',true)+font('142033',true)+'</fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+['142033','E8F0F8','284D76','F1F5F9','DCE8F5'].map(fill).join('')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF94A3B8"/></top><bottom style="thin"><color rgb="FF94A3B8"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+formats.length+'">'+formats.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="3">'+dx('D1FAE5','065F46')+dx('FEF3C7','92400E')+dx('FEE2E2','991B1B')+'</dxfs></styleSheet>';
+      const styles=decl+'<styleSheet xmlns="'+ns+'"><numFmts count="6"><numFmt numFmtId="164" formatCode="#,##0.00;[Red](#,##0.00);0.00"/><numFmt numFmtId="165" formatCode="0.00%;[Red](0.00%);0.00%"/><numFmt numFmtId="166" formatCode="#,##0;[Red](#,##0);0"/><numFmt numFmtId="167" formatCode="0"/><numFmt numFmtId="168" formatCode="dd/mm/yyyy"/><numFmt numFmtId="169" formatCode="0.00%;[Red](0.00%);0.00%"/></numFmts><fonts count="5">'+font('142033')+font('FFFFFF',true,14)+font('334155')+font('FFFFFF',true)+font('142033',true)+'</fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'+['142033','E8F0F8','284D76','F1F5F9','DCE8F5'].map(fill).join('')+'</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color rgb="FF94A3B8"/></top><bottom style="thin"><color rgb="FF94A3B8"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="'+formats.length+'">'+formats.join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="3">'+dx('D1FAE5','065F46')+dx('FEF3C7','92400E')+dx('FEE2E2','991B1B')+'</dxfs></styleSheet>';
       function context(scope='Reporte activo',rows=null){
         const s=window.state||{},i=s.entityInfo||{},d=s.diagnostics||{};
         return {entity:[i.pliego,i.ue].filter(Boolean).join(' / ')||'Ámbito no consignado',
@@ -1362,8 +1362,8 @@
         return x===null||y===null?null:u.addCents(x,-y)/100;
       },
       ratio(n,d) {return n==null||d==null||!Number.isFinite(n)||!Number.isFinite(d)||d<=0?null:100*n/d;},
-      pct(n,digits=1) {return n==null||!Number.isFinite(n)?'N/D':n.toFixed(digits)+'%';},
-      pp(n) {return n==null||!Number.isFinite(n)?'N/D':(n>=0?'+':'')+n.toFixed(1)+' pp';},
+      pct(n,digits=2) {return n==null||!Number.isFinite(n)?'N/D':n.toFixed(digits)+'%';},
+      pp(n) {return n==null||!Number.isFinite(n)?'N/D':(n>=0?'+':'')+n.toFixed(2)+' pp';},
       isProjectRow(r) {return /^2(?:$|[.\s-])/.test(String(r.tipoProdProy??'').trim());},
       parseNum(val) {
         if (val === null || val === undefined || val === '') return 0;
@@ -1406,9 +1406,9 @@
         const cls = lvl === 'GREEN' ? 'dot-green' : lvl === 'AMBER' ? 'dot-amber' : 'dot-red';
         if (pillStyle) {
           const pillCls = lvl === 'GREEN' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : lvl === 'AMBER' ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-rose-100 text-rose-900 border-rose-300';
-          return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border text-[10px] font-bold ${pillCls}">${v.toFixed(1)}%</span>`;
+          return `<span class="inline-flex items-center px-1.5 py-0.5 rounded-full border text-[10px] font-bold ${pillCls}">${v.toFixed(2)}%</span>`;
         }
-        return `<span class="inline-flex items-center justify-end gap-1"><span class="dot-sem ${cls}"></span><span>${v.toFixed(1)}%</span></span>`;
+        return `<span class="inline-flex items-center justify-end gap-1"><span class="dot-sem ${cls}"></span><span>${v.toFixed(2)}%</span></span>`;
       }
     };
 
@@ -2853,7 +2853,7 @@
       const types={DATOS:'Cobertura de datos',NEGATIVOS:'Importes negativos',JERARQUIA:'Consistencia de fases',SIN_DEV:'Sin devengado',REZAGO:'Avance inferior a referencia',CERT:'PIM pendiente de certificar',COMP:'Certificado pendiente de compromiso anual',DEV:'Compromiso anual pendiente de devengo',GIRO:'Devengado pendiente de giro',PAGO:'Girado pendiente de pago',RO:'Saldo RO por devengar',INACTIVO:'Sin movimiento en meses previos'};
       const str=v=>String(v??'').trim();
       const money=c=>c===null||c===undefined?'—':'S/ '+(c/100).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
-      const pct=v=>Number(v).toFixed(1)+'%';
+      const pct=v=>Number(v).toFixed(2)+'%';
       const h=escapeHtml;
       function cents(v){const n=window.SIAF_PARSERS.parseImportAmount(v);if(n===null)return null;const c=Math.round(n*100);return Number.isSafeInteger(c)&&Math.abs(n*100-c)<0.0001?c:null;}
       const val=(r,k)=>r[k+'Disponible']===false?null:cents(r[k]);
@@ -2930,7 +2930,7 @@
                 if(saldo>0&&saldo>=minimum&&gap>0&&gap+1e-9>=cfg.gapPP){
                   const ev=rs.filter(r=>r.values.pim>r.values.devengado).map(r=>detail(r,r.values.pim-r.values.devengado,'PIM: '+money(r.values.pim)+' · Devengado: '+money(r.values.devengado)));
                   const zero=dev===0;
-                  add(g,zero?'SIN_DEV':'REZAGO',zero?'Meta/rubro sin devengado':'Brecha de ejecución',gap+1e-9>=cfg.highGapPP?'ALTA':'MEDIA',saldo,'Avance '+pct(advance)+' · Referencia '+pct(reference)+' · Brecha '+gap.toFixed(1)+' pp.','Revisar programación y cronograma de ejecución con el área responsable; no equivale a incumplimiento normativo.',ev);
+                  add(g,zero?'SIN_DEV':'REZAGO',zero?'Meta/rubro sin devengado':'Brecha de ejecución',gap+1e-9>=cfg.highGapPP?'ALTA':'MEDIA',saldo,'Avance '+pct(advance)+' · Referencia '+pct(reference)+' · Brecha '+gap.toFixed(2)+' pp.','Revisar programación y cronograma de ejecución con el área responsable; no equivale a incumplimiento normativo.',ev);
                 }
               }
             }
@@ -2964,7 +2964,7 @@
       const perPage=25;
       function storageBase(info){return 'siaf_alerts_config_v1_'+(str(info.corte).padStart(2,'0')||'sin_corte');}
       function storageKey(info){return window.SIAF_SETTINGS.key(storageBase(info),info);}
-      function load(info){const key=storageKey(info);if(key===activeKey)return;activeKey=key;try{settings=config(window.SIAF_SETTINGS.read(storageBase(info),{},info));}catch(_){settings={...defaults};}page=0;severity=type=meta=rb='ALL';query='';notice='';cache=null;}
+      function load(info){const key=storageKey(info);if(key===activeKey)return;activeKey=key;try{settings=config(window.SIAF_SETTINGS.read(storageBase(info),{},info));}catch(_){settings={...defaults};}page=0;severity=type=meta=rb='ALL';query='';notice='';cache=null;triageKind=triageSeverity='ALL';triagePage=0;}
       function save(next,info){const candidate=config(next);cache=null;if(window.SIAF_SETTINGS.write(storageBase(info),candidate,info)){settings=candidate;notice='Criterios aplicados y guardados para este contexto y mes.';}else notice='NO GUARDADO: se conservan los criterios anteriores.';page=0;}
       function demo(rows){return window.state.diagnostics?.lastFileType==='DEMO'||(rows.length>0&&rows.every(r=>str(r.id).startsWith('demo_')));}
       function scopeAssessment(rows,info){
@@ -2976,7 +2976,7 @@
         }
         return {errors,warnings};
       }
-      function result(){const rows=window.state.rawRows||[],info=window.state.entityInfo||{};load(info);const key=JSON.stringify([activeKey,settings,info.corte,info.pliego,info.ue,info.anio,window.state.diagnostics?.lastFileType]);if(!cache||cacheRows!==rows||cacheKey!==key){if(cacheRows!==rows){page=0;severity=type=meta=rb='ALL';query='';}
+      function result(){const rows=window.state.rawRows||[],info=window.state.entityInfo||{};load(info);const key=JSON.stringify([activeKey,settings,info.corte,info.pliego,info.ue,info.anio,window.state.diagnostics?.lastFileType]);if(!cache||cacheRows!==rows||cacheKey!==key){if(cacheRows!==rows){page=0;severity=type=meta=rb='ALL';query='';triageKind=triageSeverity='ALL';triagePage=0;}
         const scope=scopeAssessment(rows,info),isDemo=demo(rows);cache=scope.errors.length?{ok:false,error:scope.errors.join(' '),rows:rows.length,alerts:[]}:{...analyze(rows,settings,info.corte),scopeWarnings:scope.warnings,isDemo};cacheRows=rows;cacheKey=key;}return cache;}
       function filtered(res){return res.alerts.filter(a=>(severity==='ALL'||a.severity===severity)&&(type==='ALL'||a.type===type)&&(meta==='ALL'||a.meta===meta)&&(rb==='ALL'||a.rubro===rb)&&(!query||[a.meta,a.rubroLabel,a.activity,a.rule,a.metric,...a.evidence.map(e=>e.partida+' '+e.descripcion)].join(' ').toLowerCase().includes(query.toLowerCase())));}
       const selectOpts=(items,selected)=>items.map(([value,label])=>'<option value="'+h(value)+'" '+(selected===value?'selected':'')+'>'+h(label)+'</option>').join('');
@@ -2986,6 +2986,103 @@
         const detail=res.alerts.flatMap(a=>a.evidence.map(e=>({Id_alerta:a.id,Prioridad:severityLabels[a.severity],Tipo:types[a.type],Regla:a.rule,Meta:a.meta,Rubro:a.rubro,Clasificador:e.partida,Descripcion:e.descripcion,Importe_alerta:a.amount===null?null:a.amount/100,Importe_fila:e.amount===null?null:e.amount/100,Filas_evaluables:a.known,Filas_grupo:a.total,Detalle:e.note,Accion_sugerida:a.action,Archivo:e.sourceFile,Hoja:e.sheet,Fila_origen:e.sourceRow,Registro:e.rowIndex})));
         return {scope,summary,detail};}
       function csvText(rows){if(!rows.length)return '';const keys=Object.keys(rows[0]);const quote=v=>{if(v===null||v===undefined)return '""';if(typeof v==='number')return String(v).replace('.',',');let s=String(v);if(/^[\s]*[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};return [keys.map(quote).join(';'),...rows.map(r=>keys.map(k=>quote(r[k])).join(';'))].join('\r\n');}
+      // R32: priorización explicable sobre las mismas alertas verificadas del motor.
+      // Nunca suma importes de reglas superpuestas; deduplica por índice de fila del reporte activo.
+      const qualityTypes=new Set(['DATOS','NEGATIVOS','JERARQUIA']);
+      const coordinators={
+        DATOS:'Presupuesto / responsable del registro',NEGATIVOS:'Presupuesto / Contabilidad',JERARQUIA:'Presupuesto / responsable de la fase',
+        SIN_DEV:'Área usuaria / Presupuesto',REZAGO:'Área usuaria / Presupuesto',CERT:'Presupuesto / área usuaria',
+        COMP:'Abastecimiento / área responsable',DEV:'Área usuaria / Contabilidad',GIRO:'Tesorería',PAGO:'Tesorería',RO:'Presupuesto / área ejecutora',INACTIVO:'Área ejecutora / Presupuesto'
+      };
+      const family=a=>qualityTypes.has(a.type)?'CALIDAD':'GESTION';
+      const compare=(a,b)=>priority[a.severity]-priority[b.severity]||(b.amount??-1)-(a.amount??-1)||a.meta.localeCompare(b.meta,'es',{numeric:true})||a.rubro.localeCompare(b.rubro,'es',{numeric:true})||a.rule.localeCompare(b.rule,'es');
+      function priorityView(res,raw,kind='ALL'){
+        if(!['ALL','CALIDAD','GESTION'].includes(kind))throw Error('Categoría de alertas inválida.');
+        if(!res.ok||res.rows!==raw.length)throw Error('Resultado de alertas no disponible para el reporte activo.');
+        const map=new Map(),ruleMap=new Map(),all=new Set(),quality=new Set(),operational=new Set();
+        const selected=res.alerts.filter(a=>kind==='ALL'||family(a)===kind).slice().sort(compare);
+        for(const a of selected){
+          if(!map.has(a.group))map.set(a.group,{group:a.group,meta:a.meta,rubro:a.rubro,rubroLabel:a.rubroLabel,activity:a.activity,alerts:[],ids:new Set()});
+          const g=map.get(a.group);g.alerts.push(a);
+          const key=JSON.stringify([a.type,a.rule]);
+          if(!ruleMap.has(key))ruleMap.set(key,{type:a.type,rule:a.rule,category:family(a),alerts:0,groups:new Set(),ids:new Set(),partial:0,critical:0,high:0});
+          const z=ruleMap.get(key);z.alerts++;z.groups.add(a.group);if(a.known<a.total)z.partial++;if(a.severity==='CRITICA')z.critical++;if(a.severity==='ALTA')z.high++;
+          for(const e of a.evidence){
+            const id=e.rowIndex;
+            if(!Number.isInteger(id)||id<1||id>raw.length)throw Error('Evidencia no vinculada a una fila del reporte.');
+            g.ids.add(id);z.ids.add(id);all.add(id);(family(a)==='CALIDAD'?quality:operational).add(id);
+          }
+        }
+        // Contexto monetario de las filas señaladas, no estimación de pérdida/reversión.
+        // Solo presenta totales con cobertura íntegra y valores no negativos.
+        function coverage(ids){
+          let pim=0,saldo=0,pimKnown=0,pairKnown=0;
+          for(const id of ids){
+            const r=raw[id-1],p=val(r,'pim'),d=val(r,'devengado');
+            if(p!==null&&p>=0){pim=sum([pim,p]);pimKnown++;}
+            if(p!==null&&d!==null&&p>=0&&d>=0){saldo=sum([saldo,Math.max(p-d,0)]);pairKnown++;}
+          }
+          return {records:ids.size,pim:ids.size&&pimKnown===ids.size?pim:null,saldo:ids.size&&pairKnown===ids.size?saldo:null,pimKnown,pairKnown};
+        }
+        const groups=[...map.values()].map(g=>{
+          const lead=g.alerts[0],cv=coverage(g.ids);
+          return {...g,ids:[...g.ids].sort((a,b)=>a-b),...cv,lead,severity:lead.severity,amount:lead.amount,
+            quality:g.alerts.filter(a=>family(a)==='CALIDAD').length,operational:g.alerts.filter(a=>family(a)==='GESTION').length,
+            partial:g.alerts.filter(a=>a.known<a.total).length,coordinator:coordinators[lead.type]};
+        }).sort((a,b)=>compare(a.lead,b.lead));
+        const rules=[...ruleMap.values()].map(z=>({...z,groups:z.groups.size,records:z.ids.size,ids:undefined,coordinator:coordinators[z.type]})).sort((a,b)=>b.critical-a.critical||b.high-a.high||b.records-a.records||a.rule.localeCompare(b.rule,'es'));
+        return {kind,groups,rules,alerts:selected.length,qualityRecords:quality.size,operationalRecords:operational.size,both:[...quality].filter(x=>operational.has(x)).length,...coverage(all),totalRows:raw.length};
+      }
+      const categoryLabels={ALL:'Todas',CALIDAD:'Calidad y consistencia',GESTION:'Gestión de ejecución'};
+      const priorityNote='Orden: mayor gravedad, mayor importe de la alerta principal de esa gravedad (no suma), meta/rubro y regla. Los importes de distintas reglas pueden coincidir. PIM y saldo positivo por devengar son contexto de filas únicas señaladas, no exposición neta, deuda, disponibilidad ni reversión cierta. N/D si falta dato válido o es negativo. Coordinación sugerida, no asignación de responsabilidad ni calificación legal.';
+      let triageKind='ALL',triageSeverity='ALL',triagePage=0;
+      function linkable(){const s=window.state,check=window.SIAF_RELEASE.context(s.rawRows||[],s.entityInfo||{},s.diagnostics||{});return !check.blocked&&!check.demo&&!s.diagnostics?.errors?.length;}
+      function priorityBook(res,raw,scope,detail){
+        const view=priorityView(res,raw),d=n=>n===null?null:n/100;
+        const common={Registros_reporte:view.totalRows,Registros_señalados:view.records,Registros_calidad:view.qualityRecords,Registros_gestion:view.operationalRecords,Registros_en_ambas:view.both,Grupos_priorizados:view.groups.length,Alertas:view.alerts,PIM_filas_señaladas:d(view.pim),Saldo_positivo_filas_señaladas:d(view.saldo),Filas_PIM_validas:view.pimKnown,Filas_par_PIM_dev_validas:view.pairKnown};
+        const rows=view.groups.map((g,i)=>({Orden:i+1,Meta:g.meta,Rubro:g.rubro,Rubro_nombre:g.rubroLabel,Actividad:g.activity,Prioridad:severityLabels[g.severity],Alerta_principal:g.lead.rule,Categoria:categoryLabels[family(g.lead)],Importe_alerta_principal:d(g.amount),Reglas_calidad:g.quality,Reglas_gestion:g.operational,Registros_señalados:g.records,PIM_filas_señaladas:d(g.pim),Saldo_positivo_filas_señaladas:d(g.saldo),Filas_PIM_validas:g.pimKnown,Filas_par_PIM_dev_validas:g.pairKnown,Alertas_cobertura_parcial:g.partial,Coordinacion_sugerida:g.coordinator,Accion_sugerida:g.lead.action}));
+        const rules=view.rules.map(z=>({Categoria:categoryLabels[z.category],Tipo:types[z.type],Regla:z.rule,Alertas:z.alerts,Grupos:z.groups,Registros_señalados:z.records,Criticas:z.critical,Altas:z.high,Alertas_cobertura_parcial:z.partial,Coordinacion_sugerida:z.coordinator}));
+        const coverageRows=view.groups.map(g=>({Meta:g.meta,Rubro:g.rubro,Registros_señalados:g.records,Filas_PIM_validas:g.pimKnown,Filas_par_PIM_dev_validas:g.pairKnown,Estado_PIM:g.pim===null?'Incompleta':'Completa',Estado_saldo:g.saldo===null?'Incompleta':'Completa',Alertas_cobertura_parcial:g.partial}));
+        const empty=[{Resultado:'Sin alertas bajo los criterios configurados; no acredita ausencia de riesgos.'}];
+        const records={Resumen:[common],Prioridades:rows.length?rows:empty,Reglas_detectadas:rules.length?rules:empty,Cobertura:coverageRows.length?coverageRows:empty,Alertas:detail.summary.length?detail.summary:empty,Evidencia:detail.detail.length?detail.detail:empty,Criterios:[{...scope,Nota_priorizacion:priorityNote,Alcance_exportacion:'Reporte activo completo; todas las categorías y prioridades, sin filtros ni simulaciones.'}]};
+        const ints=['Orden','Grupos_priorizados','Alertas','Reglas_calidad','Reglas_gestion','Alertas_cobertura_parcial','Grupos','Criticas','Altas'];
+        return window.SIAF_EXCEL.specs(records).map(s=>({...s,note:priorityNote,advanceColumns:[],columnTypes:{...Object.fromEntries(ints.map(k=>[k,'int'])),PIM_filas_señaladas:'money',Saldo_positivo_filas_señaladas:'money',Importe_alerta_principal:'money'}}));
+      }
+      function exportPriorities(){
+        const s=window.state;if(s.readonly||s.backupBusy||!linkable())return;
+        const res=result(),d=exportData();if(!d||!res.ok||!res.rows)return;
+        try{window.SIAF_EXCEL.save(priorityBook(res,s.rawRows,d.scope,d),'Prioridades_Presupuestales.xlsx',window.SIAF_EXCEL.context(d.scope.Base,res.rows));}
+        catch(e){alert('No fue posible exportar prioridades: '+e.message);}
+      }
+      function renderPriority(res){
+        const el=document.getElementById('alert-priority-panel');if(!el)return;
+        const raw=window.state.rawRows||[],btn='px-2.5 py-1.5 rounded-lg border bg-white font-semibold disabled:opacity-40',field='block border border-slate-300 p-1.5 rounded-lg bg-white';
+        if(!linkable()){el.innerHTML='<p class="text-amber-800">Priorización no disponible: confirme un reporte real válido en el ámbito y mes declarados.</p>';return;}
+        let v;try{v=priorityView(res,raw,triageKind);}catch(e){el.textContent=e.message;return;}
+        const visible=v.groups.filter(g=>triageSeverity==='ALL'||g.severity===triageSeverity);
+        const pages=Math.max(1,Math.ceil(visible.length/15));triagePage=Math.min(triagePage,pages-1);
+        const display=visible.slice(triagePage*15,(triagePage+1)*15);
+        const card=(label,value,sub='')=>'<div class="border rounded-xl p-3 bg-white"><p class="text-slate-600 text-[11px]">'+h(label)+'</p><p class="font-bold text-lg num-col">'+h(value)+'</p><p class="text-slate-500 text-[10px]">'+h(sub)+'</p></div>';
+        const fmt=n=>n===null?'N/D':money(n),tabs=categoryLabels;
+        el.innerHTML='<div class="flex flex-wrap justify-between items-center gap-2"><div><h4 class="font-bold text-sm text-slate-900">Bandeja de prioridades presupuestales</h4><p class="text-slate-600">Una fila por meta y rubro, con alertas de calidad y de gestión separables.</p></div><button id="alert-priority-xlsx" data-export-action="true" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold" '+(window.state.readonly||window.state.backupBusy?'disabled':'')+'>Excel de prioridades (completo)</button></div>'
+          +'<div class="flex flex-wrap items-end gap-2 mt-3"><label>Categoría<select id="alert-priority-kind" class="'+field+'">'+selectOpts(Object.entries(tabs),triageKind)+'</select></label><label>Prioridad máxima del grupo<select id="alert-priority-sev" class="'+field+'">'+selectOpts([['ALL','Todas'],...Object.entries(severityLabels)],triageSeverity)+'</select></label><span class="text-slate-500">Los indicadores resumen la categoría completa; la prioridad filtra la tabla.</span></div>'
+          +'<div class="grid grid-cols-2 xl:grid-cols-5 gap-2 mt-3">'+card('Grupos con alertas',v.groups.length,v.alerts+' alertas por regla')+card('Registros únicos señalados',v.records+' / '+v.totalRows,v.qualityRecords+' calidad · '+v.operationalRecords+' gestión · '+v.both+' en ambas (no sumar)')+card('Grupos críticos / altos',v.groups.filter(g=>g.severity==='CRITICA').length+' / '+v.groups.filter(g=>g.severity==='ALTA').length)+card('PIM de filas señaladas',fmt(v.pim),'Cobertura '+v.pimKnown+'/'+v.records)+card('Saldo positivo por devengar',fmt(v.saldo),'Cobertura '+v.pairKnown+'/'+v.records)+'</div>'
+          +'<p class="text-[11px] text-slate-500 mt-2">'+h(priorityNote)+'</p>'
+          +'<div class="overflow-auto border rounded-xl mt-3"><table class="w-full text-xs"><thead class="bg-slate-100"><tr>'+['Orden','Meta / Rubro','Prioridad y alerta principal','Importe principal (S/)','Calidad / Gestión','Filas únicas','PIM señalado (S/)','Saldo positivo (S/)','Coordinación sugerida','Acción'].map(x=>'<th class="p-2 text-left">'+h(x)+'</th>').join('')+'</tr></thead><tbody>'
+          +(display.length?display.map((g,i)=>'<tr class="border-t border-slate-200 align-top"><td class="p-2 font-bold">'+(triagePage*15+i+1)+'</td><td class="p-2 min-w-[160px]"><strong>'+h(g.meta)+' · '+h(g.rubroLabel)+'</strong><div class="text-slate-500">'+h(g.activity)+'</div></td><td class="p-2 min-w-[200px]"><span class="rounded-full px-2 py-0.5 border font-bold '+sevClass[g.severity]+'">'+severityLabels[g.severity]+'</span><div class="mt-1">'+h(g.lead.rule)+'</div><div class="text-[10px] text-slate-500">Cobertura principal '+g.lead.known+'/'+g.lead.total+' · '+g.partial+' alertas parciales</div></td><td class="p-2 text-right num-col whitespace-nowrap">'+fmt(g.amount)+'</td><td class="p-2 text-center">'+g.quality+' / '+g.operational+'</td><td class="p-2 text-center">'+g.records+'</td><td class="p-2 text-right num-col whitespace-nowrap">'+fmt(g.pim)+'<div class="text-[10px] text-slate-500">'+g.pimKnown+'/'+g.records+'</div></td><td class="p-2 text-right num-col whitespace-nowrap">'+fmt(g.saldo)+'<div class="text-[10px] text-slate-500">'+g.pairKnown+'/'+g.records+'</div></td><td class="p-2 min-w-[150px]">'+h(g.coordinator)+'<div class="text-[10px] text-slate-500 mt-1">'+h(g.lead.action)+'</div></td><td class="p-2"><button type="button" data-alert-priority-group="'+i+'" class="'+btn+'">Ver alertas</button></td></tr>').join(''):'<tr><td colspan="10" class="p-3 text-slate-500">Sin grupos para esta selección. No acredita ausencia de riesgos.</td></tr>')
+          +'</tbody></table></div><div class="flex justify-between items-center gap-2 mt-2"><span>'+visible.length+' grupos · Página '+(triagePage+1)+'/'+pages+'</span><div class="flex gap-1"><button type="button" id="alert-priority-prev" class="'+btn+'" '+(triagePage===0?'disabled':'')+'>Anterior</button><button type="button" id="alert-priority-next" class="'+btn+'" '+(triagePage===pages-1?'disabled':'')+'>Siguiente</button></div></div>'
+          +'<details class="border rounded-xl p-3 mt-3 bg-white"><summary class="cursor-pointer font-semibold">Reglas detectadas y cobertura</summary><p class="text-slate-500 my-2">Frecuencia por regla de la categoría. Una fila puede aparecer en varias reglas; no sumar filas entre reglas. Solo alertas detectadas, no universo de evaluaciones.</p><div class="overflow-auto"><table class="w-full text-xs"><thead class="bg-slate-100"><tr>'+['Regla','Categoría','Alertas','Grupos','Filas únicas','Críticas','Altas','Cobertura parcial'].map(s=>'<th class="p-2 text-left">'+s+'</th>').join('')+'</tr></thead><tbody>'+v.rules.map(z=>'<tr class="border-t"><td class="p-2">'+h(z.rule)+'</td><td class="p-2">'+categoryLabels[z.category]+'</td>'+[z.alerts,z.groups,z.records,z.critical,z.high,z.partial].map(n=>'<td class="p-2 num-col text-right">'+n+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></details>';
+        const listen=(id,event,fn)=>document.getElementById(id)?.addEventListener(event,fn);
+        listen('alert-priority-kind','change',e=>{triageKind=e.target.value;triageSeverity='ALL';triagePage=0;renderPriority(res);});
+        listen('alert-priority-sev','change',e=>{triageSeverity=e.target.value;triagePage=0;renderPriority(res);});
+        listen('alert-priority-prev','click',()=>{triagePage=Math.max(0,triagePage-1);renderPriority(res);});
+        listen('alert-priority-next','click',()=>{triagePage++;renderPriority(res);});
+        listen('alert-priority-xlsx','click',exportPriorities);
+        el.querySelectorAll('[data-alert-priority-group]').forEach(b=>b.addEventListener('click',()=>{
+          const g=display[Number(b.dataset.alertPriorityGroup)];if(!g)return;
+          severity=type='ALL';meta=g.meta;rb=g.rubro;query='';page=0;render();document.getElementById('alert-severity')?.scrollIntoView({block:'center',behavior:'smooth'});
+        }));
+      }
       function exportExcel(){if(window.state.readonly)return;const d=exportData();if(!d)return alert('Cargue y valide un reporte.');window.SIAF_EXCEL.save(window.SIAF_EXCEL.specs({Criterios:[d.scope],Alertas:d.summary.length?d.summary:[{Resultado:'Sin alertas bajo los criterios configurados'}],Evidencia:d.detail.length?d.detail:[{Resultado:'Sin detalle'}]}),'Alertas_Ejecucion_Presupuestal.xlsx',window.SIAF_EXCEL.context(d.scope.Base));}
       function exportCsv(){if(window.state.readonly)return;const d=exportData();if(!d)return alert('Cargue y valide un reporte.');const records=d.detail.map(e=>({...d.scope,...e}));const text=csvText(records.length?records:[{...d.scope,Resultado:'Sin alertas bajo los criterios configurados'}]);const url=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Alertas_Evidencias.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
       function render(containerId='alerts-engine-container',visible=true){
@@ -3002,18 +3099,20 @@
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 mt-3">${entries.map(([sev,count])=>`<div class="rounded-xl border p-3 ${sevClass[sev]}"><div class="text-[11px] font-semibold">${severityLabels[sev]}</div><div class="font-bold text-xl num-col">${count}</div></div>`).join('')}</div>
           <div class="flex flex-wrap items-center gap-2 mt-2 text-xs"><strong>${r.alerts.length} alertas por regla y grupo</strong><span class="text-slate-500">· Referencia ${r.reference===null?'no disponible':pct(r.reference)} (${cfg.target===null?'lineal, mes '+(r.month??'sin confirmar'):'manual'})</span></div>
           <details class="p-3 border border-slate-200 rounded-xl bg-slate-50 mt-3"><summary class="cursor-pointer font-semibold text-slate-800">Configurar criterios operativos</summary><p class="text-[11px] text-slate-500 mt-1">Valores orientativos; no representan metas legales. Confirme el mes de corte en el encabezado. En etapa de cierre, los saldos que superen el umbral alto se priorizan; RO se prioriza desde el mes de cierre. El monto mínimo y los porcentajes filtran alertas operativas, nunca inconsistencias ni datos faltantes.</p><form id="alert-settings" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mt-2 text-xs">
-          <label>Monto mínimo S/${numInput('minAmount',cfg.minAmount,0,100000000000,'0.01')}</label><label>Brecha mín. (pp)${numInput('gapPP',cfg.gapPP,0,100,'0.1')}</label><label>Brecha alta (pp)${numInput('highGapPP',cfg.highGapPP,0,100,'0.1')}</label><label>Saldo mínimo (%)${numInput('pendingPct',cfg.pendingPct,0,100,'0.1')}</label><label>Saldo alto (%)${numInput('highPendingPct',cfg.highPendingPct,0,100,'0.1')}</label><label>Inicio de cierre (mes)${numInput('closeMonth',cfg.closeMonth,1,12,1)}</label><label>Avance esperado (%)${numInput('target',cfg.target,0,100,'0.01','Lineal')}</label><div class="col-span-2 sm:col-span-3 lg:col-span-6 flex gap-2 flex-wrap"><button data-write-action="true" type="submit" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold">Aplicar criterios</button><button data-write-action="true" id="alert-reset-config" type="button" class="px-3 py-1.5 rounded-lg border bg-white font-semibold">Restablecer</button></div></form></details>
+          <label>Monto mínimo S/${numInput('minAmount',cfg.minAmount,0,100000000000,'0.01')}</label><label>Brecha mín. (pp)${numInput('gapPP',cfg.gapPP,0,100,'0.01')}</label><label>Brecha alta (pp)${numInput('highGapPP',cfg.highGapPP,0,100,'0.01')}</label><label>Saldo mínimo (%)${numInput('pendingPct',cfg.pendingPct,0,100,'0.01')}</label><label>Saldo alto (%)${numInput('highPendingPct',cfg.highPendingPct,0,100,'0.01')}</label><label>Inicio de cierre (mes)${numInput('closeMonth',cfg.closeMonth,1,12,1)}</label><label>Avance esperado (%)${numInput('target',cfg.target,0,100,'0.01','Lineal')}</label><div class="col-span-2 sm:col-span-3 lg:col-span-6 flex gap-2 flex-wrap"><button data-write-action="true" type="submit" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold">Aplicar criterios</button><button data-write-action="true" id="alert-reset-config" type="button" class="px-3 py-1.5 rounded-lg border bg-white font-semibold">Restablecer</button></div></form></details>
           ${notice?'<p class="text-xs mt-2 text-slate-600" role="status">'+h(notice)+'</p>':''}
           <p class="text-[11px] text-slate-500 mt-2">Los saldos son positivos por registro sin compensar, y los importes de distintas alertas pueden superponerse. No sumarlos como deuda ni como pérdida. Cobertura incompleta = solo importes conocidos; sin información no equivale a cero.</p>
+          <section id="alert-priority-panel" class="mt-4 p-3 bg-slate-50 border border-slate-200 rounded-xl"></section>
           <div class="flex flex-wrap items-end gap-2 mt-3 text-xs"><label>Prioridad<select id="alert-severity" class="block border border-slate-300 p-1.5 rounded-lg">${selectOpts([['ALL','Todas'],...Object.entries(severityLabels)],severity)}</select></label><label>Tipo<select id="alert-type" class="block max-w-[230px] border border-slate-300 p-1.5 rounded-lg">${selectOpts([['ALL','Todos'],...Object.entries(types)],type)}</select></label><label>Meta<select id="alert-meta" class="block border border-slate-300 p-1.5 rounded-lg">${selectOpts([['ALL','Todas'],...metas.map(x=>[x,x])],meta)}</select></label><label>Rubro<select id="alert-rubro" class="block max-w-[220px] border border-slate-300 p-1.5 rounded-lg">${selectOpts([['ALL','Todos'],...rubros],rb)}</select></label><label class="flex-1 min-w-[180px]">Buscar<input id="alert-search" type="search" value="${h(query)}" placeholder="Meta, clasificador o texto (Enter)" class="block border border-slate-300 p-1.5 rounded-lg w-full"></label><div class="flex gap-2"><button id="alert-export-xlsx" data-export-action="true" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Excel completo</button><button id="alert-export-csv" data-export-action="true" type="button" class="px-3 py-1.5 rounded-lg border font-semibold">CSV completo</button></div></div>
           <div class="space-y-2 mt-3">${displayed.length?displayed.map(a=>`<details class="rounded-xl border border-slate-200 bg-white p-3"><summary class="cursor-pointer list-none flex flex-wrap gap-2 items-start justify-between"><div class="min-w-0 flex-1"><span class="inline-block text-[10px] font-bold border rounded-full px-2 py-0.5 ${sevClass[a.severity]}">${severityLabels[a.severity]}</span><span class="ml-2 text-sm font-bold text-slate-900">${h(a.rule)}</span><div class="text-[11px] text-slate-600 mt-1">Meta ${h(a.meta)} · Rubro ${h(a.rubroLabel)} · ${h(a.activity)}</div><div class="text-xs mt-1 text-slate-700">${h(a.metric)}</div></div><div class="text-right"><div class="font-bold text-sm num-col">${money(a.amount)}</div><div class="text-[10px] text-slate-500">${a.evidence.length} filas · cobertura ${a.known}/${a.total}</div><div class="text-[10px] text-blue-700">Ver evidencia ▾</div></div></summary><div class="mt-3 border-t border-slate-100 pt-2 text-xs"><p class="mb-2"><strong>Acción sugerida:</strong> ${h(a.action)}</p><div class="overflow-auto max-h-64 rounded-lg border border-slate-200"><table class="min-w-full text-[11px]"><thead class="bg-slate-100 text-slate-800"><tr><th class="p-2 text-left">Clasificador / registro</th><th class="p-2 text-left">Evidencia</th><th class="p-2 text-right">Importe</th></tr></thead><tbody>${a.evidence.map(e=>`<tr class="border-t border-slate-100"><td class="p-2"><div class="font-mono">${h(e.partida)}</div><div>${h(e.descripcion)}</div><div class="text-slate-500">${e.sourceRow!==null?'Fila '+h(e.sourceRow)+' · '+h(e.sheet):'Registro '+e.rowIndex}</div></td><td class="p-2">${h(e.note)}</td><td class="p-2 text-right num-col">${money(e.amount)}</td></tr>`).join('')}</tbody></table></div></div></details>`).join(''):'<p class="p-4 rounded-lg bg-slate-50 text-slate-600">'+(r.alerts.length?'Ninguna alerta coincide con los filtros.':'No se detectaron alertas bajo estos criterios; ello no acredita ausencia de riesgos.')+'</p>'}</div><div class="flex items-center justify-between mt-3 text-xs"><span>${rows.length?page*perPage+1:0}–${Math.min(rows.length,(page+1)*perPage)} de ${rows.length} alertas · Página ${page+1}/${pages}</span><div class="flex gap-1"><button id="alert-prev" ${page===0?'disabled':''} class="px-2 py-1 rounded border disabled:opacity-40" type="button">Anterior</button><button id="alert-next" ${page>=pages-1?'disabled':''} class="px-2 py-1 rounded border disabled:opacity-40" type="button">Siguiente</button></div></div>`;
+        renderPriority(r);
         const listen=(id,event,fn)=>document.getElementById(id)?.addEventListener(event,fn),re=()=>{render(containerId);window.SIAF_MANAGEMENT?.render();},info=window.state.entityInfo||{};
         listen('alert-settings','submit',e=>{e.preventDefault();if(window.state.readonly||window.state.backupBusy)return;try{save(Object.fromEntries(new FormData(e.target)),info);re();window.SIAF_ACTION_PLAN?.render();}catch(err){alert(err.message);}});
         listen('alert-reset-config','click',()=>{if(window.state.readonly||window.state.backupBusy)return;save(defaults,info);re();window.SIAF_ACTION_PLAN?.render();});
         listen('alert-severity','change',e=>{severity=e.target.value;page=0;re();});listen('alert-type','change',e=>{type=e.target.value;page=0;re();});listen('alert-meta','change',e=>{meta=e.target.value;page=0;re();});listen('alert-rubro','change',e=>{rb=e.target.value;page=0;re();});listen('alert-search','change',e=>{query=e.target.value;page=0;re();});listen('alert-prev','click',()=>{page=Math.max(0,page-1);re();});listen('alert-next','click',()=>{page++;re();});listen('alert-export-xlsx','click',exportExcel);listen('alert-export-csv','click',exportCsv);
       }
       function reloadSettings(){activeKey=null;cache=null;load(window.state.entityInfo||{});}
-      return {analyze,config,render,exportData,exportExcel,exportCsv,csvText,defaults,reloadSettings,currentResult:result};
+      return {analyze,config,render,exportData,exportExcel,exportCsv,csvText,defaults,reloadSettings,currentResult:result,priorityView,priorityBook,exportPriorities};
     })();
 
     window.SIAF_CLOSURE = (() => {
@@ -3354,7 +3453,7 @@
 
             <section class="space-y-2">
               <h3 class="font-bold text-slate-900 uppercase text-[12px] border-b border-slate-200 pb-0.5">III. ANÁLISIS DE LA EJECUCIÓN PRESUPUESTAL DE GASTOS</h3>
-              <p><strong>3.1.</strong> Devengado acumulado: <strong>${formatCurrency(t.devengado)}</strong> (<strong>${window.SIAF_UTILS.pct(pctDev)}</strong> del PIM), brecha <strong>${window.SIAF_UTILS.pp(brechaMeta)}</strong> vs. meta lineal (${metaGoal.toFixed(1)}%).</p>
+              <p><strong>3.1.</strong> Devengado acumulado: <strong>${formatCurrency(t.devengado)}</strong> (<strong>${window.SIAF_UTILS.pct(pctDev)}</strong> del PIM), brecha <strong>${window.SIAF_UTILS.pp(brechaMeta)}</strong> vs. meta lineal (${metaGoal.toFixed(2)}%).</p>
               <div class="overflow-x-auto">
                 <table class="min-w-full text-[10.5px] border-collapse border border-slate-300">
                   <thead class="bg-slate-800 text-white font-bold">
@@ -3372,13 +3471,13 @@
             <section class="space-y-1.5">
               <h3 class="font-bold text-slate-900 uppercase text-[12px] border-b border-slate-200 pb-0.5">IV. METAS FÍSICAS E INVERSIONES</h3>
               <p>PIM 2.6: <strong>${formatCurrency(invTot.pim)}</strong> · Devengado: <strong>${formatCurrency(invTot.devengado)}</strong>.</p>
-              ${topInv.length ? `<p class="text-[11.5px]">• Mayor avance: ${topInv.map(g => `${escapeHtml(g.label)} (${g.avDev.toFixed(1)}%)`).join('; ')}.</p>` : ''}
-              ${critInv.length ? `<p class="text-[11.5px]">• Menor avance: ${critInv.map(g => `${escapeHtml(g.label)} (${g.avDev.toFixed(1)}%)`).join('; ')}.</p>` : ''}
+              ${topInv.length ? `<p class="text-[11.5px]">• Mayor avance: ${topInv.map(g => `${escapeHtml(g.label)} (${g.avDev.toFixed(2)}%)`).join('; ')}.</p>` : ''}
+              ${critInv.length ? `<p class="text-[11.5px]">• Menor avance: ${critInv.map(g => `${escapeHtml(g.label)} (${g.avDev.toFixed(2)}%)`).join('; ')}.</p>` : ''}
             </section>
 
             <section class="space-y-1.5">
               <h3 class="font-bold text-slate-900 uppercase text-[12px] border-b border-slate-200 pb-0.5">V. PCA Y PROBLEMÁTICA</h3>
-              <p>${repPcaRaw > 0 ? `PCA priorizada: <strong>${formatCurrency(repPcaRaw)}</strong> (${pctPcaCert.toFixed(1)}% certificado).` : 'PCA priorizada no registrada.'}</p>
+              <p>${repPcaRaw > 0 ? `PCA priorizada: <strong>${formatCurrency(repPcaRaw)}</strong> (${pctPcaCert.toFixed(2)}% certificado).` : 'PCA priorizada no registrada.'}</p>
               <ul class="pl-5 list-disc text-[11.5px]">
                 <li>0% Avance: ${nZero} · Cuello Logístico: ${nLog} · Contractual: ${nCont} · Conformidad: ${nConf} · Deuda Flotante: ${nDeuda} (${window.SIAF_ANALYTICS.formatFloatingDebt(t)}).</li>
                 <li>Riesgo de reversión RO (00): <strong>${roSaldo}</strong>.</li>
@@ -3896,8 +3995,8 @@
       const money=n=>n==null?'N/D':'S/ '+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
       const sol=n=>n==null?null:n/100;
       const toCents=n=>n==null?null:Math.round(n*100);
-      const pct=n=>n==null?'N/D':n.toFixed(1)+'%';
-      const pp=n=>n==null?'N/D':(n>0?'+':'')+n.toFixed(1)+' pp';
+      const pct=n=>n==null?'N/D':n.toFixed(2)+'%';
+      const pp=n=>n==null?'N/D':(n>0?'+':'')+n.toFixed(2)+' pp';
       const diff=(a,b)=>a==null||b==null?null:a-b;
       const percent=(a,b)=>a==null||b==null||b<=0?null:100*a/b;
       const phases=[['pim','PIM'],['certificado','Certificado'],['compromisoAnual','Compromiso anual'],['compromiso','Compromiso mensual acumulado'],['devengado','Devengado'],['girado','Girado'],['pagado','Pagado']];
@@ -4438,10 +4537,10 @@
         el.innerHTML='<div class="flex flex-wrap justify-between gap-2"><div><p class="font-semibold">'+h(ctx.info.pliego)+' / '+h(ctx.info.ue)+' · '+h(ctx.info.anio)+'</p><p class="text-slate-500">'+h(ctx.source)+' · Mes '+ctx.month+' · '+ctx.rows+' registros reales · Fecha operativa (Lima): '+day+'</p></div><div class="flex gap-2"><button id="plan-refresh" class="'+btn+'" type="button">Actualizar</button><button id="plan-export" data-export-action="true" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold disabled:opacity-40" type="button" '+disable+'>Exportar plan (.xlsx)</button></div></div><p class="text-slate-500">'+h(note)+' Una acción por alerta identificable durante el año fiscal; los montos son señales, no saldos disponibles.</p>'+
         (ctx.warnings.length?'<p class="text-amber-800">'+h(ctx.warnings.join(' '))+'</p>':'')+
         '<label class="flex items-center gap-2"><input id="plan-confirm" type="checkbox" '+(confirmed?'checked':'')+'><span>Confirmo el ámbito y el alcance completo del reporte activo para este seguimiento.</span></label>'+
-        '<p role="status" class="text-blue-800">'+h(notice)+'</p><div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">'+card('Registradas',v.total)+card('Pendientes',v.pending)+card('En proceso',v.inProgress)+card('Atendidas',v.done,'text-emerald-700')+card('Abiertas vencidas',v.overdue,'text-rose-700')+card('Atención declarada',v.donePct===null?'N/D':v.donePct.toFixed(1)+'%')+'</div>'+form+
+        '<p role="status" class="text-blue-800">'+h(notice)+'</p><div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2">'+card('Registradas',v.total)+card('Pendientes',v.pending)+card('En proceso',v.inProgress)+card('Atendidas',v.done,'text-emerald-700')+card('Abiertas vencidas',v.overdue,'text-rose-700')+card('Atención declarada',v.donePct===null?'N/D':v.donePct.toFixed(2)+'%')+'</div>'+form+
         '<h4 class="text-sm font-bold">Matriz de acciones registradas</h4><div class="flex flex-wrap gap-2"><input id="plan-search" aria-label="Buscar acciones" placeholder="Buscar centro, regla o responsable (Enter)" class="'+ctrl+' min-w-[240px]" value="'+h(query)+'"><select id="plan-status" aria-label="Estado de acción" class="'+ctrl+'">'+opts([['ALL','Todos los estados'],...statuses.map(x=>[x,x]),['Vencida','Abiertas vencidas']],filter)+'</select></div>'+
         table(['Sec. Func. / centro','Rubro / regla','Acción','Responsable','Fecha límite','Estado','Alerta actual','Importe actual',''],editRows.length?editRows.map(row).join(''):'<tr><td colspan="9" class="p-4 text-center text-slate-500">Sin acciones para esta búsqueda. Registre una desde las alertas de atención.</td></tr>')+pag('plan',page,pages,found.length)+
-        '<details class="border rounded-xl p-3" '+(v.centers.length?'open':'')+'><summary class="font-bold cursor-pointer">Seguimiento por centro de costo</summary><p class="text-slate-500 my-2">Atención declarada = acciones atendidas / registradas; no mide ejecución presupuestal.</p>'+table(['Sec. Func.','Centro','Registradas','Pendientes','En proceso','Atendidas','Vencidas','Atención'],v.centers.map(c=>'<tr>'+[c.meta,c.center,c.total,c.pending,c.inProgress,c.done,c.overdue,c.donePct.toFixed(1)+'%'].map(td).join('')+'</tr>').join('')||'<tr><td colspan="8" class="p-4">Sin acciones registradas.</td></tr>')+'</details>'+
+        '<details class="border rounded-xl p-3" '+(v.centers.length?'open':'')+'><summary class="font-bold cursor-pointer">Seguimiento por centro de costo</summary><p class="text-slate-500 my-2">Atención declarada = acciones atendidas / registradas; no mide ejecución presupuestal.</p>'+table(['Sec. Func.','Centro','Registradas','Pendientes','En proceso','Atendidas','Vencidas','Atención'],v.centers.map(c=>'<tr>'+[c.meta,c.center,c.total,c.pending,c.inProgress,c.done,c.overdue,c.donePct.toFixed(2)+'%'].map(td).join('')+'</tr>').join('')||'<tr><td colspan="8" class="p-4">Sin acciones registradas.</td></tr>')+'</details>'+
         '<h4 class="text-sm font-bold">Alertas pendientes de asignación ('+v.unassigned.length+')</h4><p class="text-slate-500">Orden del motor de alertas: gravedad y monto. '+ctx.excluded+' alertas sin identidad Sec. Func./rubro acreditada no se vinculan; consúltelas en Alertas.</p><div class="flex flex-wrap gap-2"><input id="plan-q-search" aria-label="Buscar alertas" class="'+ctrl+'" placeholder="Buscar centro, rubro o regla (Enter)" value="'+h(queueQuery)+'"><select id="plan-priority" aria-label="Prioridad de alerta" class="'+ctrl+'">'+opts([['ALL','Todas las prioridades'],...levels.map(x=>[x,level(x)])],priority)+'</select></div>'+
         table(['Sec. Func. / centro','Rubro','Prioridad / regla','Importe observado','Medición',''],addRows.length?addRows.map(qrow).join(''):'<tr><td colspan="6" class="p-4 text-center text-slate-500">Sin alertas elegibles pendientes de asignación en esta búsqueda.</td></tr>')+pag('plan-q',qpage,qpages,queue.length)+
         '<p class="text-slate-500">Datos locales; incluidos en el respaldo completo (recomendado cifrado). No se envían notificaciones ni se verifica la identidad del responsable. Use una sola pestaña para editar.</p>';
@@ -6656,7 +6755,7 @@
           bodyEl.innerHTML = `
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
               <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500">PIM / Cert. (${window.SIAF_UTILS.pct(avCert)})</div><div class="font-bold num-col text-slate-900">${formatCurrency(tot.pim)}</div><div class="text-[10px] text-blue-700 num-col">Cert: ${formatCurrency(tot.certificado)}</div></div>
-              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[10px] text-emerald-700">Devengado (${window.SIAF_UTILS.pct(avDev)})</div><div class="font-bold num-col text-emerald-800">${formatCurrency(tot.devengado)}</div><div class="text-[10px] font-semibold ${brechaMeta >= 0 ? 'text-emerald-700' : 'text-rose-700'}">Brecha vs Meta (${metaGoal.toFixed(1)}%): ${window.SIAF_UTILS.pp(brechaMeta)}</div></div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[10px] text-emerald-700">Devengado (${window.SIAF_UTILS.pct(avDev)})</div><div class="font-bold num-col text-emerald-800">${formatCurrency(tot.devengado)}</div><div class="text-[10px] font-semibold ${brechaMeta >= 0 ? 'text-emerald-700' : 'text-rose-700'}">Brecha vs Meta (${metaGoal.toFixed(2)}%): ${window.SIAF_UTILS.pp(brechaMeta)}</div></div>
               <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200"><div class="text-[10px] text-amber-800">Comp. Anual - Dev.</div><div class="font-bold num-col text-amber-900">${formatCurrency(compPendDev)}</div><div class="text-[10px] text-amber-700">Comp. Anual: ${formatCurrency(tot.compromisoAnual)}</div></div>
               <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200"><div class="text-[10px] text-rose-700">Deuda Flotante (Dev-Gir)</div><div class="font-bold num-col text-rose-800">${deudaFlot}</div><div class="text-[10px] text-rose-700">Girado: ${tot.giradoSinDatos > 0 && tot.giradoConDatos === 0 ? 'No disponible' : formatCurrency(tot.giradoInformado) + (tot.giradoSinDatos > 0 ? ' (parcial)' : '')}</div></div>
             </div>
@@ -6942,7 +7041,7 @@
         window.SIAF_RELEASE.render();
 
         const metaGoal = window.SIAF_CONFIG.MONTH_META[info.corte] ?? 100;
-        const metaLbl = document.getElementById('meta-lineal-label'); if (metaLbl) metaLbl.textContent = `${metaGoal.toFixed(1)}%`;
+        const metaLbl = document.getElementById('meta-lineal-label'); if (metaLbl) metaLbl.textContent = `${metaGoal.toFixed(2)}%`;
 
         const activeTab=window.state.activeTab||'tab-pivot',analytics=activeTab==='tab-analytics';
         const sim=window.SIAF_SIMULATOR,hasNotes=Boolean(window.state.simulator.notes?.length);

@@ -1,6 +1,16 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r31, Fase 26B.2: plantillas y fórmulas personalizadas.** Base R30; según capturas del usuario, PR #20, validación #63 y despliegue Pages #22 exitosos, encabezado R30 visible. R31 pendiente de aceptación y publicación.
+Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r32, Fase 26B.3: alertas inteligentes y priorización.** Base R31 publicada según capturas del usuario: PR #21, validación #66 y Pages #23, encabezado R31 visible. R32 pendiente de aceptación y publicación.
+
+## Fase 26B.3 — Priorización presupuestal y precisión
+
+- Porcentajes y brechas a dos decimales en reportes y KPIs, semáforos, etiquetas de corte, informes y formato numérico OOXML compartido. Cálculos, umbrales, importes y N/D intactos; una cifra redondeada puede coincidir con un umbral aunque su valor completo esté antes o después.
+- En Alertas (Analítica y cierre), bandeja por meta/rubro. Reutiliza reglas, criterios y evidencia anteriores. Categorías Calidad y consistencia (datos faltantes, negativos, jerarquía) y Gestión de ejecución (rezago, saldos de fases, RO, inactividad). Orden: mayor gravedad, mayor importe de alerta principal de esa gravedad, meta/rubro/regla. Filtro de categoría y prioridad máxima, paginación, frecuencias y enlace al detalle clásico de todas las alertas del grupo.
+- Evidencia deduplicada por índice de registro del reporte real, unión de filas entre categorías; no suma importes de alertas. PIM y saldo positivo PIM − devengado de filas señaladas son contexto, no deuda, pérdida, disponibilidad ni reversión. N/D si no hay filas o cobertura válida completa; saldo positivo por fila, sin compensar exceso. Coordinación y acciones sugeridas, no calificación normativa.
+- Excel completo de siete hojas (Resumen, Prioridades, Reglas_detectadas, Cobertura, Alertas, Evidencia, Criterios). Conserva exportador clásico, exporta todas las categorías y prioridades sin filtro de pantalla, soles numéricos, sin código ejecutable. Bandeja bloqueada para demostración/ámbito/periodo inválidos; exportación bloqueada en solo lectura o respaldo.
+- Sin cambios en importación, reglas del motor, dependencias, almacenamiento, respaldo schema 2 ni datos reales/simulados. 25 suites sintéticas, comprobación estructural OOXML y comparación R31/R32 con XLS históricos privados (816 filas de gasto, 8 fases, 3 contadores y alertas/evidencias intactas; ingresos BIFF8). Prueba visual Chrome/Excel de escritorio pendiente. Consultar GUIA_PRUEBAS_R32.md. No publicar datos ni respaldos.
+
+## Historial — R31 y anteriores
 
 ## Fase 26B.2 — Biblioteca de plantillas y fórmulas
 

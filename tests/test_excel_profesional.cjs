@@ -30,7 +30,7 @@ assert.match(s,/r="D7" s="6"><v>0\.819234567/);assert.match(s,/r="E7" s="4"\/>/)
 assert.match(s,/=SUM\(A1:A3\) &amp; &lt;texto&gt;/);assert.doesNotMatch(s,/<f[ >]/);
 assert.match(s,/r="G7" s="5"><v>2\.75/);assert.match(s,/r="H7" s="7"><v>1/);assert.match(s,/r="B9" s="13"><v>12345678\.91/);
 assert.match(s,/Fuente|fuente: 00/);assert.match(s,/Moneda: soles \(S\/\)/);
-assert.match(files['xl/styles.xml'],/formatCode="0\.0%/);assert.match(files['xl/styles.xml'],/\[Red\]/);
+assert.match(files['xl/styles.xml'],/formatCode="0\.00%/);assert.match(files['xl/styles.xml'],/\[Red\]/);
 assert.match(s,/orientation="landscape"/);
 assert.throws(()=>e.build([{name:'A',rows:[{X:Infinity}]}],ctx),/no finito/);assert.throws(()=>e.build([{name:'A',rows:[]},{name:'a',rows:[]}],ctx),/repetido/);
 w.state.readonly=true;assert.equal(e.save(specs,'prueba.xlsx',ctx),false);assert.deepEqual(errors,[]);
