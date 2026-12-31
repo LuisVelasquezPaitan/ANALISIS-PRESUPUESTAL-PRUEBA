@@ -1,6 +1,16 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r30, Fase 26B.1: constructor avanzado de reportes personalizados.** Base local R29; según capturas del usuario, la validación del PR R29 terminó con dos checks exitosos y la interfaz R29 fue visible. R30 no publicada.
+Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r31, Fase 26B.2: plantillas y fórmulas personalizadas.** Base R30; según capturas del usuario, PR #20, validación #63 y despliegue Pages #22 exitosos, encabezado R30 visible. R31 pendiente de aceptación y publicación.
+
+## Fase 26B.2 — Biblioteca de plantillas y fórmulas
+
+- 30 diseños preconfigurados, categorías Gerencia, Centros de costo, Fuentes y rubros, Genéricas, Inversiones, Control financiero y Períodos. Aplicación confirmada en el constructor R30, con período ajustado al corte y filtros expresos: un código ausente no se reemplaza por todos. No modifica ni atribuye datos del archivo.
+- Hasta 12 fórmulas por configuración: suma, diferencia, razón porcentual, razón en veces y variación porcentual entre dos indicadores monetarios estándar (incluye saldos compatibles). Cálculo por grupo sobre importes agregados en céntimos, cobertura simultánea de las fases requeridas, denominador positivo y N/D cuando no corresponde. Sin expresiones ejecutables, constantes, anidamiento o semáforo personalizado. Se preserva modo período y reconciliación mensual.
+- Mis favoritos: hasta 24 configuraciones por pliego/UE/ejercicio en almacenamiento local, guardar/actualizar/abrir/eliminar con confirmación cuando se reemplaza o elimina. Escritura verificada mediante SIAF_SETTINGS. No se incorporan al respaldo general ni se sincronizan; exportar cada favorito en JSON privado. Solo lectura mantiene consulta y bloquea cambios persistentes y edición de fórmulas.
+- JSON del constructor esquema 2, acepta configuraciones R30 de esquema 1, mismo ámbito; R30 no abre los JSON nuevos. No guarda importes ni registros. Excel añade hoja Formulas cuando se selecciona una fórmula: definición textual, unidad, cobertura conjunta y período. Valores numéricos precomputados, no celdas ejecutables. El exportador acepta lista explícita de columnas de semáforo del constructor; otros reportes mantienen su criterio previo.
+- Sin cambios al motor clásico, dependencias, IndexedDB ni esquema del respaldo general. Se conserva el límite de grupos, cobertura, paginación y exportador compartido. Validación local: 24 suites sintéticas, contraste R30/R31 sobre XLS históricos privados de gastos (816 filas, ocho fases, tres contadores y seis pestañas) e ingresos (lector BIFF8, ámbito y agregados), CSV/JSON ficticios y XLSX comprobado estructuralmente. Dado que no se dispone de Chromium nativo funcional, quedan pendientes la aceptación visual en Chrome/Edge y Excel de escritorio. Guía de aceptación: GUIA_PRUEBAS_R31.md. Ejecutar `node tests/validar-publicacion.cjs` antes del PR. No publicar datos, archivos de prueba ni respaldos.
+
+## Historial — R30 y anteriores
 
 ## Fase 26B.1 — Constructor avanzado de reportes personalizados
 
@@ -10,7 +20,7 @@ Herramienta local de análisis y seguimiento del presupuesto público. **Candida
 - Gráfico de primer nivel, paginación de 100, límite de 20 000 grupos y 180 000 filas potenciales de cobertura de exportación. Excel numérico con encabezado contextual, Reporte (grupos finales), Jerarquia opcional, Cobertura, Criterios. Subtotales no aditivos entre hojas. Totales fijos. No se cambia el exportador compartido.
 - Configuración JSON versionada con validación estricta y ámbito pliego/UE/ejercicio; importación y exportación manual, sin datos de importes, no integra respaldo general ni almacenamiento automático. Solo lectura permite consulta, no guardar/importar/exportar. Demostración marcada, exportación financiera bloqueada. Modelos no oficiales.
 - Validación: 23 suites sintéticas, DOM e IndexedDB simulados; contraste privado en XLS de gastos histórico de 816 filas (8 fases, 3 contadores, seis pestañas), y lector BIFF8 de ingresos R29/R30 idénticos. Constructor coincide por 8 fases y preserva 816 filas en cuatro niveles. XLSX ficticio inspeccionado estructuralmente con openpyxl. No se verificó Chromium nativo ni Excel de escritorio. Probar localmente con GUIA_PRUEBAS_R30.md antes de publicar.
-- Se mantiene esquema de respaldo 2, identificación revision-30 en nuevos respaldos, claves y motores heredados. Las columnas personalizadas son métricas, no pivote de otra dimensión. Biblioteca de plantillas y fórmulas editables se mantienen para R31.
+- Se mantiene esquema de respaldo 2, identificación revision-30 en nuevos respaldos, claves y motores heredados. Las columnas personalizadas son métricas, no pivote de otra dimensión. Biblioteca de plantillas y fórmulas editables se incorporan en R31.
 
 ## Historial de fases anteriores
 

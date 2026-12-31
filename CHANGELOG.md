@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## v4.9.9.3-r31 — Candidata Fase 26B.2
+- 30 plantillas presupuestales organizadas por categoría; aplicación confirmada sin alterar el reporte real.
+- Fórmulas controladas de dos operandos, cinco operaciones y máximo 12 definiciones; cobertura conjunta, unidades explícitas y N/D. Hoja Formulas en Excel, resultados no ejecutables y semáforo restringido a avances estándar.
+- Favoritos locales aislados por ámbito, máximo 24, fuera del respaldo general. Esquema 2 del constructor compatible con lectura de JSON R30; motor clásico y esquema de respaldo general conservados.
+- Nueva suite de validación R31 más las 23 anteriores; pendiente aceptación visual y publicación.
+
 ## v4.9.9.3-r30 — Candidata Fase 26B.1
 - Constructor independiente sobre reporte real: 4 niveles, indicadores ordenables, 2 filtros y búsqueda, 3 presentaciones, subtotales, gráfico y paginación.
 - Períodos y flujos mensuales condicionados a cobertura y conciliación; PIA/PIM anuales al corte, ratios agregados, N/D, semáforo solo acumulado.
