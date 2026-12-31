@@ -6,7 +6,7 @@
   <!-- Contención parcial: no equivale a aislamiento de scripts CDN ni autenticación. -->
   <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; img-src 'self' data: blob:; frame-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 32 (Fase 26B.3) · Alertas inteligentes y priorización</title>
+  <title>SIAF-Analítica Pro v4.9.9.3 — Revisión 33 (Fase 26C.1) · Arquitectura, seguridad y rendimiento</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -250,7 +250,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-base lg:text-lg font-bold tracking-tight">SIAF-Analítica <span class="text-emerald-400">Pro</span></h1>
-            <span class="release-tag">v4.9.9.3 · Revisión 32 (Fase 26B.3) · Alertas inteligentes y priorización</span>
+            <span class="release-tag">v4.9.9.3 · Revisión 33 (Fase 26C.1) · Arquitectura, seguridad y rendimiento</span>
             <span id="db-status-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">IndexedDB Sync</span>
           </div>
           <p class="text-[11px] text-slate-400">Sistema Integrado de Análisis Presupuestal · Multi-entidad y multi-ejercicio</p>
@@ -499,6 +499,7 @@
 
   <div id="settings-storage-status" class="hidden mx-4 lg:mx-6 mt-3 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold" role="status" aria-live="polite"><span id="settings-storage-message"></span> <button id="settings-storage-recovery" class="hidden underline ml-2" data-export-action="true">Descargar cambios no guardados (JSON privado)</button></div>
   <div id="release-context-warning" class="hidden mx-4 lg:mx-6 mt-3 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold" role="status" aria-live="polite"></div>
+  <div id="runtime-external-warning" class="hidden mx-4 lg:mx-6 mt-3 p-3 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold" role="status" aria-live="polite"></div>
   <!-- CONTENIDO PRINCIPAL -->
   <main class="flex-1 px-4 lg:px-6 py-4">
     <div class="app-shell main-shell space-y-5">
@@ -509,10 +510,19 @@
           <summary class="font-bold text-sm cursor-pointer">Ámbitos y apertura fiscal · Consolidación por pliego</summary>
           <div id="scope-hub-panel" class="mt-3 space-y-3"></div>
         </details>
-        <details class="bg-white border border-slate-200 rounded-2xl p-4 text-xs space-y-2">
+        <details id="runtime-card" class="bg-white border border-slate-200 rounded-2xl p-4 text-xs space-y-2">
           <summary class="font-bold text-slate-800 cursor-pointer">Estado técnico y compatibilidad</summary>
           <p class="text-slate-600">Comprueba APIs disponibles en este navegador, no la autenticidad de los datos ni la exactitud de un reporte. El XLS SIAF compatible puede leerse mediante el parser nativo.</p>
           <button id="btn-runtime-check" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">Volver a comprobar</button>
+          <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+            <h3 class="font-bold text-slate-800">Diagnóstico operativo</h3>
+            <div id="runtime-operational" class="space-y-1" aria-live="polite">Pendiente de comprobación.</div>
+            <div class="flex flex-wrap gap-2">
+              <button id="runtime-export" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">Descargar diagnóstico técnico (.json)</button>
+              <button id="runtime-refresh-history" type="button" class="px-3 py-1.5 rounded-lg border border-slate-300 font-semibold">Actualizar historial local</button>
+            </div>
+            <p class="text-slate-500">Tiempos del trabajo JavaScript (no de pintado). Diagnóstico técnico en memoria, sin envío automático: incluye recuentos, no importes, nombres de archivos, claves personales ni partidas. La cuota es estimada por origen; no garantiza espacio disponible. Solo lectura y protección local son controles preventivos, no autenticación. Use una sola pestaña para editar.</p>
+          </div>
           <ul id="runtime-check-results" class="space-y-1" aria-live="polite"><li>Pendiente de comprobación.</li></ul>
           <p class="text-slate-500">El acceso a IndexedDB se verifica mediante lectura. Abra, exporte y restaure un respaldo de prueba para comprobar la persistencia en su navegador. Los datos se procesan localmente; algunas bibliotecas se descargan de CDN.</p>
         </details>
@@ -1063,9 +1073,10 @@
     window.SIAF_CONFIG = {
       APP_NAME: 'SIAF-Analítica Pro',
       VERSION: '4.9.9',
-      RELEASE_REVISION: '4.9.9-revision-32',
+      RELEASE_REVISION: '4.9.9-revision-33',
       DB_NAME: 'SIAF_Analitica_Pro_DB_v38',
       DB_VERSION: 1,
+      MAX_SNAPSHOTS: 250,
       STORE_SNAPSHOTS: 'snapshots',
       MONTH_META: { '01': 8.33, '02': 16.67, '03': 25.0, '04': 33.33, '05': 41.67, '06': 50.0, '07': 58.33, '08': 66.67, '09': 75.0, '10': 83.33, '11': 91.67, '12': 100.0 },
       MONTH_NAMES: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Set', 'Oct', 'Nov', 'Dic'],
@@ -1455,6 +1466,63 @@
       URL.revokeObjectURL(url);
     }
 
+    // R33: coordinación operativa y métricas de sesión, sin persistir información presupuestal.
+    window.SIAF_RUNTIME = (() => {
+      const labels=Object.freeze({refresh:'Actualización de vista',import:'Lectura y validación de gasto',archive:'Archivado manual'});
+      const auditKeys=Object.freeze({ZERO_DEV:'zeroDev',CUELLO_LOG:'cuelloLog',CUELLO_CONT:'cuelloCont',CUELLO_CONF:'cuelloConf',DEUDA_FLOT:'deudaFlot',INCONS:'incons'});
+      const samples={};let sequence=0,settingsChanged=false,historyChanged=false,channel=null,bound=false,diagnosticEpoch=0,lastDiagnostic=null;
+      const clock=()=>typeof window.performance?.now==='function'?window.performance.now():Date.now();
+      function record(kind,start,rows,outcome='completado'){
+        if(!Object.hasOwn(labels,kind))return;
+        const elapsed=Math.max(0,clock()-start),prev=samples[kind]||{count:0,maxMs:0};
+        const ms=Math.round(elapsed*100)/100;
+        samples[kind]={count:prev.count+1,lastMs:ms,maxMs:Math.max(prev.maxMs,ms),rows:Number.isSafeInteger(rows)&&rows>=0?rows:0,outcome:['completado','fallido','cancelado'].includes(outcome)?outcome:'completado'};
+      }
+      // A single pass over the already dimension-filtered rows; no persistent cache.
+      function audit(rows,filter,flags){
+        const counts={zeroDev:0,cuelloLog:0,cuelloCont:0,cuelloConf:0,deudaFlot:0,incons:0};
+        const keys=Object.keys(counts),key=Object.hasOwn(auditKeys,filter)?auditKeys[filter]:null,result=filter==='ALL'?rows:[];
+        for(const r of rows){const f=flags(r);for(const k of keys)if(f[k])counts[k]++;if(key&&f[key])result.push(r);}
+        return {counts,rows:result};
+      }
+      function warning(){
+        const e=document.getElementById('runtime-external-warning');if(!e)return;
+        e.classList.toggle('hidden',!settingsChanged&&!historyChanged);
+        e.textContent=(settingsChanged?'Otra pestaña modificó configuraciones locales. No se ha reemplazado su reporte activo. Guarde una copia privada, cierre las otras pestañas y vuelva a abrir la sesión antes de seguir editando. ':'')+(historyChanged?'Otra pestaña cambió el historial. Actualícelo en Carga y cortes → Estado técnico y compatibilidad antes de usar cortes archivados.':'');
+      }
+      function external(kind){sequence++;if(kind==='history'){historyChanged=true;if(window.state)window.state.scopeHistoryAvailable=false;}else settingsChanged=true;warning();}
+      function storageEvent(e){
+        if(e.storageArea&&e.storageArea!==window.localStorage)return;
+        if(e.key===null){external('settings');return;}
+        if(e.oldValue===e.newValue||['siaf_session_prefs_v46','siaf_theme'].includes(e.key))return;
+        if(window.SIAF_BACKUP?.allowedKey(e.key)||/^siaf_builder_favorites_v1(?:__|$)/.test(e.key)||e.key==='siaf_security_cfg_v1')external('settings');
+      }
+      function bind(){
+        if(bound)return;bound=true;
+        window.addEventListener('storage',storageEvent);
+        try{if(typeof window.BroadcastChannel==='function'){channel=new window.BroadcastChannel('siaf_history_change_v1');channel.onmessage=e=>{if(e.data==='history-changed')external('history');};}}catch(_){channel=null;}
+      }
+      function notifyHistory(){try{channel?.postMessage('history-changed');}catch(_){}}
+      function acknowledgeHistory(observed){if(observed===sequence){historyChanged=false;warning();}}
+      function snapshot(){return {revision:window.SIAF_CONFIG.RELEASE_REVISION,format:'siaf-diagnostico-tecnico-v1',activeRows:window.state?.rawRows?.length||0,filteredRows:window.state?.filteredRows?.length||0,readonly:Boolean(window.state?.readonly),busy:Boolean(window.state?.backupBusy),externalSettings:settingsChanged,externalHistory:historyChanged,historyNotifications:!!channel,pendingSettings:Boolean(window.SIAF_SETTINGS?.hasPending()),secureContext:!!window.isSecureContext,metrics:JSON.parse(JSON.stringify(samples))};}
+      async function inspect(){
+        const epoch=++diagnosticEpoch;let count=null,usage=null,quota=null;
+        try{count=await window.SIAF_STORAGE.countSnapshots();}catch(_){}
+        try{const est=await window.navigator?.storage?.estimate?.();if(Number.isFinite(est?.usage)&&est.usage>=0)usage=est.usage;if(Number.isFinite(est?.quota)&&est.quota>0)quota=est.quota;}catch(_){}
+        if(epoch!==diagnosticEpoch)return null;
+        lastDiagnostic={...snapshot(),historyCount:count,historyLimit:window.SIAF_CONFIG.MAX_SNAPSHOTS,usageBytes:usage,quotaBytes:quota};
+        const el=document.getElementById('runtime-operational');if(el){
+          const mib=x=>x===null?'N/D':(x/1048576).toFixed(2)+' MiB';
+          const lines=['Registros activos / filtrados: '+lastDiagnostic.activeRows+' / '+lastDiagnostic.filteredRows,'Historial: '+(count===null?'N/D':count)+' / '+lastDiagnostic.historyLimit+' cortes (lectura sin cargar el detalle)','Almacenamiento del origen: '+mib(usage)+' utilizado / '+mib(quota)+' cuota estimada','Contexto seguro: '+(lastDiagnostic.secureContext?'sí':'no detectado')+' · Aviso entre pestañas para historial: '+(channel?'disponible':'no disponible')+' · Modo: '+(lastDiagnostic.readonly?'solo lectura':'edición local'),'Configuraciones pendientes: '+(lastDiagnostic.pendingSettings?'sí, revise el aviso':'no detectadas')+' · Cambios externos: '+(settingsChanged||historyChanged?'detectados':'no detectados')];
+          for(const [kind,m] of Object.entries(lastDiagnostic.metrics))lines.push(labels[kind]+': último '+m.lastMs.toFixed(2)+' ms · máximo '+m.maxMs.toFixed(2)+' ms · '+m.count+' operaciones · '+m.rows+' registros · '+m.outcome);
+          el.textContent='';for(const line of lines){const item=document.createElement('div');item.textContent=line;el.appendChild(item);}
+        }
+        return lastDiagnostic;
+      }
+      async function exportDiagnostic(){const d=await inspect();if(d)downloadJsonFile(d,'SIAF_Diagnostico_R33.json');}
+      return {clock,record,audit,bind,notifyHistory,acknowledgeHistory,sequence:()=>sequence,historyStale:()=>historyChanged,snapshot,inspect,exportDiagnostic};
+    })();
+
     window.SIAF_STORAGE = (() => {
       const { DB_NAME, DB_VERSION, STORE_SNAPSHOTS } = window.SIAF_CONFIG;
       let db=null,opening=null;
@@ -1485,13 +1553,32 @@
           try{value=action(tx.objectStore(STORE_SNAPSHOTS));}catch(e){try{tx.abort();}catch(_){}reject(e);}
         });
       }
+      async function insertLimited(snaps,value){
+        const d=await openDB(),limit=window.SIAF_CONFIG.MAX_SNAPSHOTS??250;
+        const committed=await new Promise((resolve,reject)=>{
+          const tx=d.transaction(STORE_SNAPSHOTS,'readwrite'),store=tx.objectStore(STORE_SNAPSHOTS);let failure=null;
+          tx.oncomplete=()=>resolve(value);
+          tx.onabort=()=>reject(failure||tx.error||Error('Transacción de almacenamiento cancelada.'));
+          tx.onerror=()=>{};
+          const abortWith=e=>{failure=e;try{tx.abort();}catch(_){reject(e);}};
+          try{
+            const counted=store.count();
+            counted.onsuccess=()=>{
+              if(!Number.isSafeInteger(counted.result)||counted.result<0||counted.result+snaps.length>limit){abortWith(Error('Límite de '+limit+' cortes alcanzado; conserve una copia cifrada y revise el historial.'));return;}
+              try{for(const snap of snaps)store.add(snap);}catch(e){abortWith(e);}
+            };
+            counted.onerror=()=>abortWith(counted.error||Error('No se pudo comprobar el límite de cortes.'));
+          }catch(e){abortWith(e);}
+        });
+        window.SIAF_RUNTIME?.notifyHistory();return committed;
+      }
       async function saveSnapshot(snap) {
-        const d=await openDB(),rec={...snap,id:snap.id||'snap_'+Date.now()+'_'+Math.random().toString(36).slice(2,10),createdAt:snap.createdAt||new Date().toISOString()};
-        return transactionDone(d,store=>{store.add(rec);return rec;});
+        const rec={...snap,id:snap.id||'snap_'+Date.now()+'_'+Math.random().toString(36).slice(2,10),createdAt:snap.createdAt||new Date().toISOString()};
+        return insertLimited([rec],rec);
       }
       async function addSnapshotsAtomic(snaps) {
         if(!snaps.length)return;
-        const d=await openDB();return transactionDone(d,store=>{for(const snap of snaps)store.add(snap);return snaps.length;});
+        return insertLimited(snaps,snaps.length);
       }
       async function countSnapshots(){
         const d=await openDB();
@@ -1506,12 +1593,13 @@
         return new Promise((resolve, reject) => {
           const tx = d.transaction(STORE_SNAPSHOTS, 'readonly');
           const req = tx.objectStore(STORE_SNAPSHOTS).getAll();
-          req.onsuccess = () => resolve((req.result || []).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+          tx.oncomplete = () => resolve((req.result || []).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+          tx.onabort = () => reject(tx.error||Error('Lectura del historial cancelada.'));
           req.onerror = (e) => reject(e.target.error);
         });
       }
       async function deleteSnapshot(id) {
-        const d=await openDB();return transactionDone(d,store=>{store.delete(id);});
+        const d=await openDB();await transactionDone(d,store=>{store.delete(id);});window.SIAF_RUNTIME?.notifyHistory();
       }
       return {saveSnapshot,listSnapshots,countSnapshots,deleteSnapshot,addSnapshotsAtomic};
     })();
@@ -6411,7 +6499,7 @@
 
     window.SIAF_BACKUP = (() => {
       const APP='SIAF-Analitica-Pro', FORMAT='siaf-backup', SCHEMA=2, ITER=600000;
-      const MAX_TEXT=48*1024*1024, MAX_FILE=72*1024*1024, MAX_ROWS=150000, MAX_SNAPS=250;
+      const MAX_TEXT=48*1024*1024, MAX_FILE=72*1024*1024, MAX_ROWS=150000, MAX_SNAPS=window.SIAF_CONFIG?.MAX_SNAPSHOTS??250;
       const allowedBases=['siaf_report_config_v1','siaf_income_data_v1','siaf_simulator_notes_v1','siaf_cost_centers_v41'];
       const globals=['siaf_pivot_presets_v1','siaf_session_prefs_v46','siaf_theme'];
       const numericFields=['pia','pim','certificado','compromisoAnual','compromiso','devengado','girado','pagado'];
@@ -6640,8 +6728,8 @@
           if(plan.adds.length)await repo.addSnapshotsAtomic(plan.adds);
         }catch(e){
           let rollbackError=false;
-          for(const k of written.reverse())try{const prior=before.get(k);if(prior===null)ls.removeItem(k);else ls.setItem(k,prior);}catch(_){rollbackError=true;}
-          if(rollbackError)err('Falló la restauración y el navegador no permitió revertir toda la configuración. Conserve su copia y revise el almacenamiento.');
+          for(const k of written.reverse())try{if(ls.getItem(k)!==values[k]){rollbackError=true;continue;}const prior=before.get(k);if(prior===null)ls.removeItem(k);else ls.setItem(k,prior);}catch(_){rollbackError=true;}
+          if(rollbackError)err('Falló la restauración y no se revirtió toda la configuración (cambio concurrente o fallo del navegador). No se sobrescribieron valores que ya habían cambiado. Conserve su copia y revise el almacenamiento.');
           err('Restauración cancelada; no se incorporaron cortes y se revirtieron los cambios de configuración: '+e.message);
         }
         return {payload:valid,...plan};
@@ -6856,19 +6944,13 @@
         window.SIAF_CC.load();loadReportConfig();window.SIAF_SIMULATOR.loadNotes();
         window.SIAF_SIMULATOR.setPaused(Boolean(window.state.simulator.notes.length));
         renderFilterOptions();
-        refreshAllModules();
         switchTab('tab-pivot');
         window.SIAF_TOAST?.(`Reporte cargado (${allRecords.length} registros)`, 'success');
       }
 
-      function updateAuditCounts(baseRows) {
-        let zero = 0, log = 0, cont = 0, conf = 0, deuda = 0, incons = 0;
-        for (const r of baseRows) {
-          const f = window.SIAF_ANALYTICS.getAuditFlags(r);
-          if (f.zeroDev) zero++; if (f.cuelloLog) log++; if (f.cuelloCont) cont++; if (f.cuelloConf) conf++; if (f.deudaFlot) deuda++; if (f.incons) incons++;
-        }
+      function updateAuditCounts(baseRows,counts) {
         const setC = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
-        setC('cnt-audit-all', baseRows.length); setC('cnt-audit-zero', zero); setC('cnt-audit-log', log); setC('cnt-audit-cont', cont); setC('cnt-audit-conf', conf); setC('cnt-audit-deuda', deuda); setC('cnt-audit-incons', incons);
+        setC('cnt-audit-all', baseRows.length); setC('cnt-audit-zero', counts.zeroDev); setC('cnt-audit-log', counts.cuelloLog); setC('cnt-audit-cont', counts.cuelloCont); setC('cnt-audit-conf', counts.cuelloConf); setC('cnt-audit-deuda', counts.deudaFlot); setC('cnt-audit-incons', counts.incons);
       }
 
       function updateAuditSummaryBox(effectiveRows = []) {
@@ -6905,8 +6987,9 @@
           if (semSemaphore !== 'ALL' && getSemaphoreLevel(window.SIAF_UTILS.ratio(r.devengadoDisponible===false?null:window.SIAF_UTILS.strictAmount(r.devengado),r.pimDisponible===false?null:window.SIAF_UTILS.strictAmount(r.pim))) !== semSemaphore) return false;
           return true;
         });
-        updateAuditCounts(dropdownFiltered);
-        const result = audit === 'ALL' ? dropdownFiltered : dropdownFiltered.filter(r => { const f = window.SIAF_ANALYTICS.getAuditFlags(r); return (audit === 'ZERO_DEV' && f.zeroDev) || (audit === 'CUELLO_LOG' && f.cuelloLog) || (audit === 'CUELLO_CONT' && f.cuelloCont) || (audit === 'CUELLO_CONF' && f.cuelloConf) || (audit === 'DEUDA_FLOT' && f.deudaFlot) || (audit === 'INCONS' && f.incons); });
+        const evaluated=window.SIAF_RUNTIME.audit(dropdownFiltered,audit,window.SIAF_ANALYTICS.getAuditFlags);
+        updateAuditCounts(dropdownFiltered,evaluated.counts);
+        const result=evaluated.rows;
         updateAuditSummaryBox(result);
         return result;
       }
@@ -6930,24 +7013,24 @@
         el.innerHTML = `<div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-1"><div class="flex justify-between font-semibold"><span>${escapeHtml(d.lastFileName)} (${escapeHtml(d.lastFileType)})</span><span class="text-blue-700">${Number(d.validRecords)||0} registros válidos</span></div><div class="text-slate-600">Campos detectados: ${escapeHtml(Object.keys(d.detectedColumns || {}).filter(k => !k.startsWith('monthly')).join(', ')) || 'auto'}</div>${(d.warnings || []).map(w => `<div class="text-amber-900 bg-amber-100/80 p-1.5 rounded border border-amber-200">${escapeHtml(w)}</div>`).join('')}</div>`;
       }
 
-      function renderActiveSessionTable(rows) {
+      function renderActiveSessionTable(rows,t) {
         const tbody = document.getElementById('active-session-tbody'), badge = document.getElementById('badge-count-upload');
         if (badge) badge.textContent = String(rows.length);
         if (!tbody) return;
         if (!rows.length) { tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">No hay reporte cargado. Suba manualmente su archivo SIAF / MEF o pulse "Cargar Datos de Ejemplo".</td></tr>`; return; }
-        const t = window.SIAF_ANALYTICS.computeTotals(rows), av=window.SIAF_UTILS.pct(window.SIAF_UTILS.ratio(t.coverage.devengado.value,t.coverage.pim.value)), info = window.state.entityInfo, d = window.state.diagnostics;
+        const av=window.SIAF_UTILS.pct(window.SIAF_UTILS.ratio(t.coverage.devengado.value,t.coverage.pim.value)), info = window.state.entityInfo, d = window.state.diagnostics;
         tbody.innerHTML = `<tr class="hover:bg-slate-50"><td class="px-3 py-2.5 font-semibold text-slate-900">${escapeHtml(d.lastFileName || 'Sesión activa')} <span class="text-[11px] font-normal text-slate-500">(${escapeHtml(d.lastFileType || 'DATOS')})</span></td><td class="px-3 py-2.5 text-slate-700">${escapeHtml(info.pliego || 'Sin pliego')} · Corte ${escapeHtml(info.corte || '12')}/${escapeHtml(info.anio || '2026')}</td><td class="px-3 py-2.5 num-col">${rows.length}</td><td class="px-3 py-2.5 num-col font-semibold">${formatCurrency(t.pim)}</td><td class="px-3 py-2.5 num-col text-emerald-700 font-semibold">${formatCurrency(t.devengado)}</td><td class="px-3 py-2.5 num-col text-blue-700 font-bold">${av}</td></tr>`;
       }
 
       let snapshotsEpoch=0;
       async function renderSnapshotsList() {
-        const epoch=++snapshotsEpoch;
+        const epoch=++snapshotsEpoch,observed=window.SIAF_RUNTIME.sequence();
         const tbody = document.getElementById('snapshots-tbody'), baseLabel = document.getElementById('base-snapshot-name');
         if (!tbody) return;
         try {
           const snaps = await window.SIAF_STORAGE.listSnapshots();
           if(epoch!==snapshotsEpoch)return;
-          window.state.snapshots = snaps;window.state.scopeHistoryAvailable=true;
+          window.state.snapshots = snaps;window.SIAF_RUNTIME.acknowledgeHistory(observed);window.state.scopeHistoryAvailable=!window.SIAF_RUNTIME.historyStale();
           if(window.state.activeTab==='tab-upload')window.SIAF_SCOPE_HUB.render();
           if(window.state.activeTab==='tab-analytics'){window.SIAF_MULTIYEAR?.render();window.SIAF_INTEGRATED?.render();}
           const baseSnap = snaps.find(s => s.id === window.state.baseSnapshotId);
@@ -7028,9 +7111,11 @@
       function syncScopeLock(){
         const locked=window.state.readonly||window.state.rawRows.length>0;
         for(const id of ['ctx-pliego','ctx-ue','ctx-anio']){const e=document.getElementById(id);if(e){e.disabled=locked;e.title=window.state.rawRows.length?'Ámbito del reporte activo; use Nuevo ámbito / ejercicio para cambiar.':'';}}
-        const b=document.getElementById('btn-new-scope');if(b)b.disabled=window.state.readonly||window.state.backupBusy;
+        for(const id of ['btn-new-scope','btn-save-snapshot']){const b=document.getElementById(id);if(b)b.disabled=window.state.readonly||window.state.backupBusy;}
       }
       function refreshAllModules(forceTab=false) {
+        const measured=window.SIAF_RUNTIME.clock();let outcome='fallido';
+        try{
         searchRefresh.cancel();syncScopeLock();
         const info = window.state.entityInfo;
         info.pliego = document.getElementById('ctx-pliego')?.value || '';
@@ -7058,7 +7143,7 @@
         }else{
           setText('kpi-pia', formatCurrency(v('pia'))); setText('kpi-pim', formatCurrency(v('pim'))); setText('kpi-var-pia', varPia===null?'N/D':(varPia>=0?'+':'')+u.pct(varPia));
           setText('kpi-certificado', formatCurrency(v('certificado'))); setText('kpi-pct-cert', u.pct(pctCert)); setText('kpi-saldo-cert', formatCurrency(u.moneyDiff(v('pim'),v('certificado'))));
-          setText('kpi-comp-anual', formatCurrency(v('compromisoAnual'))); setText('kpi-pct-comp', u.pct(pctComp)); setText('kpi-comp-mens', window.SIAF_ANALYTICS.formatCoverage(window.SIAF_ANALYTICS.phaseSummary(rows,'compromiso'),formatCurrency));
+          setText('kpi-comp-anual', formatCurrency(v('compromisoAnual'))); setText('kpi-pct-comp', u.pct(pctComp)); setText('kpi-comp-mens', window.SIAF_ANALYTICS.formatCoverage(t.coverage.compromiso,formatCurrency));
           setText('kpi-devengado', formatCurrency(v('devengado'))); setText('kpi-pct-dev', u.pct(pctDev)); setText('kpi-saldo-dev', formatCurrency(u.moneyDiff(v('pim'),v('devengado'))));
           setText('kpi-riesgo-ro', window.SIAF_ANALYTICS.formatRiskRO(t)); setText('kpi-pct-ro', u.pct(pctRO)+' avance RO'); setText('kpi-deuda-flotante', window.SIAF_ANALYTICS.formatFloatingDebt(t));
           setText('ctx-avance-top', u.pct(pctDev)); setText('ctx-brecha-top', 'Brecha: '+u.pp(brecha));
@@ -7066,7 +7151,7 @@
 
         setText('badge-count-upload',String(rows.length));
         setText('badge-count-inv',String(rows.filter(window.SIAF_INVESTMENTS.isProject).length));
-        if(activeTab==='tab-upload')try {renderDiagnosticsPanel();renderActiveSessionTable(rows);window.SIAF_PIVOT.renderExecutive13ColTable('fuente-summary-container', rows, 'fuente', 'label_asc', 'FTE FTO');} catch (e) {console.error(e);}
+        if(activeTab==='tab-upload')try {renderDiagnosticsPanel();renderActiveSessionTable(rows,t);window.SIAF_PIVOT.renderExecutive13ColTable('fuente-summary-container', rows, 'fuente', 'label_asc', 'FTE FTO');} catch (e) {console.error(e);}
 
         if(activeTab==='tab-pivot')try {window.SIAF_REPORT_BUILDER.sync();}catch(e){console.error(e);}
         if(activeTab==='tab-pivot')try {
@@ -7121,6 +7206,8 @@
             });
           }
         } catch (e) { console.error(e); }
+        outcome='completado';
+        }finally{window.SIAF_RUNTIME.record('refresh',measured,window.state.filteredRows?.length||0,outcome);}
       }
 
       const searchRefresh=window.SIAF_BACKUP.debounce(refreshAllModules,180);
@@ -7165,20 +7252,22 @@
       async function handleFilesUpload(files,{explicitMonth=false}={}) {
         if (!files.length||window.state.readonly||window.state.backupBusy) return;
         const epoch=++uploadEpoch;closeUploadValidationModal();
+        const started=window.SIAF_RUNTIME.clock();let outcome='cancelado',measuredRows=0;
         try {
           if(files.some(f=>/^reporte[\s_-]*ingresos?/i.test(String(f.name||''))))throw Error('El archivo identificado como ReporteIngreso no pertenece al importador de gastos. Utilice la pestaña 6. Ingresos.');
           const parser=window.SIAF_PARSERS;parser.checkSelection(files);const results=[];let count=0;
           for(const f of files){const r=await parser.parseFile(f);if(epoch!==uploadEpoch||window.state.readonly||window.state.backupBusy)return;count+=r.records.length;if(count>parser.LIMITS.records)throw Error('Límite preventivo: máximo 150 000 registros por carga.');results.push(r);}
           const payload=window.SIAF_PARSERS.combineImports(results,window.state.rawRows||[]);payload.explicitMonth=explicitMonth;
-          if(epoch===uploadEpoch&&!window.state.readonly&&!window.state.backupBusy)openUploadValidationModal(payload);
-        } catch (err) { if(epoch===uploadEpoch)alert(`Error al procesar archivo: ${err.message}`); }
+          if(epoch===uploadEpoch&&!window.state.readonly&&!window.state.backupBusy){openUploadValidationModal(payload);outcome='completado';measuredRows=count;}
+        } catch (err) { outcome='fallido';if(epoch===uploadEpoch)alert(`Error al procesar archivo: ${err.message}`); }
+        finally{window.SIAF_RUNTIME.record('import',started,measuredRows,outcome);}
       }
 
-      let backupCandidate=null,backupEnvelope=null,backupOperation=false,backupEpoch=0;
+      let backupCandidate=null,backupEnvelope=null,backupOperation=false,backupEpoch=0,backupObserved=0;
       const backupEl=id=>document.getElementById(id);
       const backupStatus=msg=>{const el=backupEl('backup-status');if(el)el.textContent=msg;};
       function busyBackup(flag){
-        backupOperation=Boolean(flag);window.state.backupBusy=backupOperation;window.SIAF_REPORT_BUILDER.locks();if(backupOperation){uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();window.SIAF_INCOME_REPORTS.cancelPending();window.SIAF_REPORT_INBOX.clear('Bandeja descartada durante el respaldo.');}else window.SIAF_REPORT_INBOX.render();
+        backupOperation=Boolean(flag);window.state.backupBusy=backupOperation;syncScopeLock();window.SIAF_REPORT_BUILDER.locks();if(backupOperation){uploadEpoch++;refUploadEpoch++;closeUploadValidationModal();window.SIAF_INCOME_REPORTS.cancelPending();window.SIAF_REPORT_INBOX.clear('Bandeja descartada durante el respaldo.');}else window.SIAF_REPORT_INBOX.render();
         if(window.state.activeTab==='tab-income')window.SIAF_INCOME_REPORTS.render();
         if(window.state.activeTab==='tab-analytics')window.SIAF_INTEGRATED.render(true);
         for(const id of ['backup-plain','backup-encrypted','backup-verify','backup-apply','backup-close','backup-password','backup-confirm-password','backup-import-password','backup-history']){const e=backupEl(id);if(e)e.disabled=backupOperation;}
@@ -7239,13 +7328,14 @@
       }
       async function verifyBackup(){
         if(!backupEnvelope||window.state.readonly||backupOperation)return;
-        backupCandidate=null;backupEl('backup-preview').textContent='';busyBackup(true);backupStatus('Verificando integridad, alcance y registros…');
+        backupCandidate=null;const observed=window.SIAF_RUNTIME.sequence();backupEl('backup-preview').textContent='';busyBackup(true);backupStatus('Verificando integridad, alcance y registros…');
         try{
           const {payload:p,protection}=await window.SIAF_BACKUP.decodeEnvelope(backupEnvelope,backupEl('backup-import-password').value);
           const year=backupEl('ctx-anio');if(year&&!Array.from(year.options).some(o=>o.value===p.entityInfo.anio))throw Error('El año del respaldo no está habilitado en el selector de esta versión.');
           const stored=p.snapshots.length?await window.SIAF_STORAGE.listSnapshots():[];
           const planned=window.SIAF_BACKUP.planSnapshots(p.snapshots,stored);
-          backupCandidate=p;
+          if(observed!==window.SIAF_RUNTIME.sequence())throw Error('Cambió el almacenamiento en otra pestaña; vuelva a validar.');
+          backupCandidate=p;backupObserved=observed;
           const f=n=>Number(n).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
           backupEl('backup-preview').textContent=[
             'Ámbito: '+(p.entityInfo.pliego||'sin pliego')+' / '+(p.entityInfo.ue||'sin UE')+' · '+p.entityInfo.anio+' / '+p.entityInfo.corte,
@@ -7262,6 +7352,7 @@
       }
       async function restoreBackup(){
         if(!backupCandidate||window.state.readonly||backupOperation)return;
+        if(backupObserved!==window.SIAF_RUNTIME.sequence()){backupCandidate=null;backupEl('backup-apply').disabled=true;backupStatus('Otra pestaña modificó almacenamiento después de la validación. Verifique otra vez.');return;}
         if(!confirm('¿Reemplazar el reporte activo y las configuraciones coincidentes, incluidas las programaciones de metas y planes de acción contenidos en el respaldo? Los cortes históricos existentes se conservarán. Los planes y programaciones coincidentes se reemplazan, no se fusionan.'))return;
         busyBackup(true);let committed=false;backupStatus('Restaurando configuraciones y cortes históricos…');
         try{
@@ -7289,7 +7380,11 @@
         window.SIAF_TOAST=window.SIAF_UX.makeNotifier(()=>document.getElementById('toast-container'),tag=>document.createElement(tag),(fn,ms)=>setTimeout(fn,ms));
 
         window.SIAF_UX.bind();
-        document.getElementById('btn-runtime-check')?.addEventListener('click',()=>window.SIAF_RELEASE.checkRuntime());
+        window.SIAF_RUNTIME.bind();
+        document.getElementById('runtime-card')?.addEventListener('toggle',()=>{if(document.getElementById('runtime-card').open)window.SIAF_RUNTIME.inspect();});
+        document.getElementById('btn-runtime-check')?.addEventListener('click',async()=>{await window.SIAF_RELEASE.checkRuntime();await window.SIAF_RUNTIME.inspect();});
+        document.getElementById('runtime-export')?.addEventListener('click',()=>window.SIAF_RUNTIME.exportDiagnostic());
+        document.getElementById('runtime-refresh-history')?.addEventListener('click',async()=>{if(window.state.backupBusy)return;await renderSnapshotsList();await window.SIAF_RUNTIME.inspect();});
         document.querySelectorAll('[data-tab-btn]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tabBtn)));
         document.querySelectorAll('[data-pivot-mode]').forEach(btn => btn.addEventListener('click', () => { window.state.pivotMode = btn.dataset.pivotMode; window.state.expandedKeys = new Set(); applyPivotModeUi(btn.dataset.pivotMode); refreshAllModules(); }));
         document.getElementById('chk-consolidar-especifica')?.addEventListener('change', (e) => { window.state.consolidarEspecifica = e.target.checked; refreshAllModules(); });
@@ -7504,10 +7599,13 @@
           const input = document.getElementById('snapshot-label-input');
           const label = (input?.value || '').trim() || `Corte ${new Date().toLocaleDateString('es-PE')} (${window.state.entityInfo.corte || '12'})`;
           const repCfg = {}; REPORT_FIELDS.forEach(id => { const el = document.getElementById(id); if (el) repCfg[id] = el.value; });
+          const started=window.SIAF_RUNTIME.clock(),recordCount=window.state.rawRows.length;let outcome='fallido';
+          busyBackup(true);syncScopeLock();
           try {
             await window.SIAF_STORAGE.saveSnapshot({ title: label, pliego: window.state.entityInfo.pliego, ue: window.state.entityInfo.ue, anio: window.state.entityInfo.anio, corte: window.state.entityInfo.corte, rows: window.state.rawRows, diagnostics:window.state.diagnostics, reportConfig: repCfg, incomeBySource: getIncomeStore()[getCutKey()] || {}, simulatorNotes: window.state.simulator.notes || [], simulatorPaused:window.SIAF_SIMULATOR.isPaused() });
-            if (input) input.value = ''; await renderSnapshotsList(); refreshAllModules(); window.SIAF_TOAST?.('Corte archivado en IndexedDB', 'success');
+            outcome='completado';if (input) input.value = ''; await renderSnapshotsList(); window.SIAF_TOAST?.('Corte archivado en IndexedDB', 'success');
           } catch (err) { alert(err.message); }
+          finally{window.SIAF_RUNTIME.record('archive',started,recordCount,outcome);busyBackup(false);refreshAllModules();}
         });
         async function openScope(target=null){
           const s=window.state;if(s.readonly||s.backupBusy)return;
@@ -7647,6 +7745,7 @@
           const loadSnap = e.target.closest('[data-load-snap]');
           if (loadSnap) {
             if(window.state.readonly||window.state.backupBusy)return;
+            if(window.SIAF_RUNTIME.historyStale())return alert('Actualice el historial local antes de cargar un corte.');
             const found = (window.state.snapshots || []).find(s => s.id === loadSnap.dataset.loadSnap);
             if (found) {
               if(window.state.rawRows.length&&!confirm('¿Cargar este corte histórico y reemplazar el reporte activo? Los cortes archivados se conservan. Si necesita conservar el reporte activo, cancele y archívelo primero o prepare un respaldo.'))return;
@@ -7668,9 +7767,9 @@
             return;
           }
           const baseSnap = e.target.closest('[data-base-snap]');
-          if (baseSnap) { if(window.state.readonly||window.state.backupBusy)return;const id = baseSnap.dataset.baseSnap; refUploadEpoch++; window.state.baseSnapshotId = window.state.baseSnapshotId === id ? null : id; window.state.refRows=[];window.state.refLabel='';window.state.refDiagnostics=null;window.SIAF_RECONCILE.resetReference(); await renderSnapshotsList(); refreshAllModules(); return; }
+          if (baseSnap) { if(window.state.readonly||window.state.backupBusy)return;if(window.SIAF_RUNTIME.historyStale())return alert('Actualice el historial local antes de elegir la referencia.');const id = baseSnap.dataset.baseSnap; refUploadEpoch++; window.state.baseSnapshotId = window.state.baseSnapshotId === id ? null : id; window.state.refRows=[];window.state.refLabel='';window.state.refDiagnostics=null;window.SIAF_RECONCILE.resetReference(); await renderSnapshotsList(); refreshAllModules(); return; }
           const delSnap = e.target.closest('[data-del-snap]');
-          if(delSnap){if(window.state.readonly||window.state.backupBusy||!confirm('¿Eliminar definitivamente este corte histórico del navegador?'))return;const id=delSnap.dataset.delSnap;try{await window.SIAF_STORAGE.deleteSnapshot(id);if(window.state.baseSnapshotId===id)window.state.baseSnapshotId=null;await renderSnapshotsList();refreshAllModules();}catch(err){alert('No se pudo eliminar el corte: '+err.message);}}
+          if(delSnap){if(window.SIAF_RUNTIME.historyStale())return alert('Actualice el historial local antes de eliminar un corte.');if(window.state.readonly||window.state.backupBusy||!confirm('¿Eliminar definitivamente este corte histórico del navegador?'))return;const id=delSnap.dataset.delSnap;busyBackup(true);try{await window.SIAF_STORAGE.deleteSnapshot(id);if(window.state.baseSnapshotId===id)window.state.baseSnapshotId=null;await renderSnapshotsList();}catch(err){alert('No se pudo eliminar el corte: '+err.message);}finally{busyBackup(false);refreshAllModules();}}
         });
 
         document.addEventListener('click',e=>{
@@ -7799,7 +7898,7 @@
         renderPinnedPresets();
         await renderSnapshotsList();
         refreshAllModules();
-        await window.SIAF_RELEASE.checkRuntime();
+        await window.SIAF_RELEASE.checkRuntime();await window.SIAF_RUNTIME.inspect();
       });
     })();
   </script>

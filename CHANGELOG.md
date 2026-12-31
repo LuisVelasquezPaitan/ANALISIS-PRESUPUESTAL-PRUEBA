@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## v4.9.9.3-r33 — Candidata Fase 26C.1
+- Módulo operativo de diagnóstico, métricas locales y exportación JSON técnica sin registros/importes.
+- Límite de historial atómico durante inserción individual o por lote; confirmación de transacción; bloqueo de doble clic; rollback prudente ante cambio externo.
+- Avisos de otra pestaña, refresco explícito de historial y revalidación de respaldo obsoleto, cuando las APIs lo permiten.
+- Una evaluación de reglas de auditoría por fila filtrada, reutilización de agregados y reducción de render redundante; cálculos y diseño conservados.
+- 26 suites sintéticas; contraste privado R32/R33 correcto. Pendiente prueba de navegador nativo y aprobación para publicar.
+
 ## v4.9.9.3-r32 — Candidata Fase 26B.3
 - Dos decimales en porcentajes y brechas de UI, informes y formatos Excel, sin redondear cálculos ni cambiar umbrales.
 - Bandeja por meta/rubro con categorías de calidad/gestión, orden explicable, registro único señalado, cobertura y coordinación sugerida.

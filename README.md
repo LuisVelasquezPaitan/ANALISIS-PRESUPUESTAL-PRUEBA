@@ -1,6 +1,15 @@
 # SIAF-Analítica Pro
 
-Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r32, Fase 26B.3: alertas inteligentes y priorización.** Base R31 publicada según capturas del usuario: PR #21, validación #66 y Pages #23, encabezado R31 visible. R32 pendiente de aceptación y publicación.
+Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r33, Fase 26C.1: arquitectura, seguridad local y rendimiento.** Base R32 publicada según capturas (PR #22, validación #69 y Pages #24). R33 pendiente de aceptación y publicación.
+
+## Fase 26C.1 — Estabilidad operativa
+
+- Módulo interno SIAF_RUNTIME: diagnóstico de solo lectura con recuentos, disponibilidad del navegador, cuota estimada y métricas acotadas de sesión (último, máximo, número de operaciones). JSON técnico voluntario sin partidas ni importes; sin nueva conexión o dependencia externa.
+- Historial IndexedDB: límite compartido de 250 cortes dentro de cada transacción de inserción, tanto manual como lote de respaldo; cuenta y escritura atómicas en la misma base. Se conserva el esquema y la confirmación por finalización de transacción. Guardado y eliminación manual no admiten doble clic; mientras dura, se suspenden acciones de escritura y cargas pendientes.
+- Cambios externos: aviso storage para ajustes relevantes y BroadcastChannel para historial cuando existe soporte; no sustituye automáticamente el reporte activo. Bloqueo de carga/referencia/eliminación del historial obsoleto hasta actualizar; revalidación de respaldo ante aviso posterior a verificación; rollback evita revertir valores ya modificados de forma observable. No es un bloqueo distribuido, autenticación ni garantía contra ediciones simultáneas. Usar una sola pestaña para editar.
+- Auditoría rápida: una evaluación de reglas por fila filtrada, en lugar de dos con filtro rápido activo; sin caché persistente. Reutilización de cobertura de compromiso y total en resumen de carga; una actualización menos al confirmar carga. Conserva orden, conteos, ratios, céntimos y N/D. No se afirma una mejora global de tiempos sin medición del navegador del usuario.
+- Mantiene HTML único y dependencias CDN existentes; sin cambio de claves ni esquema de respaldo/IndexedDB. Se mantienen permisos locales preventivos; infraestructura, roles, autenticación y seguridad multiusuario real quedan pendientes.
+- Validación: 26 suites, controles de publicación, auditoría de 10 000 filas y contraste privado R32/R33 con XLS histórico de 816 filas y lector BIFF8 de ingresos sin cambios. DOM/IndexedDB simulados; no se verificó navegador nativo ni Excel de escritorio. Ver GUIA_PRUEBAS_R33.md.
 
 ## Fase 26B.3 — Priorización presupuestal y precisión
 
