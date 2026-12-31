@@ -98,6 +98,7 @@ function fakeIndexedDB(initial=[]){
    put(rec){return request(()=>staged.set(rec.id,structuredClone(rec)));},
    delete(id){return request(()=>staged.delete(id));},
    count(){return request(()=>staged.size);},
+   get(id){return request(()=>structuredClone(staged.get(id)));},
    getAll(){return request(()=>Array.from(staged.values(),x=>structuredClone(x)));}
   });
   queue.push(done=>{staged=new Map(data);for(const r of pending)r();setTimeout(()=>{if(tx.aborted||tx.error)tx.onabort?.();else{
@@ -110,6 +111,7 @@ function fakeIndexedDB(initial=[]){
 }
 function makeBrowser(html,opts={}){
  const doc=new Document(html),alerts=[],errors=[],warnings=[],books=[],storage=memoryStorage(opts.storage),indexedDB=fakeIndexedDB(opts.snapshots);
+ const pcaDB=fakeIndexedDB();const openHistory=indexedDB.open;indexedDB.open=(name,...args)=>name==='siaf_pca_local_v1'?pcaDB.open(name,...args):openHistory(name,...args);
  const XLSX={version:'0.20.3 (simulated)',read(){if(opts.workbook)return opts.workbook();throw Error('No external parser in harness')},utils:{sheet_to_json:s=>s.data||s,json_to_sheet:data=>{const d=JSON.parse(JSON.stringify(data));return {data:d};},aoa_to_sheet:data=>({data}),book_new:()=>({}),book_append_sheet:(w,s,k)=>w[k]=s},writeFile:(wb,name)=>books.push({wb,name})};
  class Chart{constructor(ctx,cfg){this.cfg=cfg;}destroy(){}}
  class FormData extends Map{constructor(e){super(e?.querySelectorAll?.('input,select,textarea').filter(n=>n.name&&!n.disabled&&(!['checkbox','radio'].includes(n.type)||n.checked)).map(n=>[n.name,n.value])||[]);}}
@@ -121,6 +123,6 @@ function makeBrowser(html,opts={}){
  const context=vm.createContext(env);const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(s=>s.trim());
  for(const s of scripts)vm.runInContext(s,context,{filename:'app.js',timeout:20000});
  const get=id=>{const n=doc.getElementById(id);if(!n)throw Error('Control ausente: '+id);return n;};
- return {w:env,doc,context,get,alerts,errors,warnings,books,storage,indexedDB,windowEvent:(type,event)=>{for(const fn of windowHandlers[type]||[])fn(event);},boot:()=>doc.fire('DOMContentLoaded')};
+ return {w:env,doc,context,get,alerts,errors,warnings,books,storage,indexedDB,pcaDB,windowEvent:(type,event)=>{for(const fn of windowHandlers[type]||[])fn(event);},boot:()=>doc.fire('DOMContentLoaded')};
 }
 module.exports={makeBrowser};

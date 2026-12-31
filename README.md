@@ -1,3 +1,13 @@
+# Fase 26C.2 — Revisión 34 (candidata)
+
+Nueva pestaña **Certificaciones** para importar el reporte de Certificaciones y Compromiso Anual del SIAF Web en XLSX original. Consulta independiente del gasto, criterios de aprobación y signo, saldo aritmético, porcentajes a dos decimales, detalle, conciliación con alcance confirmado y exportación profesional. El detalle de Formato A/B se reserva para las fases siguientes.
+
+El lector específico admite el rango defectuoso A1; valida ZIP, CRC, cabecera, alcance y filas. El procesamiento es local; no necesita credenciales ni descarga automatizada del MEF. Se conserva el diseño y las funcionalidades previas. Las copias PCA guardadas voluntariamente en IndexedDB no se cifran ni se incluyen en el respaldo general; conservar el original. La aplicación no es un registro oficial ni una autorización presupuestal.
+
+**Pruebas:** 27 suites sintéticas con `node tests/validar-publicacion.cjs`. Procedimiento funcional y criterios de aceptación en [GUIA_PRUEBAS_R34.md](GUIA_PRUEBAS_R34.md). No publicar datos institucionales ni respaldos. Confirmar en el navegador de trabajo antes de fusionar la rama.
+
+---
+
 # SIAF-Analítica Pro
 
 Herramienta local de análisis y seguimiento del presupuesto público. **Candidata v4.9.9.3-r33, Fase 26C.1: arquitectura, seguridad local y rendimiento.** Base R32 publicada según capturas (PR #22, validación #69 y Pages #24). R33 pendiente de aceptación y publicación.
