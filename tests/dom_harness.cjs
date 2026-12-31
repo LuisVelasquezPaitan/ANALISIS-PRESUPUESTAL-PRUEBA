@@ -87,18 +87,24 @@ class Document extends Element{
 }
 function memoryStorage(initial={}){const map=new Map(Object.entries(initial));return {data:map,get length(){return map.size;},key:i=>[...map.keys()][i]??null,getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};}
 function fakeIndexedDB(initial=[]){
- const data=new Map(initial.map(x=>[x.id,structuredClone(x)]));
+ const data=new Map(initial.map(x=>[x.id,structuredClone(x)])),queue=[];let running=false;
+ function drain(){if(running||!queue.length)return;running=true;queue.shift()(()=>{running=false;drain();});}
  const db={objectStoreNames:{contains:()=>true},createObjectStore(){},close(){},transaction(name,mode){
-  const staged=new Map(data),tx={error:null,aborted:false,abort(){this.aborted=true;this.error=Error('Abort');setTimeout(()=>this.onabort?.(),0);}};
+  let staged,pending=[];
+  const tx={error:null,aborted:false,abort(){this.aborted=true;this.error=Error('Abort');}};
+  function request(fn){const req={};const run=()=>{if(tx.aborted)return;try{req.result=fn();req.onsuccess?.();}catch(e){req.error=e;tx.error=e;req.onerror?.();}};if(staged)run();else pending.push(run);return req;}
   tx.objectStore=()=>({
-   add(rec){if(staged.has(rec.id))tx.error=Error('ConstraintError');else staged.set(rec.id,structuredClone(rec));return {};},
-   put(rec){staged.set(rec.id,structuredClone(rec));return {};},
-   delete(id){staged.delete(id);return {};},
-   count(){const r={result:data.size};setTimeout(()=>{r.onsuccess?.();tx.oncomplete?.();},0);return r;},
-   getAll(){const r={result:Array.from(data.values(),x=>structuredClone(x))};setTimeout(()=>r.onsuccess?.(),0);return r;}
+   add(rec){return request(()=>{if(staged.has(rec.id))throw Error('ConstraintError');staged.set(rec.id,structuredClone(rec));});},
+   put(rec){return request(()=>staged.set(rec.id,structuredClone(rec)));},
+   delete(id){return request(()=>staged.delete(id));},
+   count(){return request(()=>staged.size);},
+   getAll(){return request(()=>Array.from(staged.values(),x=>structuredClone(x)));}
   });
-  if(mode==='readwrite')setTimeout(()=>{if(tx.aborted)return;if(tx.error){tx.onabort?.();return;}data.clear();for(const [k,v] of staged)data.set(k,v);tx.oncomplete?.();},1);
-  return tx;
+  queue.push(done=>{staged=new Map(data);for(const r of pending)r();setTimeout(()=>{if(tx.aborted||tx.error)tx.onabort?.();else{
+    if(mode==='readwrite'){data.clear();for(const [k,v] of staged)data.set(k,v);}
+    tx.oncomplete?.();
+  }done();},1);});
+  setTimeout(drain,0);return tx;
  }};
  return {data,open(){const req={};setTimeout(()=>req.onsuccess?.({target:{result:db}}),0);return req;}};
 }
@@ -109,11 +115,12 @@ function makeBrowser(html,opts={}){
  class FormData extends Map{constructor(e){super(e?.querySelectorAll?.('input,select,textarea').filter(n=>n.name&&!n.disabled&&(!['checkbox','radio'].includes(n.type)||n.checked)).map(n=>[n.name,n.value])||[]);}}
  let id=0;
  const timer=(fn,delay,...args)=>{const t=setTimeout(fn,delay,...args);if(delay>1000)t.unref();return t;};
- const env={document:doc,localStorage:storage,indexedDB,crypto:webcrypto,TextEncoder,TextDecoder,Blob,URL:{createObjectURL(blob){const u='blob:test/'+(++id);doc.blobs.set(u,blob);return u;},revokeObjectURL(){}},btoa,atob,FormData,Chart:opts.chart===false?undefined:Chart,XLSX:opts.xlsx===false?undefined:XLSX,console:{log:console.log,warn:(...x)=>warnings.push(x.map(String).join(' ')),error:(...x)=>errors.push(x.map(e=>e?.stack||String(e)).join(' '))},alert:x=>alerts.push(String(x)),confirm:()=>true,prompt:()=>null,setTimeout:timer,clearTimeout,performance:require('node:perf_hooks').performance,navigator:{storage:{estimate:async()=>({usage:123,quota:100000000})}},isSecureContext:true,location:{protocol:'https:'},print(){},addEventListener(){},tailwind:opts.tailwind===false?undefined:{},pdfjsLib:opts.pdf===false?undefined:{version:'3.11.174',getDocument(){throw Error('No PDF parser in harness')}}};
+ const windowHandlers={};
+ const env={BroadcastChannel:opts.broadcastChannel,document:doc,localStorage:storage,indexedDB,crypto:webcrypto,TextEncoder,TextDecoder,Blob,URL:{createObjectURL(blob){const u='blob:test/'+(++id);doc.blobs.set(u,blob);return u;},revokeObjectURL(){}},btoa,atob,FormData,Chart:opts.chart===false?undefined:Chart,XLSX:opts.xlsx===false?undefined:XLSX,console:{log:console.log,warn:(...x)=>warnings.push(x.map(String).join(' ')),error:(...x)=>errors.push(x.map(e=>e?.stack||String(e)).join(' '))},alert:x=>alerts.push(String(x)),confirm:()=>true,prompt:()=>null,setTimeout:timer,clearTimeout,performance:require('node:perf_hooks').performance,navigator:{storage:{estimate:async()=>({usage:123,quota:100000000})}},isSecureContext:true,location:{protocol:'https:'},print(){},addEventListener(type,fn){(windowHandlers[type]??=[]).push(fn);},tailwind:opts.tailwind===false?undefined:{},pdfjsLib:opts.pdf===false?undefined:{version:'3.11.174',getDocument(){throw Error('No PDF parser in harness')}}};
  env.window=env;env.globalThis=env;
  const context=vm.createContext(env);const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(s=>s.trim());
  for(const s of scripts)vm.runInContext(s,context,{filename:'app.js',timeout:20000});
  const get=id=>{const n=doc.getElementById(id);if(!n)throw Error('Control ausente: '+id);return n;};
- return {w:env,doc,context,get,alerts,errors,warnings,books,storage,indexedDB,boot:()=>doc.fire('DOMContentLoaded')};
+ return {w:env,doc,context,get,alerts,errors,warnings,books,storage,indexedDB,windowEvent:(type,event)=>{for(const fn of windowHandlers[type]||[])fn(event);},boot:()=>doc.fire('DOMContentLoaded')};
 }
 module.exports={makeBrowser};
