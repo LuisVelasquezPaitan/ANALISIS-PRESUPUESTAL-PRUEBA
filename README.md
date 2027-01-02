@@ -1,3 +1,13 @@
+# Fase 26C.3 — Revisión 35 (candidata)
+
+Base Revisión 34 publicada. Nueva pestaña **Libro de gastos** para el XLSX anual original SIAF Web, Gastos (Formato A): análisis de expedientes, movimientos, netos C/D/G/P por fase, R separada, filtros, coberturas, conciliación con gasto (mismo corte confirmado) y vínculo exacto con CA del PCA activo. Exportación profesional completa y copia local voluntaria, independiente de los cortes. No modifica importes del marco activo. No incluye nombres, RUC, cuentas ni número de documento de proveedores en el modelo nuevo.
+
+Lector especializado local por bloques, ZIP/CRC y total de pie verificables, hasta 32 MiB comprimidos, 144 MiB por entrada, 192 MiB expandidos y 75 000 movimientos. Sin nueva dependencia externa. La copia local no es cifrada ni forma parte del respaldo general. El sistema no descarga reportes del MEF ni afirma conectividad oficial. Respetar autorizaciones institucionales y preservar originales.
+
+**28 suites sintéticas** y contraste privado de importación, cruce PCA, exportación y regresión. Pendiente aceptación en navegador de trabajo. Consulte [GUIA_PRUEBAS_R35.md](GUIA_PRUEBAS_R35.md).
+
+---
+
 # Fase 26C.2 — Revisión 34 (candidata)
 
 Nueva pestaña **Certificaciones** para importar el reporte de Certificaciones y Compromiso Anual del SIAF Web en XLSX original. Consulta independiente del gasto, criterios de aprobación y signo, saldo aritmético, porcentajes a dos decimales, detalle, conciliación con alcance confirmado y exportación profesional. El detalle de Formato A/B se reserva para las fases siguientes.
