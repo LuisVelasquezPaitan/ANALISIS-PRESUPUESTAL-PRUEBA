@@ -111,18 +111,18 @@ function fakeIndexedDB(initial=[]){
 }
 function makeBrowser(html,opts={}){
  const doc=new Document(html),alerts=[],errors=[],warnings=[],books=[],storage=memoryStorage(opts.storage),indexedDB=fakeIndexedDB(opts.snapshots);
- const pcaDB=fakeIndexedDB();const openHistory=indexedDB.open;indexedDB.open=(name,...args)=>name==='siaf_pca_local_v1'?pcaDB.open(name,...args):openHistory(name,...args);
+ const pcaDB=fakeIndexedDB(),libroDB=fakeIndexedDB();const openHistory=indexedDB.open;indexedDB.open=(name,...args)=>name==='siaf_pca_local_v1'?pcaDB.open(name,...args):name==='siaf_libro_a_local_v1'?libroDB.open(name,...args):openHistory(name,...args);
  const XLSX={version:'0.20.3 (simulated)',read(){if(opts.workbook)return opts.workbook();throw Error('No external parser in harness')},utils:{sheet_to_json:s=>s.data||s,json_to_sheet:data=>{const d=JSON.parse(JSON.stringify(data));return {data:d};},aoa_to_sheet:data=>({data}),book_new:()=>({}),book_append_sheet:(w,s,k)=>w[k]=s},writeFile:(wb,name)=>books.push({wb,name})};
  class Chart{constructor(ctx,cfg){this.cfg=cfg;}destroy(){}}
  class FormData extends Map{constructor(e){super(e?.querySelectorAll?.('input,select,textarea').filter(n=>n.name&&!n.disabled&&(!['checkbox','radio'].includes(n.type)||n.checked)).map(n=>[n.name,n.value])||[]);}}
  let id=0;
  const timer=(fn,delay,...args)=>{const t=setTimeout(fn,delay,...args);if(delay>1000)t.unref();return t;};
  const windowHandlers={};
- const env={BroadcastChannel:opts.broadcastChannel,document:doc,localStorage:storage,indexedDB,crypto:webcrypto,TextEncoder,TextDecoder,Blob,URL:{createObjectURL(blob){const u='blob:test/'+(++id);doc.blobs.set(u,blob);return u;},revokeObjectURL(){}},btoa,atob,FormData,Chart:opts.chart===false?undefined:Chart,XLSX:opts.xlsx===false?undefined:XLSX,console:{log:console.log,warn:(...x)=>warnings.push(x.map(String).join(' ')),error:(...x)=>errors.push(x.map(e=>e?.stack||String(e)).join(' '))},alert:x=>alerts.push(String(x)),confirm:()=>true,prompt:()=>null,setTimeout:timer,clearTimeout,performance:require('node:perf_hooks').performance,navigator:{storage:{estimate:async()=>({usage:123,quota:100000000})}},isSecureContext:true,location:{protocol:'https:'},print(){},addEventListener(type,fn){(windowHandlers[type]??=[]).push(fn);},tailwind:opts.tailwind===false?undefined:{},pdfjsLib:opts.pdf===false?undefined:{version:'3.11.174',getDocument(){throw Error('No PDF parser in harness')}}};
+ const env={BroadcastChannel:opts.broadcastChannel,document:doc,localStorage:storage,indexedDB,crypto:webcrypto,TextEncoder,TextDecoder,DecompressionStream,Blob,URL:{createObjectURL(blob){const u='blob:test/'+(++id);doc.blobs.set(u,blob);return u;},revokeObjectURL(){}},btoa,atob,FormData,Chart:opts.chart===false?undefined:Chart,XLSX:opts.xlsx===false?undefined:XLSX,console:{log:console.log,warn:(...x)=>warnings.push(x.map(String).join(' ')),error:(...x)=>errors.push(x.map(e=>e?.stack||String(e)).join(' '))},alert:x=>alerts.push(String(x)),confirm:()=>true,prompt:()=>null,setTimeout:timer,clearTimeout,performance:require('node:perf_hooks').performance,navigator:{storage:{estimate:async()=>({usage:123,quota:100000000})}},isSecureContext:true,location:{protocol:'https:'},print(){},addEventListener(type,fn){(windowHandlers[type]??=[]).push(fn);},tailwind:opts.tailwind===false?undefined:{},pdfjsLib:opts.pdf===false?undefined:{version:'3.11.174',getDocument(){throw Error('No PDF parser in harness')}}};
  env.window=env;env.globalThis=env;
  const context=vm.createContext(env);const scripts=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]).filter(s=>s.trim());
  for(const s of scripts)vm.runInContext(s,context,{filename:'app.js',timeout:20000});
  const get=id=>{const n=doc.getElementById(id);if(!n)throw Error('Control ausente: '+id);return n;};
- return {w:env,doc,context,get,alerts,errors,warnings,books,storage,indexedDB,pcaDB,windowEvent:(type,event)=>{for(const fn of windowHandlers[type]||[])fn(event);},boot:()=>doc.fire('DOMContentLoaded')};
+ return {w:env,doc,context,get,alerts,errors,warnings,books,storage,indexedDB,pcaDB,libroDB,windowEvent:(type,event)=>{for(const fn of windowHandlers[type]||[])fn(event);},boot:()=>doc.fire('DOMContentLoaded')};
 }
 module.exports={makeBrowser};

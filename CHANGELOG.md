@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## v4.9.9.3-r35 — Candidata Fase 26C.3
+- Libro de gastos Formato A: lectura local por bloques, progreso/cancelación, validación del total de pie, ZIP/CRC y claves; límites independientes de importadores anteriores.
+- Expedientes por ejercicio/UE/número: filtros, paginación, evidencia de movimientos y netos firmados C/D/G/P, rendición R separada y cobertura de exclusiones. Sin nombres, RUC, cuentas ni número de documento de proveedores.
+- Cruce de certificado/secuencia/rubro/meta/clasificador con CA aprobado del PCA activo; coincidencia de clave, no igualdad de montos. Conciliación independiente con gasto real de mismo corte/ámbito y cobertura por fase.
+- Excel completo, copia IndexedDB separada y confirmación de alcance; preservación del reporte de gasto y respaldos previos. No comunicación nueva con MEF.
+- 28 suites sintéticas, contraste privado con original del MEF y regresión R34/R35. Pendiente aceptación en navegador de escritorio. Ver GUIA_PRUEBAS_R35.md.
+
 ## v4.9.9.3-r34 — Candidata Fase 26C.2
 - Pestaña Certificaciones y compromiso anual: importación XLSX original, vista por certificado, rubro, secuencia funcional, consulta de movimientos, alertas referenciales, paginación y Excel profesional.
 - Lector local OOXML/ZIP especializado con límites, validación CRC, reconocimiento de encabezados y lectura de celdas reales incluso cuando la dimensión declarada es A1; sin evaluar fórmulas ni conectar con MEF. Rechazo atómico de estructuras, estados, importes o claves no admitidos.
